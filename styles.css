@@ -24,6 +24,13 @@ header .logo {
     height: auto;
 }
 
+header .sunflower {
+    position: absolute;
+    right: 20px;
+    width: 100px;
+    height: auto;
+}
+
 nav {
     margin: 0;
     padding: 0;
