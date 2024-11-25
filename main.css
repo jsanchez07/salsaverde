@@ -1,0 +1,51 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #e0f7fa;
+}
+header {
+    background: url('header-background.jpg') no-repeat center center;
+    background-size: cover;
+    color: #fff;
+    padding: 2rem 0;
+    text-align: center;
+    background: #228B22; /* Forest Green */
+}
+nav {
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    background: #004d40;
+}
+nav a {
+    margin: 0 15px;
+    text-decoration: none;
+    color: #fff;
+    padding: 10px 0;
+    display: inline-block;
+}
+main {
+    padding: 20px;
+}
+.gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+.gallery img {
+    width: 200px;
+    height: 150px;
+    object-fit: cover;
+}
+footer {
+    background: url('footer-background.jpg') no-repeat center center;
+    background-size: cover;
+    color: #fff;
+    text-align: center;
+    padding: 1rem 0;
+    position: fixed;
+    width: 100%;
+    bottom: 0;
+}
