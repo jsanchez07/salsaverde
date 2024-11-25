@@ -5,7 +5,7 @@ body {
     background-color: #e0f7fa;
 }
 header {
-    background: url('.jpg') no-repeat center center;
+    background: url('images/team_panoramic.jpg') no-repeat center center;
     background-size: cover;
     color: #fff;
     padding: 2rem 0;
