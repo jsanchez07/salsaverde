@@ -48,7 +48,7 @@ main {
     object-fit: cover;
 }
 footer {
-    background: url('footer-background.jpg') no-repeat center center;
+    background: url('images/team_panoramic.jpg') no-repeat center center;
     background-size: cover;
     color: #fff;
     text-align: center;
