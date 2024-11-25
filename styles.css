@@ -59,7 +59,7 @@ footer {
 }
 
 #schedule-iframe, #standings-iframe{
-    border: 5px solid #006400; /* Dark Green Border */
+    border: 10px solid #006400; /* Dark Green Border */
     margin: 20px auto;
     padding: 20px;
     max-width: 800px;
