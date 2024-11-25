@@ -58,7 +58,11 @@ footer {
     bottom: 0;
 }
 
-#schedule-iframe, #standings-iframe{
+.footer-background {
+    background: #228B22; /* Forest Green */
+}
+
+#schedule-iframe-container, #standings-iframe-container{
     border: 10px solid #006400; /* Dark Green Border */
     margin: 20px auto;
     padding: 20px;
