@@ -23,40 +23,20 @@
     <main>
         <section id="home">
             <h2>Home</h2>
-            <p>Welcome to the official website of the Salsa Verde F.C. We are an Austin, Texas recreational soccer team that is a community-based team dedicated to promoting soccer and sportsmanship since our inception in 1997. </p>
+            <p>Welcome to the official website of the Salsa Verde F.C. We are an Austin, Texas recreational soccer team that is a community-based team dedicated to promoting soccer and sportsmanship since our inception in 1997.</p>
         </section>
-       
+      
         <section id="gallery">
             <h2>Gallery</h2>
-            <div id="carouselExampleIndicators" class="carousel slide" data-ride="carousel">
-                <ol class="carousel-indicators">
-                    <li data-target="#carouselExampleIndicators" data-slide-to="0" class="active"></li>
-                    <li data-target="#carouselExampleIndicators" data-slide-to="1"></li>
-                    <li data-target="#carouselExampleIndicators" data-slide-to="2"></li>
-                    <li data-target="#carouselExampleIndicators" data-slide-to="3"></li>
-                </ol>
+            <div class="carousel">
                 <div class="carousel-inner">
-                    <div class="carousel-item active">
-                        <img src="images/full_team.jpg" class="d-block w-100" alt="Gallery plesa 1">
-                    </div>
-                    <div class="carousel-item">
-                        <img src="images/marty_shawn.jpg" class="d-block w-100" alt="Gallery Image 2">
-                    </div>
-                    <div class="carousel-item">
-                        <img src="images/cookout.jpg" class="d-block w-100" alt="Gallery Image 3">
-                    </div>
-                    <div class="carousel-item">
-                        <img src="images/cloudy.jpg" class="d-block w-100" alt="Gallery Image 4">
-                    </div>
+                    <img src="images/logo.jpg" alt="Gallery Image 1" class="carousel-item active">
+                    <img src="images/field.jpg" alt="Gallery Image 2" class="carousel-item">
+                    <img src="images/logo_with_background.jpg" alt="Gallery Image 3" class="carousel-item">
+                    <img src="images/field.jpg" alt="Gallery Image 4" class="carousel-item">
                 </div>
-                <a class="carousel-control-prev" href="#carouselExampleIndicators" role="button" data-slide="prev">
-                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                    <span class="sr-only">Previous</span>
-                </a>
-                <a class="carousel-control-next" href="#carouselExampleIndicators" role="button" data-slide="next">
-                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                    <span class="sr-only">Next</span>
-                </a>
+                <button class="carousel-control-prev" onclick="prevSlide()">&#10094;</button>
+                <button class="carousel-control-next" onclick="nextSlide()">&#10095;</button>
             </div>
         </section>
         <section id="contact">
@@ -73,22 +53,19 @@
         </section>
         <section id="schedule">
             <h2>Schedule</h2>
-            <div id="schedule-iframe-container">
-                <iframe id = "schedule-iframe" src="https://www.acsasoccer.org/schedules/?divisionId=1099&periodId=238&seasonId=undefined&teamId=1EB40393B703199D" width="85%" height="600" style="border:none;"></iframe>
-            </div>
+            <p>View the upcoming matches and events for the Salsa Verde Soccer Team.</p>
+            <iframe id="schedule-iframe-container" src="https://www.acsasoccer.org/schedules/?divisionId=1099&periodId=238&seasonId=undefined&teamId=1EB40393B703199D" width="85%" height="600" style="border:none;"></iframe>
         </section>
         <section id="standings">
             <h2>Standings</h2>
             <div id="standings-iframe-container">
-                <iframe id = "standings-iframe" src="https://www.acsasoccer.org/standings/?divisionId=1099&periodId=undefined&seasonId=196" width="85%" height="600" style="border:none;"></iframe>
+                <iframe id="standings-iframe-container" src="https://www.acsasoccer.org/standings/?divisionId=1099&periodId=undefined&seasonId=196" width="85%" height="600" style="border:none;"></iframe>
             </div>
         </section>
     </main>
     <footer>
         <p>&copy; 2024 Salsa Verde Soccer Team. All rights reserved.</p>
     </footer>
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>  
+    <script src="scripts.js"></script>
 </body>
 </html>

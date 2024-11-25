@@ -4,13 +4,17 @@ body {
     padding: 0;
     background-color: #e0f7fa;
 }
+
 header {
-    background: url('images/team_panoramic.jpg') no-repeat center center;
+    background: url('header-background.jpg') no-repeat center center;
     background-size: cover;
-    color: #fff;
+    color: #0b4418;
     padding: 2rem 0;
     text-align: center;
-    background: #228B22; /* Forest Green */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
 }
 
 header .logo {
@@ -24,8 +28,9 @@ nav {
     margin: 0;
     padding: 0;
     text-align: center;
-    background: #004d40;
+    background: #228B22; /* Forest Green */
 }
+
 nav a {
     margin: 0 15px;
     text-decoration: none;
@@ -33,22 +38,57 @@ nav a {
     padding: 10px 0;
     display: inline-block;
 }
+
 main {
     padding: 20px;
+    background-color: #c2f0d0; /* Light background for contrast */
 }
-.gallery {
+
+.carousel {
+    position: relative;
+    max-width: 900px;
+    margin: auto;
+    overflow: hidden;
+    height: 500px; 
+}
+
+.carousel-inner {
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
+    transition: transform 0.5s ease-in-out;
 }
-.gallery img {
-    width: 200px;
-    height: 150px;
-    object-fit: cover;
+
+.carousel-item {
+    min-width: 100%;
+    transition: opacity 0.5s ease-in-out;
 }
+
+.carousel-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+}
+
+.carousel-control-prev, .carousel-control-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+}
+
+.carousel-control-prev {
+    left: 10px;
+}
+
+.carousel-control-next {
+    right: 10px;
+}
+
 footer {
-    background: url('images/team_panoramic.jpg') no-repeat center center;
+    background: url('footer-background.jpg') no-repeat center center;
     background-size: cover;
     color: #fff;
     text-align: center;
