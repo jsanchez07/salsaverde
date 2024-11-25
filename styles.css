@@ -59,7 +59,7 @@ main {
 }
 
 .home-section {
-    background: url('images/sunrise.jpg') no-repeat center center;
+    background: url('images/sunrise_blurred_with_text.png') no-repeat center center;
     background-size: cover;
     color: #fff; /* Ensure text is readable on the background image */
     padding: 50px 0;
