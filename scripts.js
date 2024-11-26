@@ -25,3 +25,8 @@ document.addEventListener('DOMContentLoaded', () => {
     showSlide(currentSlide);
     setInterval(nextSlide, 5000); // Change slide every 5 seconds
 });
+
+function toggleMenu() {
+    const sideMenu = document.querySelector('.side-menu');
+    sideMenu.classList.toggle('expanded');
+}

@@ -4,6 +4,7 @@ body {
     padding: 0;
     background-color: #9EF0BF; /*#d6f5df;*/
     overflow-x: hidden; /* Prevent horizontal overflow */
+   /* display: flex; /* Use flexbox for layout */
 }
 
 header {
@@ -37,19 +38,52 @@ header .sunflower {
     height: auto;
 }
 
-nav {
-    margin: 0;
-    padding: 0;
-    text-align: center;
+nav.side-menu {
+    position: sticky;
+    top: 0;
+    width: 60px; /* Thin width for the side menu */
     background: #228B22; /* Forest Green */
+    height: 100vh; /* Full viewport height */
+    overflow-y: auto;
+    transition: width 0.3s; /* Smooth transition for expanding */
 }
 
-nav a {
-    margin: 0 15px;
-    text-decoration: none;
+nav.side-menu .hamburger {
+    font-size: 30px;
     color: #fff;
-    padding: 10px 0;
-    display: inline-block;
+    text-align: center;
+    cursor: pointer;
+    padding: 10px;
+}
+
+nav.side-menu .menu-items {
+    display: none; /* Hide menu items initially */
+    flex-direction: column;
+    align-items: center;
+}
+
+nav.side-menu a {
+    display: block;
+    color: #fff;
+    text-decoration: none;
+    margin: 10px 0;
+    padding: 10px;
+    background: #006400; /* Dark Green */
+    border-radius: 5px;
+    text-align: center;
+    width: 100%;
+}
+
+nav.side-menu a:hover {
+    background: #004d00; /* Darker Green on hover */
+}
+
+nav.side-menu.expanded {
+    width: 200px; /* Expanded width for the side menu */
+}
+
+nav.side-menu.expanded .menu-items {
+    display: flex; /* Show menu items when expanded */
 }
 
 main {
@@ -62,8 +96,13 @@ main {
     background: url('images/sunrise_blurred_with_text.png') no-repeat center center;
     background-size: cover;
     color: #fff; /* Ensure text is readable on the background image */
-    padding: 50px 0;
-    height: 90vh;
+    padding: 50px 20px;
+    position: fixed; /* Make the section fixed */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh; /* Full viewport height */
+    z-index: -1; /* Ensure the background is behind other content */
 }
 
 .home-section h1 {
@@ -78,6 +117,10 @@ main {
     position: relative;
     top: 55%;
     left: 75%;
+}
+
+#gallery{
+    background-color: #fff;
 }
 
 .carousel {
@@ -125,6 +168,17 @@ main {
     right: 10px;
 }
 
+#schedule {
+    background-color: #9EF0BF;
+}
+
+#standings, #roster, #statistics, #contact {
+    margin: 0; /* Remove any default margin */
+    padding: 0; /* Remove any default padding */
+    background-color: #FFF; /* Set a background color */
+    min-height: 100vh; /* Ensure the section takes up the full viewport height */
+}
+
 footer {
     background: url('images/panoramic.jpg') no-repeat center center;
     background-size: cover;
@@ -138,11 +192,26 @@ footer {
 footer p {
     padding: 200px 0 0 0;
 }
+#schedule-iframe{
+    width: 100%;
+    height: 2750px;
+    border: none;
+}
+
+#standings-iframe {
+    width: 100%;
+    height: 1220px;
+}
 
 #schedule-iframe-container, #standings-iframe-container {
     border: 10px solid #006400; /* Dark Green Border */
     margin: 0px auto;
     padding: 10px;
-    max-width: 800px;
+    max-width: 900px;
     text-align: center;
+    height: 2750px;
+}
+
+#standings-iframe-container {
+    height: 1220px;
 }

@@ -7,26 +7,24 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <header>
-        <img src="images/logo.jpg" alt="Salsa Verde Soccer Team Logo" class="logo">
-        <img src="images/sunflower.jpg" alt="Sunflower" class="sunflower">
-        <h1>Salsa Verde F.C.</h1>
-    </header>
-    <nav>
-        <a href="#home">Home</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#roster">Roster</a>
-        <a href="#statistics">Statistics</a>
-        <a href="#schedule">Schedule</a>
-        <a href="#standings">Standings</a>
-        <a href="#contact">Contact</a>
+    
+    <nav class = "side-menu">
+        <div class="hamburger" onclick="toggleMenu()">&#9776;</div>
+        <div class="menu-items">
+        <a href="index.html#home">Home</a>
+        <a href="index.html#schedule">Schedule</a>
+        <a href="index.html#gallery">Gallery</a>
+        <a href="standings.html">Standings</a>
+        <a href="roster.html">Roster</a>
+        <a href="statistics.html">Statistics</a>
+        <a href="contact.html">Contact</a>
     </nav>
     <main>
         <section id="home" class="home-section">
+
         </section>
       
         <section id="gallery">
-            <h2>Gallery</h2>
             <div class="carousel">
                 <div class="carousel-inner">
                     <img src="images/team_full_resized.jpg" alt="Gallery Image 1" class="carousel-item active">
@@ -39,29 +37,10 @@
                 <button class="carousel-control-next" onclick="nextSlide()">&#10095;</button>
             </div>
         </section>
-        <section id="roster">
-            <h2>Roster</h2>
-            <p>Meet the players of the Salsa Verde Soccer Team.</p>
-        </section>
-        <section id="statistics">
-            <h2>Statistics</h2>
-            <p>Check out the latest statistics of the Salsa Verde Soccer Team.</p>
-        </section>
         <section id="schedule">
-            <h2>Schedule</h2>
             <div id="schedule-iframe-container">
-                <iframe id="schedule-iframe" src="https://www.acsasoccer.org/schedules/?divisionId=1099&periodId=238&seasonId=undefined&teamId=1EB40393B703199D" width="85%" height="600" style="border:none;"></iframe>
+                <iframe id="schedule-iframe" src="https://www.acsasoccer.org/schedules/?divisionId=1099&periodId=238&seasonId=undefined&teamId=1EB40393B703199D"></iframe>
             </div>
-        </section>
-        <section id="standings">
-            <h2>Standings</h2>
-            <div id="standings-iframe-container">
-                <iframe id="standings-iframe" src="https://www.acsasoccer.org/standings/?divisionId=1099&periodId=undefined&seasonId=196" width="85%" height="600" style="border:none;"></iframe>
-            </div>
-        </section>
-        <section id="contact">
-            <h2>Contact</h2>
-            <p>For inquiries, please contact Jesse at (956)551-0746</p>
         </section>
     </main>
     <footer>
