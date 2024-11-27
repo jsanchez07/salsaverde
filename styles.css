@@ -232,6 +232,11 @@ footer p {
     #schedule {
         zoom: 0.75;
         -ms-zoom: .75;
-        padding-left: 60px;
+        padding-left: 80px;
+    }
+    #schedule-iframe-container, #standings-iframe-container {
+        border: 5px solid #006400; /* Dark Green Border */
+        margin: 0px auto;
+        padding: 10px 0;
     }
 }
