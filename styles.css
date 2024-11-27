@@ -231,6 +231,10 @@ footer p {
     }
 
     #schedule {
+        
+    }
+    #schedule-iframe{
+        height: 3400px;
         zoom: 0.65;
         -moz-transform: scale(0.71);
         -moz-transform-origin: 0 0;
@@ -240,13 +244,14 @@ footer p {
         -webkit-transform-origin: 0 0;
         padding-left: 80px;
     }
-    #schedule-iframe{
-        height: 3400px;
-    }
     #schedule-iframe-container, #standings-iframe-container {
         border: 5px solid #006400; /* Dark Green Border */
         margin: 0px auto;
         padding: 10px 0;
         height: 3400px;
     }
+}
+
+@media screen and (-webkit-min-device-pixel-ratio:0) {
+    #schedule-iframe  { zoom: 1;  }
 }
