@@ -231,18 +231,12 @@ footer p {
     }
 
     #schedule {
-        
+        zoom: 0.9;
+        padding-left: 68px;
     }
     #schedule-iframe{
-        height: 3400px;
         zoom: 0.65;
-        -moz-transform: scale(0.71);
-        -moz-transform-origin: 0 0;
-        -o-transform: scale(0.71);
-        -o-transform-origin: 0 0;
-        -webkit-transform: scale(0.71);
-        -webkit-transform-origin: 0 0;
-        padding-left: 80px;
+        height: 3400px;
     }
     #schedule-iframe-container, #standings-iframe-container {
         border: 5px solid #006400; /* Dark Green Border */
@@ -250,8 +244,4 @@ footer p {
         padding: 10px 0;
         height: 3400px;
     }
-}
-
-@media screen and (-webkit-min-device-pixel-ratio:0) {
-    #schedule-iframe  { zoom: 1;  }
 }
