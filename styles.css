@@ -215,3 +215,12 @@ footer p {
 #standings-iframe-container {
     height: 1500px;
 }
+
+
+/* Media query for mobile devices */
+@media (max-width: 768px) {
+    .home-section {
+        background: url('images/sunrise_blurred_mobile.png') no-repeat center center;
+        background-size: cover;
+    }
+}
