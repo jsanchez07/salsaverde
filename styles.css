@@ -46,6 +46,7 @@ nav.side-menu {
     height: 100vh; /* Full viewport height */
     overflow-y: auto;
     transition: width 0.3s; /* Smooth transition for expanding */
+    z-index: 1;
 }
 
 nav.side-menu .hamburger {
