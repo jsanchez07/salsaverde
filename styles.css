@@ -235,7 +235,7 @@ footer p {
         padding-left: 68px;
     }
     #schedule-iframe{
-        zoom: 0.65;
+        transform : scale(0.65);
         height: 3400px;
     }
     #schedule-iframe-container, #standings-iframe-container {
