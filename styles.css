@@ -223,4 +223,14 @@ footer p {
         background: url('images/sunrise_blurred_mobile.png') no-repeat center center;
         background-size: cover;
     }
+
+    #gallery{
+        padding-left: 30px;
+        background-color: #fff;
+    }
+
+    #schedule {
+        zoom: 0.75;
+        -ms-zoom: .75;
+    }
 }
