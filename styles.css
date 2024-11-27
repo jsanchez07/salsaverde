@@ -225,12 +225,13 @@ footer p {
     }
 
     #gallery{
-        padding-left: 30px;
+        padding-left: 60px;
         background-color: #fff;
     }
 
     #schedule {
         zoom: 0.75;
         -ms-zoom: .75;
+        padding-left: 60px;
     }
 }
