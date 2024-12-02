@@ -282,7 +282,7 @@ footer p {
 
     #schedule {
         padding-left: 0;
-        height: 3400px;
+        height: auto;
 
     }
     #schedule-iframe{
@@ -295,7 +295,7 @@ footer p {
         border: 5px solid #006400; /* Dark Green Border */
         margin: 0px auto;
         padding: 10px 0;
-        height: 2545px;
+        height: 3400px;
         /*zoom: 65%;
         -webkit-text-zoom: 65%;*/
         -webkit-text-size-adjust: 65%;
