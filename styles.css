@@ -294,7 +294,8 @@ footer p {
         padding: 10px 0;
         height: 2545px;
         zoom: 65%;
-        --webkit-text-zoom: 65%;
+        -webkit-text-zoom: 65%;
+        
     }
 
 
