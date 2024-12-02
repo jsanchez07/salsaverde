@@ -288,7 +288,7 @@ footer p {
     #schedule-iframe{
         /*zoom: 0.75;
         -webkit-text-zoom: 75%;*/
-        -webkit-text-size-adjust: 75%;
+        -webkit-text-size-adjust: 65%;
         height: 3400px;
     }
     #schedule-iframe-container, #standings-iframe-container {
