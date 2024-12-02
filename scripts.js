@@ -29,4 +29,11 @@ document.addEventListener('DOMContentLoaded', () => {
 function toggleMenu() {
     const sideMenu = document.querySelector('.side-menu');
     sideMenu.classList.toggle('expanded');
+
+    if(sideMenu.classList.contains('expanded')) {
+        document.querySelector(".hamburger").innerText = "X";
+    }
+    else {
+        document.querySelector(".hamburger").innerText = "☰";
+    }
 }

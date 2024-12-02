@@ -41,7 +41,9 @@ header .sunflower {
 nav.side-menu {
     position: sticky;
     top: 0;
-    width: 60px; /* Thin width for the side menu */
+    width: 62px; /* Thin width for the side menu */
+    padding-right: 2px;
+    padding-left: 2px;
     background: #228B22; /* Forest Green */
     height: 100vh; /* Full viewport height */
     overflow-y: auto;
@@ -70,7 +72,7 @@ nav.side-menu a {
     color: #fff;
     text-decoration: none;
     margin: 10px 0;
-    padding: 10px;
+    padding: 0px;
     background: #006400; /* Dark Green */
     border-radius: 5px;
     text-align: center;
