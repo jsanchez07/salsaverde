@@ -239,7 +239,7 @@ footer p {
         width: 100%; /* Full width for the dropdown menu */
         background: #228B22; /* Forest Green background for the dropdown menu */
         position: absolute; /* Position the dropdown menu absolutely */
-        top: 60px; /* Position the dropdown menu below the navbar */
+        top: 63px; /* Position the dropdown menu below the navbar */
         left: 0;
     }
     
