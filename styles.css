@@ -284,19 +284,19 @@ footer p {
         padding-left: 0;
     }
     #schedule-iframe{
-        zoom: 0.75;
-        -webkit-text-zoom: 75%;
+        /*zoom: 0.75;
+        -webkit-text-zoom: 75%;*/
         -webkit-text-size-adjust: 75%;
-        height: 3400px;
+        height: auto;
     }
     #schedule-iframe-container, #standings-iframe-container {
         border: 5px solid #006400; /* Dark Green Border */
         margin: 0px auto;
         padding: 10px 0;
         height: 2545px;
-        zoom: 65%;
-        -webkit-text-zoom: 65%;
-        -webkit-text-size-adjust: 75%;
+        /*zoom: 65%;
+        -webkit-text-zoom: 65%;*/
+        -webkit-text-size-adjust: 65%;
         
     }
 
