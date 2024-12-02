@@ -156,6 +156,7 @@ main {
 }
 
 #schedule {
+    padding: 30px 0;
     background-color: #9EF0BF;
 }
 
@@ -199,6 +200,9 @@ footer p {
     height: 2750px;
 }
 
+#standings{
+    padding: 30px 0;
+}
 #standings-iframe-container {
     height: 1500px;
 }
