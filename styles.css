@@ -254,6 +254,8 @@ footer p {
         background: url('images/sunrise_blurred_mobile.png') no-repeat center center;
         background-size: cover;
         height: 100vh;
+        position: relative;
+        z-index: 0;
     }
 
     #gallery{
@@ -262,8 +264,6 @@ footer p {
     }
 
     #schedule {
-        zoom: 0.75;
-        -webkit-text-zoom: 75%;
         padding-left: 0;
     }
     #schedule-iframe{
