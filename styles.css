@@ -243,6 +243,7 @@ footer p {
         border: 5px solid #006400; /* Dark Green Border */
         margin: 0px auto;
         padding: 10px 0;
-        height: 3400px;
+        height: 2545px;
+        zoom: 0.65;
     }
 }
