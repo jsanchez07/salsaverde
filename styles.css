@@ -96,7 +96,6 @@ main {
 .home-section {
     background: url('images/sunrise_blurred_with_text.png') no-repeat center center;
     background-size: cover;
-    color: #fff; /* Ensure text is readable on the background image */
     padding: 50px 20px;
     position: fixed; /* Make the section fixed */
     top: 0;
@@ -216,6 +215,7 @@ footer p {
         align-items: center; /* Center items vertically */
         justify-content: space-between; /* Space items evenly */
         padding: 0 20px; /* Add some padding for spacing */
+        transition: max-height 0.9s ease-out; /* Smooth transition for expanding */
     }
 
     nav.side-menu .hamburger {
@@ -236,7 +236,6 @@ footer p {
         position: absolute; /* Position the dropdown menu absolutely */
         top: 60px; /* Position the dropdown menu below the navbar */
         left: 0;
-        transition: max-height 0.9s ease-out; /* Smooth transition for expanding */
     }
     
 
@@ -247,6 +246,7 @@ footer p {
 
     nav.side-menu.expanded{
         height: 600px;
+        max-height: 700px;
         width: 100%;
     }
   
@@ -267,7 +267,7 @@ footer p {
     }
     #schedule-iframe{
         zoom: 0.75;
-        
+        -webkit-text-zoom: 75%;
         height: 3400px;
     }
     #schedule-iframe-container, #standings-iframe-container {
