@@ -106,20 +106,6 @@ main {
     z-index: -1; /* Ensure the background is behind other content */
 }
 
-.home-section h1 {
-    font-size: 3rem;
-    margin-bottom: 20px;
-    position: relative;
-    left: 60%;
-    top: 50%;
-}
-.home-section p {
-    margin-bottom: 20px;
-    position: relative;
-    top: 55%;
-    left: 75%;
-}
-
 #gallery{
     background-color: #fff;
 }
@@ -220,19 +206,63 @@ footer p {
 
 /* Media query for mobile devices */
 @media (max-width: 1024px) {
+    
+    nav.side-menu {
+        position: fixed;
+        top: 0;
+        width: 100%; /* Full width for the top menu */
+        height: 60px; /* Fixed height for the top menu */
+        display: flex; /* Use flexbox for layout */
+        align-items: center; /* Center items vertically */
+        justify-content: space-between; /* Space items evenly */
+        padding: 0 20px; /* Add some padding for spacing */
+    }
+
+    nav.side-menu .hamburger {
+        display: block; /* Show hamburger menu in mobile view */
+        position: absolute; /* Position the hamburger menu absolutely */
+        top: 0px; /* Position it 10px from the top */
+        left: 10px; /* Position it 10px from the left */
+        border: 2px solid #fff; /* forest green border for the hamburger menu */
+        border-radius: 10px; /* Add some padding to the border */
+    }
+
+    nav.side-menu .menu-items {
+        display: none; /* Hide menu items initially */
+        flex-direction: column; /* Display menu items in a column */
+        align-items: center;
+        width: 100%; /* Full width for the dropdown menu */
+        background: #228B22; /* Forest Green background for the dropdown menu */
+        position: absolute; /* Position the dropdown menu absolutely */
+        top: 60px; /* Position the dropdown menu below the navbar */
+        left: 0;
+        transition: max-height 0.9s ease-out; /* Smooth transition for expanding */
+    }
+    
+
+    nav.side-menu.expanded .menu-items {
+        display: flex; /* Show menu items when expanded */
+        max-height: 600px; /* Set max-height to 600px */
+    }
+
+    nav.side-menu.expanded{
+        height: 600px;
+        width: 100%;
+    }
+  
     .home-section {
         background: url('images/sunrise_blurred_mobile.png') no-repeat center center;
         background-size: cover;
     }
 
     #gallery{
-        padding-left: 60px;
+        padding-left: 0px;
         background-color: #fff;
     }
 
     #schedule {
         zoom: 0.9;
-        padding-left: 68px;
+        padding-left: 5px;
     }
     #schedule-iframe{
         zoom: 0.75;
@@ -246,4 +276,6 @@ footer p {
         height: 2545px;
         zoom: 0.65;
     }
+
+
 }
