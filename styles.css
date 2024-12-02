@@ -286,6 +286,7 @@ footer p {
     #schedule-iframe{
         zoom: 0.75;
         -webkit-text-zoom: 75%;
+        -webkit-text-size-adjust: 75%;
         height: 3400px;
     }
     #schedule-iframe-container, #standings-iframe-container {
@@ -295,6 +296,7 @@ footer p {
         height: 2545px;
         zoom: 65%;
         -webkit-text-zoom: 65%;
+        -webkit-text-size-adjust: 75%;
         
     }
 
