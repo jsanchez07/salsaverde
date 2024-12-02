@@ -211,7 +211,7 @@ footer p {
         position: fixed;
         top: 0;
         width: 100%; /* Full width for the top menu */
-        height: 60px; /* Fixed height for the top menu */
+        height: 62px; /* Fixed height for the top menu */
         display: flex; /* Use flexbox for layout */
         align-items: center; /* Center items vertically */
         justify-content: space-between; /* Space items evenly */
@@ -253,6 +253,7 @@ footer p {
     .home-section {
         background: url('images/sunrise_blurred_mobile.png') no-repeat center center;
         background-size: cover;
+        height: 100vh;
     }
 
     #gallery{
@@ -274,7 +275,7 @@ footer p {
         margin: 0px auto;
         padding: 10px 0;
         height: 2545px;
-        zoom: 0.65;
+        zoom: 65%;
     }
 
 
