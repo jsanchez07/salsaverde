@@ -264,7 +264,7 @@ footer p {
         position: fixed;
         top: 0;
         width: 100%; /* Full width for the top menu */
-        height: 62px; /* Fixed height for the top menu */
+        height: 65px; /* Fixed height for the top menu */
         display: flex; /* Use flexbox for layout */
         align-items: center; /* Center items vertically */
         justify-content: space-between; /* Space items evenly */
@@ -276,9 +276,9 @@ footer p {
         display: block; /* Show hamburger menu in mobile view */
         position: absolute; /* Position the hamburger menu absolutely */
         top: 0px; /* Position it 10px from the top */
-        left: 10px; /* Position it 10px from the left */
+        right: 55px; /* Position it 10px from the left */
         border: 2px solid #fff; /* forest green border for the hamburger menu */
-        border-radius: 10px; /* Add some padding to the border */
+        border-radius: 0px; /* Add some padding to the border */
     }
 
     nav.side-menu .menu-items {
