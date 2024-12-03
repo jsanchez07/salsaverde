@@ -236,13 +236,20 @@ footer p {
     height: auto;
     border-radius: 10px;
     aspect-ratio: 1; /* Maintain a consistent aspect ratio */
-    transition: transform 0.3s ease; /* Smooth transition for transform */
+    transition: transform 0.4s ease; /* Smooth transition for transform */
 }
 
 .roster-item img:hover {
-    transform: scale(1.3); /* Slightly enlarge the image on hover */
+    transform: scale(1.7); /* Slightly enlarge the image on hover */
 }
 
+.roster-item img:hover + p {
+    color: #fff; /* Change text color to white */
+    background: #228B22; /* Change background color to forest green */
+    border: 2px solid #228B22; /* Add green border */
+    padding: 5px; /* Add padding to the text */
+    border-radius: 5px; /* Add rounded corners to the text */
+}
 
 .roster-item p {
     margin-top: 10px;
@@ -344,11 +351,11 @@ footer p {
 
     .roster-item img {
         border-radius: 5px; /* Adjust border radius for smaller screens */
-        transition: transform 0.3s ease; /* Smooth transition for transform */
+        transition: transform 0.5s ease; /* Smooth transition for transform */
     }
     
     .roster-item img:hover {
-        transform: scale(1.3); /* Slightly enlarge the image on hover */
+        transform: scale(1.7); /* Slightly enlarge the image on hover */
     }
 
 }
