@@ -259,9 +259,9 @@ footer p {
     nav.side-menu .logo {
         display: block; /* Show logo in mobile view */
         position: absolute; /* Position the logo absolutely */
-        top: 10px; /* Position it 10px from the top */
+        top: 5px; /* Position it 10px from the top */
         left: 10px; /* Position it 10px from the left */
-        width: 50px; /* Adjust width for mobile view */
+        width: 60px; /* Adjust width for mobile view */
         height: auto;
     }
 
