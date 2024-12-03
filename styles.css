@@ -212,9 +212,10 @@ footer p {
     height: 1500px;
 }
 
+
 .roster-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 20px;
     width: 100%;
     max-width: 1200px;
@@ -222,6 +223,8 @@ footer p {
 }
 
 .roster-item {
+    flex: 1 1 150px; /* Flex-grow, flex-shrink, and flex-basis */
+    max-width: 200px; /* Optional: Set a max-width for each item */
     text-align: center;
 }
 
@@ -235,22 +238,6 @@ footer p {
     margin-top: 10px;
     font-size: 1.2rem;
     color: #228B22; /* Forest Green */
-}
-@media (max-width:1575px){
-    .roster-grid {
-        grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
-        gap: 10px;
-    }
-}
-
-@media (max-width:1475px){
-    .roster-grid {
-        grid-template-columns: repeat(auto-fill, minmax(55px, 1fr));
-        gap: 8px;
-    }
-    .roster-grid p{
-        font-size: .7rem;
-    }
 }
 /* Media query for mobile devices */
 @media (max-width: 1024px) {
@@ -333,12 +320,15 @@ footer p {
     }
 
     .roster-grid {
-        grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); /* Adjust grid columns for smaller screens */
-        gap: 6px; /* Adjust gap for smaller screens */
+        gap: 10px; /* Adjust gap for smaller screens */
+    }
+
+    .roster-item {
+        flex: 1 1 100px; /* Adjust flex-basis for smaller screens */
     }
 
     .roster-item p {
-        font-size: .6rem; /* Adjust font size for smaller screens */
+        font-size: 1rem; /* Adjust font size for smaller screens */
     }
 
 }
