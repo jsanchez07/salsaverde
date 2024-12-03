@@ -212,7 +212,46 @@ footer p {
     height: 1500px;
 }
 
+.roster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
 
+.roster-item {
+    text-align: center;
+}
+
+.roster-item img {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+}
+
+.roster-item p {
+    margin-top: 10px;
+    font-size: 1.2rem;
+    color: #228B22; /* Forest Green */
+}
+@media (max-width:1575px){
+    .roster-grid {
+        grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+        gap: 10px;
+    }
+}
+
+@media (max-width:1475px){
+    .roster-grid {
+        grid-template-columns: repeat(auto-fill, minmax(55px, 1fr));
+        gap: 8px;
+    }
+    .roster-grid p{
+        font-size: .7rem;
+    }
+}
 /* Media query for mobile devices */
 @media (max-width: 1024px) {
     
@@ -293,5 +332,13 @@ footer p {
         height: 3400px;
     }
 
+    .roster-grid {
+        grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); /* Adjust grid columns for smaller screens */
+        gap: 6px; /* Adjust gap for smaller screens */
+    }
+
+    .roster-item p {
+        font-size: .6rem; /* Adjust font size for smaller screens */
+    }
 
 }
