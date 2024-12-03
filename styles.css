@@ -220,18 +220,22 @@ footer p {
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
+    align-items: stretch; /* Ensure all items are stretched to the same height */
 }
 
 .roster-item {
     flex: 1 1 150px; /* Flex-grow, flex-shrink, and flex-basis */
-    max-width: 200px; /* Optional: Set a max-width for each item */
+    max-width: 150px; /* Optional: Set a max-width for each item */
     text-align: center;
+    display: flex;
+    flex-direction: column;
 }
 
 .roster-item img {
     width: 100%;
     height: auto;
     border-radius: 10px;
+    aspect-ratio: 1; /* Maintain a consistent aspect ratio */
 }
 
 .roster-item p {
