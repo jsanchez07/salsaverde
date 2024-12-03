@@ -224,8 +224,8 @@ footer p {
 }
 
 .roster-item {
-    flex: 1 1 150px; /* Flex-grow, flex-shrink, and flex-basis */
-    max-width: 150px; /* Optional: Set a max-width for each item */
+    flex: 1 1 120px; /* Flex-grow, flex-shrink, and flex-basis */
+    max-width: 120px; /* Optional: Set a max-width for each item */
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -236,12 +236,19 @@ footer p {
     height: auto;
     border-radius: 10px;
     aspect-ratio: 1; /* Maintain a consistent aspect ratio */
+    transition: transform 0.3s ease; /* Smooth transition for transform */
 }
+
+.roster-item img:hover {
+    transform: scale(1.3); /* Slightly enlarge the image on hover */
+}
+
 
 .roster-item p {
     margin-top: 10px;
     font-size: 1.2rem;
     color: #228B22; /* Forest Green */
+    z-index: 1;
 }
 /* Media query for mobile devices */
 @media (max-width: 1024px) {
@@ -333,6 +340,15 @@ footer p {
 
     .roster-item p {
         font-size: 1rem; /* Adjust font size for smaller screens */
+    }
+
+    .roster-item img {
+        border-radius: 5px; /* Adjust border radius for smaller screens */
+        transition: transform 0.3s ease; /* Smooth transition for transform */
+    }
+    
+    .roster-item img:hover {
+        transform: scale(1.3); /* Slightly enlarge the image on hover */
     }
 
 }
