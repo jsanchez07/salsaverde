@@ -7,28 +7,9 @@ body {
    /* display: flex; /* Use flexbox for layout */
 }
 
-header {
-    background: url('') no-repeat center center;
-    background-size: cover;
-    color: #228B22;
-    padding: 2rem 0;
-    text-align: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-}
-
-header h1 {
-    font-size: 3rem;
-    margin-bottom: 20px;
-}
 
 header .logo {
-    position: absolute;
-    left: 20px;
-    width: 100px;
-    height: auto;
+   display:none;
 }
 
 header .sunflower {
@@ -36,6 +17,9 @@ header .sunflower {
     right: 20px;
     width: 100px;
     height: auto;
+}
+nav.side-menu .logo {
+    display: none; /* Hide logo by default */
 }
 
 nav.side-menu {
@@ -270,6 +254,15 @@ footer p {
         justify-content: space-between; /* Space items evenly */
         padding: 0 20px; /* Add some padding for spacing */
         transition: max-height 0.9s ease-out; /* Smooth transition for expanding */
+    }
+
+    nav.side-menu .logo {
+        display: block; /* Show logo in mobile view */
+        position: absolute; /* Position the logo absolutely */
+        top: 10px; /* Position it 10px from the top */
+        left: 10px; /* Position it 10px from the left */
+        width: 50px; /* Adjust width for mobile view */
+        height: auto;
     }
 
     nav.side-menu .hamburger {
