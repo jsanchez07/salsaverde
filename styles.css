@@ -151,7 +151,7 @@ main {
 }
 
 #standings, #roster, #statistics, #contact {
-    margin: 0; /* Remove any default margin */
+    margin-bottom: 50px; /* Remove any default margin */
     padding: 0; /* Remove any default padding */
     background-color: #FFF; /* Set a background color */
 }
