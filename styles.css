@@ -332,6 +332,16 @@ footer p {
         height: 3400px;
     }
 
+    #roster-header{
+        background-color: #228B22;
+        height: 50px;
+    }
+
+    #roster-header h2{
+        font-size: 1.5rem;
+        color: white;
+    }
+    
     .roster-grid {
         gap: 10px; /* Adjust gap for smaller screens */
     }
