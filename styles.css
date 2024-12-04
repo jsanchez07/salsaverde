@@ -151,13 +151,13 @@ main {
 }
 
 #standings, #roster, #statistics, #contact {
-    margin-bottom: 50px; /* Remove any default margin */
+    margin: 0; /* Remove any default margin */
     padding: 0; /* Remove any default padding */
     background-color: #FFF; /* Set a background color */
 }
 
 #contact h2{
-    padding: 0 5px;
+    padding: 0 7px;
     font-size: 2rem;
     margin-bottom: 0;
     margin-top: 50px;
@@ -176,7 +176,7 @@ main {
 
 #contact a{
     text-decoration: none;
-    color: #047104;
+    color: #054b05;
 }
 
 footer {
@@ -232,6 +232,7 @@ footer p {
     font-size: 3rem;
     color: #fff;
     justify-content: center;
+    align-items: center;
     padding-top: 25px;
     margin-top: 0;
 }
@@ -355,7 +356,7 @@ footer p {
 
     .section-header h1{
         display: flex;
-        font-size: 2.4rem;
+        font-size: 2rem;
     }
 
     #gallery{
@@ -381,10 +382,6 @@ footer p {
         height: 3400px;
     }
 
-    .roster-header h1{
-        margin-top: 62px;
-        font-size: 2rem;
-    }
     .roster-grid {
         gap: 10px; /* Adjust gap for smaller screens */
     }
