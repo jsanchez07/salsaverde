@@ -233,13 +233,14 @@ footer p {
     border: 2px solid #228B22; /* Add green border */
     padding: 5px; /* Add padding to the text */
     border-radius: 5px; /* Add rounded corners to the text */
+    z-index: 1;
 }
 
 .roster-item p {
     margin-top: 10px;
     font-size: 1.2rem;
     color: #228B22; /* Forest Green */
-    z-index: 1;
+    z-index: 0;
 }
 /* Media query for mobile devices */
 @media (max-width: 1024px) {
