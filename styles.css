@@ -61,6 +61,7 @@ nav.side-menu a {
     border-radius: 5px;
     text-align: center;
     width: 100%;
+    font-size: 2rem;
 }
 
 nav.side-menu a:hover {
@@ -270,7 +271,6 @@ footer p {
         align-items: center; /* Center items vertically */
         justify-content: space-between; /* Space items evenly */
         padding: 0 20px; /* Add some padding for spacing */
-        transition: max-height 0.9s ease-out; /* Smooth transition for expanding */
     }
 
     nav.side-menu .logo {
@@ -298,8 +298,11 @@ footer p {
         width: 100%; /* Full width for the dropdown menu */
         background: #228B22; /* Forest Green background for the dropdown menu */
         position: absolute; /* Position the dropdown menu absolutely */
-        top: 63px; /* Position the dropdown menu below the navbar */
+        top: 65px; /* Position the dropdown menu below the navbar */
         left: 0;
+        max-height: 0; /* Initially set max-height to 0 */
+        overflow: hidden; /* Hide overflow */
+        transition: max-height 0.3s ease-out; /* Smooth transition for expanding */
     }
     
 
@@ -310,7 +313,6 @@ footer p {
 
     nav.side-menu.expanded{
         height: 600px;
-        max-height: 700px;
         width: 100%;
     }
   
@@ -373,4 +375,10 @@ footer p {
         transform: scale(1.7); /* Slightly enlarge the image on hover */
     }
 
+    footer{
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        height: 100px;
+    }
 }
