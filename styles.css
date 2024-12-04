@@ -197,14 +197,14 @@ footer p {
     height: 1500px;
 }
 
-.roster-header{
+.section-header{
     background-color: #228B22;
     height: 100px;
     margin-bottom: 50px;
     top: 0;
 }
 
-.roster-header h1{
+.section-header h1{
     display: flex;
     font-size: 3rem;
     color: #fff;
@@ -379,6 +379,6 @@ footer p {
         display: flex;
         align-items: flex-end;
         justify-content: center;
-        height: 100px;
+        height: 90px;
     }
 }
