@@ -2,7 +2,7 @@ body {
     font-family: Arial, sans-serif;
     margin: 0;
     padding: 0;
-    background-color: #9EF0BF; /*#d6f5df;*/
+    background-color: #fff; /*#d6f5df;*/
     overflow-x: hidden; /* Prevent horizontal overflow */
    /* display: flex; /* Use flexbox for layout */
 }
@@ -196,6 +196,21 @@ footer p {
     height: 1500px;
 }
 
+.roster-header{
+    background-color: #228B22;
+    height: 100px;
+    margin-bottom: 50px;
+    top: 0;
+}
+
+.roster-header h1{
+    display: flex;
+    font-size: 3rem;
+    color: #fff;
+    justify-content: center;
+    padding-top: 25px;
+    margin-top: 0;
+}
 
 .roster-grid {
     display: flex;
@@ -204,7 +219,7 @@ footer p {
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
-    align-items: stretch; /* Ensure all items are stretched to the same height */
+    justify-content: center; /* Ensure all items are stretched to the same height */
 }
 
 .roster-item {
@@ -332,16 +347,10 @@ footer p {
         height: 3400px;
     }
 
-    #roster-header{
-        background-color: #228B22;
-        height: 50px;
+    .roster-header h1{
+        margin-top: 62px;
+        font-size: 2rem;
     }
-
-    #roster-header h2{
-        font-size: 1.5rem;
-        color: white;
-    }
-    
     .roster-grid {
         gap: 10px; /* Adjust gap for smaller screens */
     }
