@@ -382,6 +382,14 @@ footer p {
         height: 3400px;
     }
 
+    #standings-iframe-container {
+        height: 2000px;
+    }
+
+    #standings-iframe{
+        height: 2000px;
+    }
+
     .roster-grid {
         gap: 10px; /* Adjust gap for smaller screens */
     }
