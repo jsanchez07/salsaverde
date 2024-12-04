@@ -32,7 +32,7 @@ nav.side-menu {
     height: 100vh; /* Full viewport height */
     overflow-y: auto;
     transition: width 0.3s; /* Smooth transition for expanding */
-    z-index: 1;
+    z-index: 999;
 }
 
 nav.side-menu .hamburger {
@@ -225,6 +225,7 @@ footer p {
 
 .roster-item img:hover {
     transform: scale(1.7); /* Slightly enlarge the image on hover */
+    z-index: 4;
 }
 
 .roster-item img:hover + p {
@@ -233,7 +234,7 @@ footer p {
     border: 2px solid #228B22; /* Add green border */
     padding: 5px; /* Add padding to the text */
     border-radius: 5px; /* Add rounded corners to the text */
-    z-index: 1;
+    z-index: 5;
 }
 
 .roster-item p {
