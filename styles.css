@@ -99,7 +99,7 @@ main {
 }
 
 #about {
-    padding: 0 20px;
+    padding: 0;
     background-color: #f9f9f9;
     width: 100%;
 }
@@ -433,7 +433,7 @@ footer p {
     .about-item img {
         width: 100%; /* Full width for the image on mobile */
         margin-right: 0; /* Remove right margin */
-        margin-bottom: 20px; /* Add bottom margin */
+        margin-bottom: 0; /* Add bottom margin */
     }
 
     .about-item p {
