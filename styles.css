@@ -45,6 +45,10 @@ nav.side-menu .hamburger {
     border-radius: 10px; /* Add some padding to the border */
 }
 
+nav.side-menu.expanded .hamburger {
+    margin: 0 34%;
+}
+
 nav.side-menu .menu-items {
     display: none; /* Hide menu items initially */
     flex-direction: column;
@@ -61,7 +65,7 @@ nav.side-menu a {
     border-radius: 5px;
     text-align: center;
     width: 100%;
-    font-size: 2rem;
+    font-size: 1.2rem;
 }
 
 nav.side-menu a:hover {
@@ -92,6 +96,63 @@ main {
     width: 100%;
     height: 100vh; /* Full viewport height */
     z-index: -1; /* Ensure the background is behind other content */
+}
+
+#about {
+    padding: 0 20px;
+    background-color: #f9f9f9;
+    width: 100%;
+}
+
+.about-container {
+    display: flex;
+    flex-direction: column; /* Stack items vertically */
+    gap: 0px;
+    justify-content: center;
+}
+
+.about-item {
+    text-align: center;
+    display: flex;
+    flex-direction: row; /* Place image and text side by side */
+    align-items: center; /* Center items vertically */
+    justify-content: center; /* Center items horizontally */
+}
+
+.about-item img, .about-item p{
+    width: 50%; /* Adjust width as needed */
+    height: 700px;
+    box-sizing: border-box;
+    margin: 0; /* Add margin to separate from text */
+}
+
+.about-item img {
+    object-fit: cover;
+    border-radius: 0px;
+}
+
+.about-item p {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #004700;
+    font-size: 2rem;
+    background-color: #9EF0BF; /* Add a background color to the text section */
+    border-radius: 0px; /* Round the right corners */
+    padding: 20px 60px; /* Add padding for better text spacing */
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0.1); /* Add a subtle shadow for better separation */
+}
+
+.about-item p .small-img {
+    width: 200px; /* Set a fixed width for the small image */
+    height: 200px; /* Set a fixed height for the small image */
+    margin-bottom: 50px; /* Add margin below the small image */
+   
+}
+
+#about .section-header{
+    margin-bottom:0;
 }
 
 #gallery{
@@ -186,7 +247,7 @@ footer {
     text-align: center;
     padding: 1rem 0;
     width: 100%;
-    height: 250px;
+    height: 225px;
 }
 
 footer p {
@@ -315,6 +376,10 @@ footer p {
         border-radius: 0px; /* Add some padding to the border */
     }
 
+    nav.side-menu.expanded .hamburger {
+        margin: 0;
+        padding: 11px 13px;
+    }
     nav.side-menu .menu-items {
         display: none; /* Hide menu items initially */
         flex-direction: column; /* Display menu items in a column */
@@ -348,6 +413,35 @@ footer p {
         overflow-x: hidden;
         position: relative;
         z-index: 0;
+    }
+
+    .about-container {
+        flex-direction: column; /* Stack items vertically on mobile */
+    }
+
+    .about-item {
+        flex-direction: column; /* Stack image and text vertically on mobile */
+    }
+
+    .about-item.reverse {
+        flex-direction: column-reverse; /* Reverse the order of image and text for the second about-item */
+    }
+
+    .about-item img {
+        width: 100%; /* Full width for the image on mobile */
+        margin-right: 0; /* Remove right margin */
+        margin-bottom: 20px; /* Add bottom margin */
+    }
+
+    .about-item p {
+        width: 100%; /* Full width for the text on mobile */
+        font-size: 1.5rem; /* Adjust font size for mobile */
+    }
+
+    .about-item p .small-img {
+        width: 125px; /* Set a fixed width for the small image */
+        height: 125px; /* Set a fixed height for the small image */
+        margin-bottom: 30px; /* Add margin below the small image */ 
     }
 
     .section-header{
