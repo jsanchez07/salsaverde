@@ -180,14 +180,21 @@ main {
     animation-range-end: contain;
 }
 
-@keyframes fade-in {
-    from { 
-          transform: scale(.3); 
+@-webkit-keyframes fad-in {
+    from {  
           -webkit-transform: scale(.3);
         }
     to { 
-        transform: scale(1); 
         -webkit-transform: scale(1);
+       }
+}
+
+@keyframes fade-in {
+    from { 
+          transform: scale(.3); 
+        }
+    to { 
+        transform: scale(1); 
        }
 }
 
