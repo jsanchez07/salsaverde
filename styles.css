@@ -137,10 +137,10 @@ main {
     align-items: center;
     justify-content: center;
     color: #004700;
-    font-size: 2rem;
+    font-size: 1.9rem;
     background-color: #9EF0BF; /* Add a background color to the text section */
     border-radius: 0px; /* Round the right corners */
-    padding: 20px 60px; /* Add padding for better text spacing */
+    padding: 20px 50px 40px 75px;
     box-shadow: 0 0 0 rgba(0, 0, 0, 0.1); /* Add a subtle shadow for better separation */
 }
 
@@ -156,7 +156,7 @@ main {
 }
 
 #gallery{
-    padding: 30px 0;
+    padding: 40px 0 40px 40px;
     background-color: #fff;
 }
 
@@ -439,6 +439,7 @@ footer p {
     .about-item p {
         width: 100%; /* Full width for the text on mobile */
         font-size: 1.5rem; /* Adjust font size for mobile */
+        padding: 20px 50px 40px 50px;
     }
 
     .about-item p .small-img {
@@ -454,6 +455,10 @@ footer p {
     .section-header h1{
         display: flex;
         font-size: 2rem;
+    }
+
+    #about .section-header {
+        margin-top: 0;
     }
 
     #gallery{
