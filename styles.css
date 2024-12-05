@@ -144,8 +144,16 @@ main {
 }
 
 @keyframes zoom-out {
-    from { transform: scale(1.2); opacity: .5; }
-    to { transform: scale(1); opacity: 1; }
+    from { 
+          transform: scale(1.2); 
+          opacity: .5; 
+          -webkit-transform: scale(1.2);
+         }
+    to { 
+        transform: scale(1); 
+        opacity: 1;
+        -webkit-transform: scale(1);
+       }
 }
 
 .about-item p {
@@ -173,8 +181,14 @@ main {
 }
 
 @keyframes fade-in {
-    from { transform: scale(.3); }
-    to { transform: scale(1); }
+    from { 
+          transform: scale(.3); 
+          -webkit-transform: scale(.3);
+        }
+    to { 
+        transform: scale(1); 
+        -webkit-transform: scale(1);
+       }
 }
 
 #about .section-header{
