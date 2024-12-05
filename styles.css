@@ -394,6 +394,9 @@ footer p {
         transition: max-height 0.3s ease-out; /* Smooth transition for expanding */
     }
     
+    nav.side-menu a{
+        font-size: 2rem;
+    }
 
     nav.side-menu.expanded .menu-items {
         display: flex; /* Show menu items when expanded */
