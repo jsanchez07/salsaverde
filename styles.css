@@ -140,12 +140,12 @@ main {
 }
 
 .about-item p + img {
-    z-index: 2
+    z-index: 2;
 }
 
 @keyframes zoom-out {
-    from { scale: 1.2; opacity: .5; }
-    to { scale: 1; opacity: 1; }
+    from { transform: scale(1.2); opacity: .5; }
+    to { transform: scale(1); opacity: 1; }
 }
 
 .about-item p {
@@ -173,8 +173,8 @@ main {
 }
 
 @keyframes fade-in {
-    from { scale: .3; }
-    to { scale: 1; }
+    from { transform: scale(.3); }
+    to { transform: scale(1); }
 }
 
 #about .section-header{
