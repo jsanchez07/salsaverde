@@ -385,6 +385,26 @@ footer p {
     padding: 5px; /* Add padding to the text */
     border-radius: 5px; /* Add rounded corners to the text */
     z-index: 5;
+    margin-top: 0px;
+}
+
+.roster-item img:hover  + div {
+    color: #fff; /* Change text color to white */
+    background: #228B22; /* Change background color to forest green */
+    border: 2px solid #228B22; /* Add green border */
+    padding: 0 5px 0 5px; /* Add padding to the text */
+    border-radius: 5px; /* Add rounded corners to the text */
+    z-index: 5; 
+    height: 35px;
+}
+
+.roster-item img:hover  + div p {
+    margin-top: 0px;
+    color: #fff; /* Change text color to white */
+
+    padding: 5px; /* Add padding to the text */
+    
+    z-index: 5; 
 }
 
 .roster-item p {
@@ -393,6 +413,29 @@ footer p {
     color: #228B22; /* Forest Green */
     z-index: 0;
 }
+
+.roster-item .sunflower-name{
+    display: flex;  
+    align-items: stretch;
+    justify-content: space-evenly;
+    height: 40px;
+}
+
+.roster-item .sunflower-name img{
+    width: 30px;
+    height: 30px;
+    transform: none; /*  */
+}
+
+.roster-item .sunflower-name p{
+   margin-top: 10px;
+
+}
+
+.roster-item .sunflower-name img:hover + p{
+    height: 25px;
+}
+
 /* Media query for mobile devices */
 @media (max-width: 1024px) {
     
