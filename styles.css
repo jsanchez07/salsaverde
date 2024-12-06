@@ -398,12 +398,10 @@ footer p {
     height: 35px;
 }
 
-.roster-item img:hover  + div p {
+.roster-item img:hover + div p {
     margin-top: 0px;
     color: #fff; /* Change text color to white */
-
     padding: 5px; /* Add padding to the text */
-    
     z-index: 5; 
 }
 
@@ -434,6 +432,12 @@ footer p {
 
 .roster-item .sunflower-name img:hover + p{
     height: 25px;
+    color: #228B22; /* Change text color to white */
+    background: #fff; /* Change background color to forest green */
+    padding: 10px; /* Add padding to the text */
+    border: none; /* Add rounded corners to the text */
+    z-index: 5;
+    margin-top: 0px;
 }
 
 /* Media query for mobile devices */
