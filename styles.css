@@ -452,6 +452,7 @@ footer p {
         align-items: center; /* Center items vertically */
         justify-content: space-between; /* Space items evenly */
         padding: 0 20px; /* Add some padding for spacing */
+        transition: height 0.4s ease;
     }
 
     nav.side-menu .logo {
@@ -487,7 +488,6 @@ footer p {
         left: 0;
         max-height: 0; /* Initially set max-height to 0 */
         overflow: hidden; /* Hide overflow */
-        transition: max-height 0.3s ease-out; /* Smooth transition for expanding */
     }
     
     nav.side-menu a{
@@ -503,7 +503,6 @@ footer p {
     nav.side-menu.expanded{
         height: 600px;
         width: 100%;
-        max-height: 600px;
     }
   
     .home-section {
