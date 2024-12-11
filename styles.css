@@ -481,7 +481,7 @@ footer p {
         display: none; /* Hide menu items initially */
         flex-direction: column; /* Display menu items in a column */
         align-items: center;
-        width: 91%; /* Full width for the dropdown menu */
+        width: 100%; /* Full width for the dropdown menu */
         background: #228B22; /* Forest Green background for the dropdown menu */
         position: absolute; /* Position the dropdown menu absolutely */
         top: 65px; /* Position the dropdown menu below the navbar */
@@ -492,6 +492,7 @@ footer p {
     
     nav.side-menu a{
         font-size: 2rem;
+        padding-right: 4rem;
     }
 
     nav.side-menu.expanded .menu-items {
