@@ -496,12 +496,14 @@ footer p {
 
     nav.side-menu.expanded .menu-items {
         display: flex; /* Show menu items when expanded */
-        max-height: 600px; /* Set max-height to 600px */
+        max-height: 600px;
+        width: 100%;
     }
 
     nav.side-menu.expanded{
         height: 600px;
         width: 100%;
+        max-height: 600px;
     }
   
     .home-section {
