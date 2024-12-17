@@ -477,7 +477,7 @@ footer p {
         margin: 0;
         padding: 11px 13px;
     }
-    
+
     nav.side-menu .menu-items {
         display: none; /* Hide menu items initially */
         flex-direction: column; /* Display menu items in a column */
@@ -535,13 +535,16 @@ footer p {
         margin-bottom: 0; /* Add bottom margin */
     }
 
+    .about-item img:nth-of-type(1):nth-child(1) {
+        height: auto;
+    }
+
     .about-item p {
         width: 100%; /* Full width for the text on mobile */
         font-size: 1.5rem; /* Adjust font size for mobile */
         padding: 20px 50px 40px 50px;
         animation: scroll-slide linear;
     }
-
 
     .about-item p .small-img {
         width: 125px; /* Set a fixed width for the small image */
