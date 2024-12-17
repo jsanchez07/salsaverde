@@ -535,7 +535,7 @@ footer p {
         margin-bottom: 0; /* Add bottom margin */
     }
 
-    .about-item img:nth-of-type(1):nth-child(1) {
+    .about-item img:nth-child(1) {
         height: auto;
     }
 
