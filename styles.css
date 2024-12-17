@@ -477,6 +477,7 @@ footer p {
         margin: 0;
         padding: 11px 13px;
     }
+    
     nav.side-menu .menu-items {
         display: none; /* Hide menu items initially */
         flex-direction: column; /* Display menu items in a column */
