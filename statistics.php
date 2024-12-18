@@ -49,7 +49,7 @@
             </div>
             
             <?php
-            echo "<table>";
+            echo "<table border = '1'>";
             echo "<tr>";
             echo "<th>Game ID</th>";
             echo "<td>Date</th>";
@@ -63,11 +63,12 @@
                 echo "<th>".$row['game_id']."</th>";
                 echo "<td>".$row['date']."</td>";
                 echo "<td>".$row['result']."</td>";
-                echo "<td>">$row['our_score']."</td>";
-                echo "<td>">$row['their_score']."</td>";
-                echo "<td>">$row['field']."</td>";
+                echo "<td>">$row['our_score']."our</td>";
+                echo "<td>">$row['their_score']."their</td>";
+                echo "<td>">$row['field']."field</td>";
                 echo "</tr>";
             }
+            echo "</table>";
             ?>
         </section>
     </main>
