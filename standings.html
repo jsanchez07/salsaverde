@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=0.5">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Salsa Verde Standings</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="others.css">
@@ -22,6 +22,19 @@
         <a href="statistics.html">Statistics</a>
         <a href="contact.html">Resources</a>
     </nav>
+    <style>
+        #standings-iframe-container { width: 800px; height: 2750px; padding: 0; overflow: hidden; }
+        #standings-iframe { width: 100%; height: 1500px; border: 1px solid black; }
+        #standings-iframe {
+            -ms-zoom: 0.75;
+            -moz-transform: scale(0.75);
+            -moz-transform-origin: 0 0;
+            -o-transform: scale(0.75);
+            -o-transform-origin: 0 0;
+            -webkit-transform: scale(0.75);
+            -webkit-transform-origin: 0 0;
+        }
+    </style>
     <main>
         <section id="standings">
             <div id="standings-iframe-container">
