@@ -25,6 +25,10 @@
     $gamesResult = mysqli_query($con, $gamesQuery);
     $numGames = mysqli_num_rows($gamesResult);
 
+    $playersQuery = "SELECT player_id, player_name, total_goals, total_assists, total_yellow_cards, total_red_cards from players ORDER BY player_name DESC";
+    $playersResult = mysqli_query($con, $playersQuery);
+    $numPlayers = mysqli_num_rows($playersResult);
+
     ?>
 
 <body>
@@ -69,6 +73,31 @@
                 echo "</tr>";
             }
             echo "</table>";
+
+            echo "<table border = '1'>";
+            echo "<tr>";
+            echo "<th>Player ID</th>";
+            echo "<th>Player Name</th>";
+            echo "<th>Total Goals</th>";
+            echo "<th>Total Assists</th>";
+            echo "<th>Total Yellow Cards</th>";
+            echo "<th>Total Red Cards</th>";
+            echo "</tr>";
+            while($row = mysqli_fetch_assoc($playersRsult)) {
+                echo "<tr>";
+                echo "<td>".$row['player_id']."</td>";
+                echo "<td>".$row['player_name']."</td>";
+                echo "td>".$row['total_goals']."</td>";
+                echo "<td>".$row['total_assists']."</td>";
+                echo "<td>".$row['total_yellow_cards']."</td>";
+                echo "<td>".$row['total_red_cards']."</td>";
+                echo "</tr>";
+            }
+
+
+
+
+
             ?>
         </section>
     </main>
