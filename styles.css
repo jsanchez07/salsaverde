@@ -296,6 +296,27 @@ main {
     margin: 10px 0 0 30px;
 }
 
+.field-map-images {
+    display: flex;
+    gap: 75px;
+    margin: 10px 0 10px 40px;
+}
+
+.field-map-item {
+    width: 24%; /* Adjust width to fit two items in a row */
+    text-align: center;
+}
+
+.field-map-item h4 {
+    margin-bottom: 10px; /* Add some space below the title */
+}
+
+.field-map-item img {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+}
+
 footer {
     background: url('images/panoramic.jpg') no-repeat center center;
     background-size: cover;
@@ -629,6 +650,21 @@ footer p {
         width: 100%;
         height: 475px;
         margin: 10px 0 0 0;
+    }
+
+    .field-map-images {
+        flex-direction: column; /* Stack images vertically on mobile */
+        margin: 10px 0 10px 0; /* Adjust margin for smaller screens */
+        gap: 10px;
+    }
+
+    .field-map-item {
+        width: 100%; /* Full width for the items on mobile */
+        margin-bottom: 20px; /* Add bottom margin */
+    }
+
+    .field-map-item img {
+        width: 100%; /* Full width for the images on mobile */
     }
 
     footer{
