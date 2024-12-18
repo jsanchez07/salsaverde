@@ -613,18 +613,46 @@ footer p {
         margin: 0px auto;
         padding: 10px 0;
         height: 3400px;
-    }
-
-    #standings-iframe-container {
-        height: 2000px;
-    }
-
-    #standings-iframe{
-        height: 2000px;
     }*/
 
-    #standings-iframe-container { width: 390px; height: 1063px; padding: 0; overflow: hidden; }
-    #standings-iframe { width: 668px; height: 1800px; border: 1px solid black; }
+    #schedule-iframe-container { 
+        width: 368px; 
+        height: 1713px; 
+        padding: 0; 
+        overflow: hidden; 
+    }
+    
+    #schedule-iframe { 
+        width: 634px; 
+        height: 2900px; 
+        border: 1px solid black; 
+    }
+    
+    #schedule-iframe {
+        -ms-zoom: 0.75;
+        -moz-transform: scale(0.75);
+        -moz-transform-origin: 0 0;
+        -o-transform: scale(0.75);
+        -o-transform-origin: 0 0;
+        -webkit-transform: scale(0.59);
+        -webkit-transform-origin: 0 0;
+    }
+
+
+    #standings-iframe-container { 
+        width: 390px; 
+        height: 1063px; 
+        padding: 0; 
+        overflow: hidden; 
+        margin-top: 60px;
+    }
+    
+    #standings-iframe { 
+        width: 668px; 
+        height: 1800px; 
+        border: 1px solid black; 
+    }
+    
     #standings-iframe {
         -ms-zoom: 0.75;
         -moz-transform: scale(0.75);
