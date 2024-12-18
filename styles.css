@@ -290,6 +290,12 @@ main {
     color: #087708;
 }
 
+#contact iframe {
+    width: 500px;
+    height: 380px;
+    margin: 10px 0 0 30px;
+}
+
 footer {
     background: url('images/panoramic.jpg') no-repeat center center;
     background-size: cover;
@@ -617,6 +623,11 @@ footer p {
     
     .roster-item img:hover {
         transform: scale(1.7); /* Slightly enlarge the image on hover */
+    }
+
+    #contact iframe {
+        width: 500px;
+        height: 640px;
     }
 
     footer{
