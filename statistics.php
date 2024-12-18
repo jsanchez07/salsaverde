@@ -50,6 +50,10 @@
             
             <?php
             echo "<table>";
+            echo "<tr>";
+            echo "<th>Game ID</th>";
+            echo "<th>Date</th>";
+            echo "<th>Result</th>";
             while($row = mysqli_fetch_assoc($gamesResult)) {
                 echo "<tr>";
                 echo "<th>".$row['game_id']."</th>";
