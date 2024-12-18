@@ -145,9 +145,11 @@ main {
 @-webkit-keyframes zoom-out {
     from { 
           -webkit-transform: scale(1.2);
+          -webkit-transform: opacity .5;
          }
     to { 
         -webkit-transform: scale(1);
+        -webkit-transform: opacity 1;
        }
 }
 
@@ -189,9 +191,11 @@ main {
 @-webkit-keyframes fade-in {
     from {  
           -webkit-transform: scale(.3);
+          -webkit-transform-origin: 0 0;
         }
     to { 
         -webkit-transform: scale(1);
+        -webkit-transform-origin: 0 0;
        }
 }
 
