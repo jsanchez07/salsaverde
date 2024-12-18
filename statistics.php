@@ -93,7 +93,7 @@
                 echo "<td>".$row['total_red_cards']."</td>";
                 echo "</tr>";
             }
-
+            echo "</table>";
 
 
 
