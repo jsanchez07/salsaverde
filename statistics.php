@@ -83,7 +83,7 @@
             echo "<th>Total Yellow Cards</th>";
             echo "<th>Total Red Cards</th>";
             echo "</tr>";
-            while($row = mysqli_fetch_assoc($playersRsult)) {
+            while($row = mysqli_fetch_assoc($playersResult)) {
                 echo "<tr>";
                 echo "<td>".$row['player_id']."</td>";
                 echo "<td>".$row['player_name']."</td>";
