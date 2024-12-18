@@ -28,9 +28,16 @@
 
 
     echo "<table>";
-    echo "<tr>";
+   
     while($row = mysqli_fetch_assoc($gamesResult)){
-        echo "<th>".$row['category_name']."</th>";
+        echo "<tr>";
+        echo "<th>".$row['game_id']."</th>";
+        echo "<td>".$row['date']."</td>";
+        echo "<td>".$row['result']."</td>";
+        echo "<td>">$row['our_score']."</td>";
+        echo "<td>">$row['their_score']."</td>";
+        echo "<td>">$row['field']."</td>";
+        echo "</tr>";
     }
     ?>
 
