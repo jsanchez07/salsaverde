@@ -7,7 +7,6 @@ body {
    /* display: flex; /* Use flexbox for layout */
 }
 
-
 header .logo {
    display:none;
 }
@@ -128,7 +127,7 @@ main {
 
 .about-item img {
     object-fit: cover;
-    border-radius: 0px;   
+    border-radius: 0px;
 }
 
 .about-item > img {
@@ -180,7 +179,7 @@ main {
     animation-range-end: contain;
 }
 
-@-webkit-keyframes fad-in {
+@-webkit-keyframes fade-in {
     from {  
           -webkit-transform: scale(.3);
         }
@@ -207,6 +206,8 @@ main {
 #gallery{
     padding: 40px 0 40px 40px;
     background-color: #fff;
+    position: relative;
+    z-index: 4;
 }
 
 .carousel {
