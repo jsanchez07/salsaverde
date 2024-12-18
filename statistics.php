@@ -14,7 +14,6 @@
     //echo "the errors are turned on <br />";
     
     require('dbConfig.php');
-    echo "the dbConfig.php file was required <br />";
   
     $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
     if(!$con){
@@ -26,19 +25,6 @@
     $gamesResult = mysqli_query($con, $gamesQuery);
     $numGames = mysqli_num_rows($gamesResult);
 
-
-    echo "<table>";
-   
-    while($row = mysqli_fetch_assoc($gamesResult)) {
-        echo "<tr>";
-        echo "<th>".$row['game_id']."</th>";
-        echo "<td>".$row['date']."</td>";
-        echo "<td>".$row['result']."</td>";
-       /* echo "<td>">$row['our_score']."</td>";
-        echo "<td>">$row['their_score']."</td>";
-        echo "<td>">$row['field']."</td>";*/
-        echo "</tr>";
-    }
     ?>
 
 <body>
@@ -61,7 +47,20 @@
             <div class="section-header">
             <h1>STATS</h1>
             </div>
-            <p> Statistics for players coming soon!</p>
+            
+            <?php
+            echo "<table>";
+            while($row = mysqli_fetch_assoc($gamesResult)) {
+                echo "<tr>";
+                echo "<th>".$row['game_id']."</th>";
+                echo "<td>".$row['date']."</td>";
+                echo "<td>".$row['result']."</td>";
+                /* echo "<td>">$row['our_score']."</td>";
+                echo "<td>">$row['their_score']."</td>";
+                echo "<td>">$row['field']."</td>";*/
+                echo "</tr>";
+            }
+            ?>
         </section>
     </main>
 </body>
