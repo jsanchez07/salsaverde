@@ -55,7 +55,7 @@
             <?php
             echo "<table border = '1'>";
             echo "<tr>";
-            echo "<th>Game ID</th>";
+            
             echo "<th>Date</th>";
             echo "<th>Result</th>";
             echo "<th>Our Score</th>";
@@ -64,7 +64,7 @@
             echo "</tr>";
             while($row = mysqli_fetch_assoc($gamesResult)) {
                 echo "<tr>";
-                echo "<td>".$row['game_id']."</td>";
+               
                 echo "<td>".$row['date']."</td>";
                 echo "<td>".$row['result']."</td>";
                 echo "<td>".$row['our_score']."</td>";
@@ -76,7 +76,7 @@
 
             echo "<table border = '1'>";
             echo "<tr>";
-            echo "<th>Player ID</th>";
+            
             echo "<th>Player Name</th>";
             echo "<th>Total Goals</th>";
             echo "<th>Total Assists</th>";
@@ -85,7 +85,7 @@
             echo "</tr>";
             while($row = mysqli_fetch_assoc($playersResult)) {
                 echo "<tr>";
-                echo "<td>".$row['player_id']."</td>";
+                
                 echo "<td>".$row['player_name']."</td>";
                 echo "<td>".$row['total_goals']."</td>";
                 echo "<td>".$row['total_assists']."</td>";
