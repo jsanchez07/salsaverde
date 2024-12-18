@@ -87,7 +87,7 @@
                 echo "<tr>";
                 echo "<td>".$row['player_id']."</td>";
                 echo "<td>".$row['player_name']."</td>";
-                echo "td>".$row['total_goals']."</td>";
+                echo "<td>".$row['total_goals']."</td>";
                 echo "<td>".$row['total_assists']."</td>";
                 echo "<td>".$row['total_yellow_cards']."</td>";
                 echo "<td>".$row['total_red_cards']."</td>";
