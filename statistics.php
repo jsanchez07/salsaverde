@@ -52,11 +52,12 @@
             echo "<table>";
             echo "<tr>";
             echo "<th>Game ID</th>";
-            echo "<th>Date</th>";
-            echo "<th>Result</th>";
-            echo "<th>Our Score</th>";
-            echo "<th>Their Score</th>";
-            echo "<th>Field</th>";
+            echo "<td>Date</th>";
+            echo "<td>Result</th>";
+            echo "<td>Our Score</th>";
+            echo "<td>Their Score</th>";
+            echo "<td>Field</th>";
+            echo "</tr>";
             while($row = mysqli_fetch_assoc($gamesResult)) {
                 echo "<tr>";
                 echo "<th>".$row['game_id']."</th>";
