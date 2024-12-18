@@ -142,16 +142,23 @@ main {
     z-index: 2;
 }
 
+@-webkit-keyframes zoom-out {
+    from { 
+          -webkit-transform: scale(1.2);
+         }
+    to { 
+        -webkit-transform: scale(1);
+       }
+}
+
 @keyframes zoom-out {
     from { 
           transform: scale(1.2); 
           opacity: .5; 
-          -webkit-transform: scale(1.2);
          }
     to { 
         transform: scale(1); 
         opacity: 1;
-        -webkit-transform: scale(1);
        }
 }
 
@@ -629,10 +636,10 @@ footer p {
     }
     
     #schedule-iframe {
-        -ms-zoom: 0.75;
-        -moz-transform: scale(0.75);
+        -ms-zoom: 0.59;
+        -moz-transform: scale(0.59);
         -moz-transform-origin: 0 0;
-        -o-transform: scale(0.75);
+        -o-transform: scale(0.59);
         -o-transform-origin: 0 0;
         -webkit-transform: scale(0.59);
         -webkit-transform-origin: 0 0;
@@ -654,10 +661,10 @@ footer p {
     }
     
     #standings-iframe {
-        -ms-zoom: 0.75;
-        -moz-transform: scale(0.75);
+        -ms-zoom: 0.59;
+        -moz-transform: scale(0.59);
         -moz-transform-origin: 0 0;
-        -o-transform: scale(0.75);
+        -o-transform: scale(0.59);
         -o-transform-origin: 0 0;
         -webkit-transform: scale(0.59);
         -webkit-transform-origin: 0 0;
