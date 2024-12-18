@@ -640,7 +640,7 @@ footer p {
 
 
     #standings-iframe-container { 
-        width: 390px; 
+        width: 367px; 
         height: 1063px; 
         padding: 0; 
         overflow: hidden; 
@@ -648,7 +648,7 @@ footer p {
     }
     
     #standings-iframe { 
-        width: 668px; 
+        width: 618px; 
         height: 1800px; 
         border: 1px solid black; 
     }
