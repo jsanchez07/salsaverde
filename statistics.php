@@ -21,7 +21,7 @@
     }
 
 
-    $gamesQuery = "SELECT game_id, date, result from games ORDER BY date";
+    $gamesQuery = "SELECT game_id, date, result, our_score, their_score, field from games ORDER BY date";
     $gamesResult = mysqli_query($con, $gamesQuery);
     $numGames = mysqli_num_rows($gamesResult);
 
