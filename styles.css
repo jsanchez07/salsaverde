@@ -347,7 +347,6 @@ footer p {
     padding: 10px;
     max-width: 900px;
     text-align: center;
-    height: 2750px;
     border-radius: 10px;
 }
 
@@ -606,11 +605,11 @@ footer p {
         padding-left: 0;
         height: auto;
     }
-    #schedule-iframe{
+    /*#schedule-iframe{
         height: 3400px;
     }
     #schedule-iframe-container, #standings-iframe-container {
-        border: 5px solid #006400; /* Dark Green Border */
+        border: 5px solid #006400;
         margin: 0px auto;
         padding: 10px 0;
         height: 3400px;
@@ -622,6 +621,18 @@ footer p {
 
     #standings-iframe{
         height: 2000px;
+    }*/
+
+    #standings-iframe-container { width: 390px; height: 1063px; padding: 0; overflow: hidden; }
+    #standings-iframe { width: 668px; height: 1800px; border: 1px solid black; }
+    #standings-iframe {
+        -ms-zoom: 0.75;
+        -moz-transform: scale(0.75);
+        -moz-transform-origin: 0 0;
+        -o-transform: scale(0.75);
+        -o-transform-origin: 0 0;
+        -webkit-transform: scale(0.59);
+        -webkit-transform-origin: 0 0;
     }
 
     .roster-grid {
