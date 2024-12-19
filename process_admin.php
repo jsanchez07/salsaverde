@@ -1,0 +1,38 @@
+<?php
+    error_reporting(E_ALL);
+    ini_set('display_errors', 'on');
+    //echo "the errors are turned on <br />";
+    
+    require('dbConfig.php');
+  
+    $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
+    if(!$con){
+        echo("Failed to connect to the database");
+    }
+
+    // Check if the form is submitted
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    // Retrieve and sanitize form inputs
+    $date = mysqli_real_escape_string($con, $_POST['date']);
+    $time = mysqli_real_escape_string($con, $_POST['time']);
+    $result = mysqli_real_escape_string($con, $_POST['result']);
+    $our_score = mysqli_real_escape_string($con, $_POST['our_score']);
+    $their_score = mysqli_real_escape_string($con, $_POST['their_score']);
+    $field = mysqli_real_escape_string($con, $_POST['field']);
+
+    // Combine date and time into a single datetime value
+    $datetime = $date . ' ' . $time;
+
+    // Insert data into the database
+    $sql = "INSERT INTO games (datetime, result, our_score, their_score, field) VALUES ('$datetime', '$result', '$our_score', '$their_score', '$field')";
+
+    if (mysqli_query($con, $sql)) {
+        echo "New game added successfully";
+    } else {
+        echo "Error: " . $sql . "<br>" . mysqli_error($con);
+    }
+}
+
+mysqli_close($con);
+
+    ?>

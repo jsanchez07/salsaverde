@@ -23,7 +23,7 @@ function prevSlide() {
 
 document.addEventListener('DOMContentLoaded', () => {
     showSlide(currentSlide);
-    setInterval(nextSlide, 5000); // Change slide every 5 seconds
+    setInterval(nextSlide, 6000); // Change slide every 6 seconds
 });
 
 function toggleMenu() {
