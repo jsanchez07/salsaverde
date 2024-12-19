@@ -9,7 +9,7 @@
     if(!$con){
         echo("Failed to connect to the database");
     }
-
+echo $_POST['game_id'];
     // Check if the form is submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Retrieve and sanitize form inputs
@@ -23,7 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Combine date and time into a single datetime value
     $datetime = $date . ' ' . $time;
-    
+
     echo '<br>game_id'.$game_id."<br>";
     echo 'datetime'.$datetime."<br>";
     echo 'result'.$result."<br>";
