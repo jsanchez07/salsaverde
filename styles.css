@@ -478,6 +478,17 @@ footer p {
     margin-top: 0px;
 }
 
+#games_table {
+    display: flex;
+
+
+}
+
+#stats-table {
+    display: flex;
+
+}
+
 /* Media query for mobile devices */
 @media (max-width: 1024px) {
     

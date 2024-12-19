@@ -93,7 +93,7 @@
 
             <?php
 
-            echo "<table border = '1'>";
+            echo "<table id='games_table' border = '1'>";
             echo "<tr>";
             echo "<th>Game ID</th>";
             echo "<th>Date</th>";
@@ -101,6 +101,7 @@
             echo "<th>Our Score</th>";
             echo "<th>Their Score</th>";
             echo "<th>Field</th>";
+            echo "<th>Delete</th>";
             echo "</tr>";
             while($row = mysqli_fetch_assoc($gamesResult)) {
                 echo "<tr>";
@@ -118,7 +119,7 @@
             }
             echo "</table>";
 
-            echo "<table border = '1'>";
+            echo "<table id='stats_table' border = '1'>";
             echo "<tr>";
             
             echo "<th>Player Name</th>";
