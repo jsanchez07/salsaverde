@@ -33,7 +33,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $sql = "INSERT INTO games (date, result, our_score, their_score, field) VALUES ('$datetime', '$result', '$our_score', '$their_score', '$field')";
 
     if (mysqli_query($con, $sql)) {
-        echo "New game added successfully";
+        header("Location: admin.php");
+        exit();
     } else {
         echo "Error: " . $sql . "<br>" . mysqli_error($con);
     }

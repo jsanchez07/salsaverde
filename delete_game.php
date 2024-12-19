@@ -1,0 +1,31 @@
+<?php
+    error_reporting(E_ALL);
+    ini_set('display_errors', 'on');
+    //echo "the errors are turned on <br />";
+    
+    require('dbConfig.php');
+  
+    $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
+    if(!$con){
+        echo("Failed to connect to the database");
+    }
+
+    // Check if the form is submitted
+    if ($_SERVER["REQUEST_METHOD"] == "POST") {
+        // Retrieve and sanitize the game_id
+        $game_id = mysqli_real_escape_string($con, $_POST['game_id']);
+
+        // Delete the game entry from the database
+        $sql = "DELETE FROM games WHERE game_id = '$game_id'";
+
+        if (mysqli_query($con, $sql)) {
+            header("Location: admin.php");
+            exit();
+        } else {
+            echo "Error: " . $sql . "<br>" . mysqli_error($con);
+        }
+    }
+
+    mysqli_close($con);
+
+?>

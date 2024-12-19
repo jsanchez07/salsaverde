@@ -52,7 +52,7 @@
             <h1>ADMIN</h1>
             </div>
             
-            <form id = "add-game" action="process_admin.php" method="post">
+            <form id = "add-game" action="add_game.php" method="post">
                 <label for="date">Date:</label>
                 <input type="date" id="date" name="date" required>
 
@@ -93,7 +93,7 @@
 
             echo "<table border = '1'>";
             echo "<tr>";
-            
+            echo "<th>Game ID</th>";
             echo "<th>Date</th>";
             echo "<th>Result</th>";
             echo "<th>Our Score</th>";
@@ -102,12 +102,17 @@
             echo "</tr>";
             while($row = mysqli_fetch_assoc($gamesResult)) {
                 echo "<tr>";
-               
+                echo "<td>".$row['game_id']."</td>";
                 echo "<td>".$row['date']."</td>";
                 echo "<td>".$row['result']."</td>";
                 echo "<td>".$row['our_score']."</td>";
                 echo "<td>".$row['their_score']."</td>";
                 echo "<td>".$row['field']."</td>";
+                echo "</tr>";
+                echo "<td><form action='delete_game.php' method='post' style='display:inline;'>
+                        <input type='hidden' name='game_id' value='".$row['game_id']."'>
+                        <input type='submit' value='Delete'>
+                      </form></td>";
                 echo "</tr>";
             }
             echo "</table>";
