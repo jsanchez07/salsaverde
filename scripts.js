@@ -47,3 +47,8 @@ function generateID(){
     }
     return result;
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const gameIdInput = document.getElementById('game_id');
+    gameIdInput.value = generateId();
+});

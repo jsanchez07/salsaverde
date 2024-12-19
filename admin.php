@@ -53,14 +53,11 @@
             </div>
             
             <form id = "add-game" action="add_game.php" method="post">
-                <input type="hidden" id="game_id" name="game_id">
+                <input type="hidden" id="game_id" name="game_id" value=>
 
                 <label for="date">Date:</label>
                 <input type="date" id="date" name="date" required>
-                <script>
-                    const gameIdInput = document.getElementById('game_id');
-                    gameIdInput.value = generateId()
-                </script>
+    
                 <label for="time">Time:</label>
                 <select id="time" name="time">
                     <option value="10:00">08:00 AM</option>
