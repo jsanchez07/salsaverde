@@ -23,14 +23,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Combine date and time into a single datetime value
     $datetime = $date . ' ' . $time;
 
+    echo 'datetime'.$datetime;
+    echo 'result'.$result;
+    echo 'our_score'.$our_score;
+    echo 'their_score'.$their_score;
+    echo 'field'.$field;
+    
     // Insert data into the database
-    $sql = "INSERT INTO games (datetime, result, our_score, their_score, field) VALUES ('$datetime', '$result', '$our_score', '$their_score', '$field')";
+   /* $sql = "INSERT INTO games (datetime, result, our_score, their_score, field) VALUES ('$datetime', '$result', '$our_score', '$their_score', '$field')";
 
     if (mysqli_query($con, $sql)) {
         echo "New game added successfully";
     } else {
         echo "Error: " . $sql . "<br>" . mysqli_error($con);
     }
+        */
 }
 
 mysqli_close($con);
