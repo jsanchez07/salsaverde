@@ -53,7 +53,7 @@
             </div>
             
             <form id = "add-game" action="add_game.php" method="post">
-                <input type="hidden" id="game_id" name="game_id" value=>
+                <input type="hidden" id="game_id" name="game_id">
 
                 <label for="date">Date:</label>
                 <input type="date" id="date" name="date" required>

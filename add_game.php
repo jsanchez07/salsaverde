@@ -23,6 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Combine date and time into a single datetime value
     $datetime = $date . ' ' . $time;
+    
     echo '<br>game_id'.$game_id."<br>";
     echo 'datetime'.$datetime."<br>";
     echo 'result'.$result."<br>";
