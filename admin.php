@@ -108,7 +108,6 @@
                 echo "<td>".$row['our_score']."</td>";
                 echo "<td>".$row['their_score']."</td>";
                 echo "<td>".$row['field']."</td>";
-                echo "</tr>";
                 echo "<td><form action='delete_game.php' method='post' style='display:inline;'>
                         <input type='hidden' name='game_id' value='".$row['game_id']."'>
                         <input type='submit' value='Delete'>
