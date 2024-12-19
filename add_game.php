@@ -13,6 +13,7 @@
     // Check if the form is submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Retrieve and sanitize form inputs
+    $game_id = mysqli_real_escape_string($con, $_POST['game_id']);
     $date = mysqli_real_escape_string($con, $_POST['date']);
     $time = mysqli_real_escape_string($con, $_POST['time']);
     $result = mysqli_real_escape_string($con, $_POST['result']);
@@ -22,15 +23,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Combine date and time into a single datetime value
     $datetime = $date . ' ' . $time;
-/*
-    echo '<br>datetime'.$datetime."<br>";
+    echo '<br>game_id'.$game_id."<br>";
+    echo 'datetime'.$datetime."<br>";
     echo 'result'.$result."<br>";
     echo 'our_score'.$our_score."<br>";
     echo 'their_score'.$their_score."<br>";
     echo 'field'.$field;
-*/
+
     // Insert data into the database
-    $sql = "INSERT INTO games (date, result, our_score, their_score, field) VALUES ('$datetime', '$result', '$our_score', '$their_score', '$field')";
+    //$sql = "INSERT INTO games (date, result, our_score, their_score, field) VALUES ('$datetime', '$result', '$our_score', '$their_score', '$field')";
 
     if (mysqli_query($con, $sql)) {
         header("Location: admin.php");
