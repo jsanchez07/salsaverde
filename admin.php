@@ -54,11 +54,7 @@
             
             <form id = "add-game" action="process_admin.php" method="post">
                 <label for="date">Date:</label>
-                <select id="date" name="date">
-                    <option value="2023-10-01">2023-10-01</option>
-                    <option value="2023-10-02">2023-10-02</option>
-                    <!-- Add more dates as needed -->
-                </select>
+                <input type="date" id="date" name="date" required>
 
                 <label for="time">Time:</label>
                 <select id="time" name="time">
@@ -71,7 +67,11 @@
                 </select>
 
                 <label for="result">Result:</label>
-                <input type="text" id="result" name="result" required>
+                <select id="result" name="result">
+                    <option value="3">Win</option>
+                    <option value="0">Loss</option>
+                    <option value="1">Tie</option>
+                </select>
 
                 <label for="our_score">Our Score:</label>
                 <input type="text" id="our_score" name="our_score" required>
@@ -80,7 +80,11 @@
                 <input type="text" id="their_score" name="their_score" required>
 
                 <label for="field">Field:</label>
-                <input type="text" id="field" name="field" required>
+                <select>
+                    <option value="1">Onion Creek Soccer Complex</option>
+                    <option value="2">North East Metropolitan Park</option>
+                    <option value="3">East Metropolitan Park</option>
+                </select>
 
                 <input type="submit" value="Submit">
             </form>
