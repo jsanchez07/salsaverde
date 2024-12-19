@@ -50,6 +50,6 @@ function generateID(){
 
 document.addEventListener('DOMContentLoaded', function() {
     const gameIdInput = document.querySelector('#game_id');
-    gameIdInput.value = generateId();
+    gameIdInput.value = generateID();
     console.log(gameIdInput.value);
 });
