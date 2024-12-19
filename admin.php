@@ -80,7 +80,7 @@
                 <input type="text" id="their_score" name="their_score" required>
 
                 <label for="field">Field:</label>
-                <select>
+                <select id="field" name="field">
                     <option value="1">Onion Creek Soccer Complex</option>
                     <option value="2">North East Metropolitan Park</option>
                     <option value="3">East Metropolitan Park</option>
