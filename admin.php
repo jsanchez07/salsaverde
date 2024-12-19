@@ -92,7 +92,7 @@
             </form>
 
             <?php
-            echo "div class='games_table_container'>";
+            echo "<div class='games_table_container'>";
             echo "<table id='games_table' border = '1'>";
             echo "<tr>";
             echo "<th>Game ID</th>";
