@@ -23,12 +23,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Combine date and time into a single datetime value
     $datetime = $date . ' ' . $time;
 
-    echo 'datetime'.$datetime;
-    echo 'result'.$result;
-    echo 'our_score'.$our_score;
-    echo 'their_score'.$their_score;
+    echo '<br>datetime'.$datetime."<br>";
+    echo 'result'.$result."<br>";
+    echo 'our_score'.$our_score."<br>";
+    echo 'their_score'.$their_score."<br>";
     echo 'field'.$field;
-    
+
     // Insert data into the database
    /* $sql = "INSERT INTO games (datetime, result, our_score, their_score, field) VALUES ('$datetime', '$result', '$our_score', '$their_score', '$field')";
 
