@@ -9,7 +9,7 @@
     if(!$con){
         echo("Failed to connect to the database");
     }
-echo $_POST['game_id'];
+
     // Check if the form is submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Retrieve and sanitize form inputs
@@ -24,15 +24,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Combine date and time into a single datetime value
     $datetime = $date . ' ' . $time;
 
+    /*
     echo '<br>game_id'.$game_id."<br>";
     echo 'datetime'.$datetime."<br>";
     echo 'result'.$result."<br>";
     echo 'our_score'.$our_score."<br>";
     echo 'their_score'.$their_score."<br>";
     echo 'field'.$field;
-
+    */
     // Insert data into the database
-    //$sql = "INSERT INTO games (date, result, our_score, their_score, field) VALUES ('$datetime', '$result', '$our_score', '$their_score', '$field')";
+    $sql = "INSERT INTO games (game_id, date, result, our_score, their_score, field) VALUES ('$game_id', '$datetime', '$result', '$our_score', '$their_score', '$field')";
 
     if (mysqli_query($con, $sql)) {
         header("Location: admin.php");
