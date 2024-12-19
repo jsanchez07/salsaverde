@@ -478,14 +478,16 @@ footer p {
     margin-top: 0px;
 }
 
-#games_table {
+.games_table_container {
     display: flex;
+    align-items: center;
 
 
 }
 
-#stats-table {
+.stats-table_container {
     display: flex;
+    align-items: center;
 
 }
 
