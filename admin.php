@@ -89,8 +89,6 @@
                 <input type="submit" value="Submit">
             </form>
 
-
-
             <?php
 
             echo "<table border = '1'>";
