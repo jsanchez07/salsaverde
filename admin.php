@@ -11,6 +11,30 @@ ini_set('display_errors', 1);
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="others.css">
     <script src="scripts.js" defer></script>
+
+    <?php
+    error_reporting(E_ALL);
+    ini_set('display_errors', 'on');
+    //echo "the errors are turned on <br />";
+    
+    require('dbConfig.php');
+  
+    $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
+    if(!$con){
+        echo("Failed to connect to the database");
+    }
+
+
+    $gamesQuery = "SELECT game_id, date, result, our_score, their_score, field from games ORDER BY date";
+    $gamesResult = mysqli_query($con, $gamesQuery);
+    $numGames = mysqli_num_rows($gamesResult);
+
+    $playersQuery = "SELECT player_id, player_name, total_goals, total_assists, total_yellow_cards,
+                     total_red_cards from players ORDER BY player_name DESC";
+    $playersResult = mysqli_query($con, $playersQuery);
+    $numPlayers = mysqli_num_rows($playersResult);
+
+    ?>
 </head>
 <body>
     <nav class="side-menu">
