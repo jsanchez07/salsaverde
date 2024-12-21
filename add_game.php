@@ -32,6 +32,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     echo 'their_score'.$their_score."<br>";
     echo 'field'.$field;
     */
+    
     // Insert data into the database
     $sql = "INSERT INTO games (game_id, date, result, our_score, their_score, field) VALUES ('$game_id', '$datetime', '$result', '$our_score', '$their_score', '$field')";
 

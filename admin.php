@@ -25,7 +25,8 @@
     $gamesResult = mysqli_query($con, $gamesQuery);
     $numGames = mysqli_num_rows($gamesResult);
 
-    $playersQuery = "SELECT player_id, player_name, total_goals, total_assists, total_yellow_cards, total_red_cards from players ORDER BY player_name DESC";
+    $playersQuery = "SELECT player_id, player_name, total_goals, total_assists, total_yellow_cards,
+                     total_red_cards from players ORDER BY player_name DESC";
     $playersResult = mysqli_query($con, $playersQuery);
     $numPlayers = mysqli_num_rows($playersResult);
 
@@ -50,6 +51,9 @@
         <section id="admin">
             <div class="section-header">
             <h1>ADMIN</h1>
+            </div>
+            <div id="add-player-form-header">
+                <h2>Add a Game</h2>
             </div>
             <div id="add-game-form">
                 <form id = "add-game" action="add_game.php" method="post">
@@ -91,6 +95,9 @@
                     <input type="submit" value="Submit">
                 </form>
             </div>
+            <div id = "games-list-header">
+                <h1>List of Games</h1>
+            </div>
             <?php
             echo "<div class='games_table_container'>";
             echo "<table id='games_table' border = '1'>";
@@ -120,6 +127,7 @@
             echo "</table>";
             echo "</div>";
 
+            echo "<div id = 'stats-list-header'><h1>Player Stats</h1></div>";
             echo "<div class='players_table_container'>";
             echo "<table id='stats_table' border = '1'>";
             echo "<tr>";

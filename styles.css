@@ -478,6 +478,17 @@ footer p {
     margin-top: 0px;
 }
 
+#games-list-header, #stats-list-header {
+    color: #228B22;
+    padding: 10px;
+    margin: 0;
+    text-align: center;
+    font-size: 2rem;
+    display: flex;
+    justify-content: center;
+    margin: 50px 0;
+}
+
 #add-game-form {
     display: flex;
     flex-direction: row;
