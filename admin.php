@@ -1,3 +1,7 @@
+<?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -143,7 +147,10 @@
                         </select>
 
                         <div id="edit-game-submit-container">
-                            <input id="edit-game-submit" type="submit" value="Save Changes">
+                            <form id="edit-game" action="edit_game.php" method="post">
+                                <input type="hidden" id="edit_game_id" name="game_id">
+                                <input id="edit-game-submit" type="submit" value="Save Changes">
+                            </form> 
                         </div>
                     </form>
                     <form id="delete-game" action="delete_game.php" method="post">
