@@ -57,37 +57,36 @@
             </div>
             <div id="add-game-form">
                 <form id = "add-game" action="add_game.php" method="post">
-                    <div id = "add-game-form-items">
-                        <input type="hidden" id="game_id" name="game_id">
+                    
+                    <input type="hidden" id="game_id" name="game_id">
 
-                        <label for="date">Date:</label>
-                        <input type="date" id="date" name="date" required>
-            
-                        <label for="time">Time:</label>
-                        <select id="time" name="time">
-                            <option value="10:00">08:00 AM</option>
-                            <option value="14:00">10:00 AM</option>
-                            <option value="10:00">12:00 PM</option>
-                            <option value="14:00">2:00 PM</option>
-                            <option value="10:00">04:00 PM</option>
-                            <!-- Add more times as needed -->
-                        </select>
+                    <label for="date">Date:</label>
+                    <input type="date" id="date" name="date" required>
+        
+                    <label for="time">Time:</label>
+                    <select id="time" name="time">
+                        <option value="10:00">08:00 AM</option>
+                        <option value="14:00">10:00 AM</option>
+                        <option value="10:00">12:00 PM</option>
+                        <option value="14:00">2:00 PM</option>
+                        <option value="10:00">04:00 PM</option>
+                        <!-- Add more times as needed -->
+                    </select>
 
-                        <label for="our_score">Our Score:</label>
-                        <input type="text" id="our_score" name="our_score" required>
+                    <label for="our_score">Our Score:</label>
+                    <input type="text" id="our_score" name="our_score" required>
 
-                        <label for="their_score">Their Score:</label>
-                        <input type="text" id="their_score" name="their_score" required>
+                    <label for="their_score">Their Score:</label>
+                    <input type="text" id="their_score" name="their_score" required>
 
-                        <label for="field">Field:</label>
-                        <select id="field" name="field">
-                            <option value="1">Onion Creek Soccer Complex</option>
-                            <option value="2">North East Metropolitan Park</option>
-                            <option value="3">East Metropolitan Park</option>
-                        </select>
-                        <div id = "add-game-submit-container">
-                            <input id='add-game-submit' type="submit" value="Submit">
-                        </div>
+                    <label for="field">Field:</label>
+                    <select id="field" name="field">
+                        <option value="1">Onion Creek Soccer Complex</option>
+                        <option value="2">North East Metropolitan Park</option>
+                        <option value="3">East Metropolitan Park</option>
+                    </select>
+                    <div id = "add-game-submit-container">
+                        <input id='add-game-submit' type="submit" value="Submit">
                     </div>
                 </form>
             </div>
