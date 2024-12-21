@@ -128,6 +128,29 @@ ini_set('display_errors', 1);
             }
             echo "</table>";
             echo "</div>";
+            echo "<div id = 'stats-list-header'><h1>Player Stats</h1></div>";
+            echo "<div class='players_table_container'>";
+            echo "<table id='stats_table' border = '1'>";
+            echo "<tr>";
+            
+            echo "<th>Player Name</th>";
+            echo "<th>Total Goals</th>";
+            echo "<th>Total Assists</th>";
+            echo "<th>Total Yellow Cards</th>";
+            echo "<th>Total Red Cards</th>";
+            echo "</tr>";
+            while($row = mysqli_fetch_assoc($playersResult)) {
+                echo "<tr>";
+                
+                echo "<td>".$row['player_name']."</td>";
+                echo "<td>".$row['total_goals']."</td>";
+                echo "<td>".$row['total_assists']."</td>";
+                echo "<td>".$row['total_yellow_cards']."</td>";
+                echo "<td>".$row['total_red_cards']."</td>";
+                echo "</tr>";
+            }
+            echo "</table>";
+            echo "</div>";
             ?>
 
             <!-- Modal -->
