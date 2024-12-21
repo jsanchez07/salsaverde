@@ -506,7 +506,7 @@ footer p {
 
 #add-game-submit {
     margin: 10px 0 10px 0;
-    font-size: 2.5rem;
+    font-size: 20px;
     color: white;
     background-color: #228B22;
     border-radius: 15px;
@@ -781,20 +781,8 @@ footer p {
     }
 
     #add-game-submit {
-        margin: 10px 0 10px 0;
         font-size: 2.5rem;
-        color: white;
-        background-color: #228B22;
-        border-radius: 15px;
-        padding: 10px 30px;
     }
-
-   #add-game-submit-container {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 10px 0 10px 0;
-   }
 
     footer{
         display: flex;
