@@ -749,7 +749,8 @@ footer p {
         width: 100%; /* Full width for the images on mobile */
     }
 
-    #add-game-form form{
+    #add-game { 
+        display: flex;
         flex-direction: column;
     }
 
