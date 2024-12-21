@@ -764,7 +764,7 @@ footer p {
         font-size: 1.5rem;
     }
 
-    .form_button_submit {
+    #add-game-submit {
         margin: 10px 0 10px 0;
         font-size: 2.5rem;
         color: white;
