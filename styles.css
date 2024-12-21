@@ -754,6 +754,16 @@ footer p {
         flex-direction: column;
     }
 
+    #add-game label {
+        margin: 10px 0 0 0;
+        font-size: 1.5rem;
+    }
+
+    #add-game input {
+        margin: 0 0 10px 0;
+        font-size: 1.5rem;
+    }
+
     footer{
         display: flex;
         align-items: flex-end;

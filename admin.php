@@ -72,13 +72,6 @@
                         <!-- Add more times as needed -->
                     </select>
 
-                    <label for="result">Result:</label>
-                    <select id="result" name="result">
-                        <option value="3">Win</option>
-                        <option value="0">Loss</option>
-                        <option value="1">Tie</option>
-                    </select>
-
                     <label for="our_score">Our Score:</label>
                     <input type="text" id="our_score" name="our_score" required>
 
@@ -114,7 +107,13 @@
                 echo "<tr>";
                 echo "<td>".$row['game_id']."</td>";
                 echo "<td>".$row['date']."</td>";
-                echo "<td>".$row['result']."</td>";
+                if($row['result'] == 3){
+                    echo "<td>Win</td>";
+                } elseif($row['result'] == 1){
+                    echo "<td>Draw</td>";
+                } else {
+                    echo "<td>Loss</td>";
+                }
                 echo "<td>".$row['our_score']."</td>";
                 echo "<td>".$row['their_score']."</td>";
                 echo "<td>".$row['field']."</td>";
