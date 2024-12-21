@@ -772,10 +772,11 @@ footer p {
         border-radius: 5px;
     }
 
-   #add-game-form-items {
+   #add-game-submit-container {
         display: flex;
         align-items: center;
         justify-content: center;
+        margin: 10px 0 10px 0;
    }
 
     footer{
