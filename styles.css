@@ -759,9 +759,17 @@ footer p {
         font-size: 1.5rem;
     }
 
-    #add-game input {
+    #add-game input, #add-game select {
         margin: 0 0 10px 0;
         font-size: 1.5rem;
+    }
+
+    #add-game button {
+        margin: 10px 0 10px 0;
+        font-size: 2.5rem;
+        color: white;
+        background-color: #228B22;
+        border-radius: 5px;
     }
 
     footer{
