@@ -62,7 +62,22 @@ document.addEventListener('DOMContentLoaded', function() {
         editButtons.forEach(button => {
             button.addEventListener('click', function() {
                 const gameId = this.getAttribute('data-game-id');
-                populateModal(gameId);
+                const date = this.getAttribute('data-date');
+                const time = this.getAttribute('data-time');
+                const result = this.getAttribute('data-result');
+                const ourScore = this.getAttribute('data-our-score');
+                const theirScore = this.getAttribute('data-their-score');
+                const field = this.getAttribute('data-field');
+    
+                document.getElementById('edit_game_id').value = gameId;
+                document.getElementById('edit_date').value = date;
+                document.getElementById('edit_time').value = time;
+                document.getElementById('edit_result').value = result;
+                document.getElementById('edit_our_score').value = ourScore;
+                document.getElementById('edit_their_score').value = theirScore;
+                document.getElementById('edit_field').value = field;
+                document.getElementById('delete_game_id').value = gameId;
+    
                 modal.style.display = 'block';
             });
         });
@@ -76,23 +91,5 @@ document.addEventListener('DOMContentLoaded', function() {
                 modal.style.display = 'none';
             }
         });
-    
-        function populateModal(gameId) {
-            const row = document.querySelector(`button[data-game-id="${gameId}"]`).closest('tr');
-            const date = row.children[1].textContent;
-            const result = row.children[2].textContent;
-            const ourScore = row.children[3].textContent;
-            const theirScore = row.children[4].textContent;
-            const field = row.children[5].textContent;
-    
-            document.getElementById('edit_game_id').value = gameId;
-            document.getElementById('edit_date').value = date;
-            document.getElementById('edit_time').value = row.children[1].getAttribute('data-time');
-            document.getElementById('edit_result').value = result === 'Win' ? 3 : result === 'Draw' ? 1 : 0;
-            document.getElementById('edit_our_score').value = ourScore;
-            document.getElementById('edit_their_score').value = theirScore;
-            document.getElementById('edit_field').value = field;
-            document.getElementById('delete_game_id').value = gameId;
-        }
     });
 });

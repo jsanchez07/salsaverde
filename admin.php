@@ -173,13 +173,6 @@ ini_set('display_errors', 1);
                             <!-- Add more times as needed -->
                         </select>
 
-                        <label for="edit_result">Result:</label>
-                        <select id="edit_result" name="result">
-                            <option value="3">Win</option>
-                            <option value="0">Loss</option>
-                            <option value="1">Tie</option>
-                        </select>
-
                         <label for="edit_our_score">Our Score:</label>
                         <input type="text" id="edit_our_score" name="our_score" required>
 
