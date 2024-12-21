@@ -85,7 +85,7 @@
                         <option value="3">East Metropolitan Park</option>
                     </select>
 
-                    <input type="submit" value="Submit">
+                    <input id='add-game-submit' type="submit" value="Submit">
                 </form>
             </div>
             <div id = "games-list-header">
@@ -117,7 +117,7 @@
                 echo "<td>".$row['our_score']."</td>";
                 echo "<td>".$row['their_score']."</td>";
                 echo "<td>".$row['field']."</td>";
-                echo "<td><form id='add-game-submit' action='delete_game.php' method='post' style='display:inline;'>
+                echo "<td><form action='delete_game.php' method='post' style='display:inline;'>
                         <input type='hidden' name='game_id' value='".$row['game_id']."'>
                         <input type='submit' value='Delete'>
                       </form></td>";
