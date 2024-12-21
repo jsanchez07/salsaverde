@@ -772,6 +772,12 @@ footer p {
         border-radius: 5px;
     }
 
+   #add-game-form-items {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+   }
+
     footer{
         display: flex;
         align-items: flex-end;
