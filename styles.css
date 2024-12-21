@@ -769,7 +769,8 @@ footer p {
         font-size: 2.5rem;
         color: white;
         background-color: #228B22;
-        border-radius: 5px;
+        border-radius: 15px;
+        padding: 10px 30px;
     }
 
    #add-game-submit-container {
