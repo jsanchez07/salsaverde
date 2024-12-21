@@ -24,6 +24,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Combine date and time into a single datetime value
     $datetime = $date . ' ' . $time;
 
+    if ($our_score > $their_score) {
+        $result = '3';
+    } elseif ($our_score < $their_score) {
+        $result = '0';
+    } else {
+        $result = '1';
+    }
     /*
     echo '<br>game_id'.$game_id."<br>";
     echo 'datetime'.$datetime."<br>";
@@ -32,7 +39,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     echo 'their_score'.$their_score."<br>";
     echo 'field'.$field;
     */
-    
+
     // Insert data into the database
     $sql = "INSERT INTO games (game_id, date, result, our_score, their_score, field) VALUES ('$game_id', '$datetime', '$result', '$our_score', '$their_score', '$field')";
 

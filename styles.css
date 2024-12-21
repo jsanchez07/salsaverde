@@ -487,6 +487,7 @@ footer p {
     margin: 50px 0 0 0;
 
 }
+
 #games-list-header, #stats-list-header {
     color: #228B22;
     text-align: center;
@@ -746,6 +747,10 @@ footer p {
 
     .field-map-item img {
         width: 100%; /* Full width for the images on mobile */
+    }
+
+    #add-game-form {
+        flex-direction: column;
     }
 
     footer{

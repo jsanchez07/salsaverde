@@ -66,7 +66,7 @@
                     <select id="time" name="time">
                         <option value="10:00">08:00 AM</option>
                         <option value="14:00">10:00 AM</option>
-                        <option value="10:00">12:00 APM</option>
+                        <option value="10:00">12:00 PM</option>
                         <option value="14:00">2:00 PM</option>
                         <option value="10:00">04:00 PM</option>
                         <!-- Add more times as needed -->
