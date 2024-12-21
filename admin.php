@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin - Salsa Verde Soccer Team</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="others.css">
     <script src="scripts.js" defer></script>
 </head>
 <body>
@@ -45,13 +46,6 @@
                         <option value="14:00">2:00 PM</option>
                         <option value="16:00">4:00 PM</option>
                         <!-- Add more times as needed -->
-                    </select>
-
-                    <label for="result">Result:</label>
-                    <select id="result" name="result">
-                        <option value="3">Win</option>
-                        <option value="0">Loss</option>
-                        <option value="1">Tie</option>
                     </select>
 
                     <label for="our_score">Our Score:</label>
