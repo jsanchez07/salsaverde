@@ -3,35 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Salsa Verde Statistics</title>
+    <title>Admin - Salsa Verde Soccer Team</title>
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="others.css">
-    <script src="scripts.js"></script>
+    <script src="scripts.js" defer></script>
 </head>
-<?php
-    error_reporting(E_ALL);
-    ini_set('display_errors', 'on');
-    //echo "the errors are turned on <br />";
-    
-    require('dbConfig.php');
-  
-    $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
-    if(!$con){
-        echo("Failed to connect to the database");
-    }
-
-
-    $gamesQuery = "SELECT game_id, date, result, our_score, their_score, field from games ORDER BY date";
-    $gamesResult = mysqli_query($con, $gamesQuery);
-    $numGames = mysqli_num_rows($gamesResult);
-
-    $playersQuery = "SELECT player_id, player_name, total_goals, total_assists, total_yellow_cards,
-                     total_red_cards from players ORDER BY player_name DESC";
-    $playersResult = mysqli_query($con, $playersQuery);
-    $numPlayers = mysqli_num_rows($playersResult);
-
-    ?>
-
 <body>
     <nav class="side-menu">
         <img src="images/logo.png" alt="Salsa Verde Soccer Team Logo" class="logo">
@@ -50,27 +25,33 @@
     <main>
         <section id="admin">
             <div class="section-header">
-            <h1>ADMIN</h1>
+                <h1>ADMIN</h1>
             </div>
             <div id="add-player-form-header">
                 <h2>Add a Game</h2>
             </div>
             <div id="add-game-form">
-                <form id = "add-game" action="add_game.php" method="post">
-                    
+                <form id="add-game" action="add_game.php" method="post">
                     <input type="hidden" id="game_id" name="game_id">
 
                     <label for="date">Date:</label>
                     <input type="date" id="date" name="date" required>
-        
+
                     <label for="time">Time:</label>
                     <select id="time" name="time">
-                        <option value="10:00">08:00 AM</option>
-                        <option value="14:00">10:00 AM</option>
-                        <option value="10:00">12:00 PM</option>
+                        <option value="08:00">08:00 AM</option>
+                        <option value="10:00">10:00 AM</option>
+                        <option value="12:00">12:00 PM</option>
                         <option value="14:00">2:00 PM</option>
-                        <option value="10:00">04:00 PM</option>
+                        <option value="16:00">4:00 PM</option>
                         <!-- Add more times as needed -->
+                    </select>
+
+                    <label for="result">Result:</label>
+                    <select id="result" name="result">
+                        <option value="3">Win</option>
+                        <option value="0">Loss</option>
+                        <option value="1">Tie</option>
                     </select>
 
                     <label for="our_score">Our Score:</label>
@@ -85,17 +66,18 @@
                         <option value="2">North East Metropolitan Park</option>
                         <option value="3">East Metropolitan Park</option>
                     </select>
-                    <div id = "add-game-submit-container">
-                        <input id='add-game-submit' type="submit" value="Submit">
+
+                    <div id="add-game-submit-container">
+                        <input id="add-game-submit" type="submit" value="Submit">
                     </div>
                 </form>
             </div>
-            <div id = "games-list-header">
+            <div id="games-list-header">
                 <h1>List of Games</h1>
             </div>
             <?php
             echo "<div class='games_table_container'>";
-            echo "<table id='games_table' border = '1'>";
+            echo "<table id='games_table' border='1'>";
             echo "<tr>";
             echo "<th>Game ID</th>";
             echo "<th>Date</th>";
@@ -103,7 +85,7 @@
             echo "<th>Our Score</th>";
             echo "<th>Their Score</th>";
             echo "<th>Field</th>";
-            echo "<th>Delete</th>";
+            echo "<th>Action</th>";
             echo "</tr>";
             while($row = mysqli_fetch_assoc($gamesResult)) {
                 echo "<tr>";
@@ -119,43 +101,63 @@
                 echo "<td>".$row['our_score']."</td>";
                 echo "<td>".$row['their_score']."</td>";
                 echo "<td>".$row['field']."</td>";
-                echo "<td><form action='delete_game.php' method='post' style='display:inline;'>
-                        <input type='hidden' name='game_id' value='".$row['game_id']."'>
-                        <input type='submit' value='Delete'>
-                      </form></td>";
+                echo "<td><button class='edit-button' data-game-id='".$row['game_id']."'>Edit</button></td>";
                 echo "</tr>";
             }
             echo "</table>";
             echo "</div>";
-
-            echo "<div id = 'stats-list-header'><h1>Player Stats</h1></div>";
-            echo "<div class='players_table_container'>";
-            echo "<table id='stats_table' border = '1'>";
-            echo "<tr>";
-            
-            echo "<th>Player Name</th>";
-            echo "<th>Total Goals</th>";
-            echo "<th>Total Assists</th>";
-            echo "<th>Total Yellow Cards</th>";
-            echo "<th>Total Red Cards</th>";
-            echo "</tr>";
-            while($row = mysqli_fetch_assoc($playersResult)) {
-                echo "<tr>";
-                
-                echo "<td>".$row['player_name']."</td>";
-                echo "<td>".$row['total_goals']."</td>";
-                echo "<td>".$row['total_assists']."</td>";
-                echo "<td>".$row['total_yellow_cards']."</td>";
-                echo "<td>".$row['total_red_cards']."</td>";
-                echo "</tr>";
-            }
-            echo "</table>";
-            echo "</div>";
-
-
-
-
             ?>
+
+            <!-- Modal -->
+            <div id="edit-modal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <form id="edit-game" action="edit_game.php" method="post">
+                        <input type="hidden" id="edit_game_id" name="game_id">
+
+                        <label for="edit_date">Date:</label>
+                        <input type="date" id="edit_date" name="date" required>
+
+                        <label for="edit_time">Time:</label>
+                        <select id="edit_time" name="time">
+                            <option value="08:00">08:00 AM</option>
+                            <option value="10:00">10:00 AM</option>
+                            <option value="12:00">12:00 PM</option>
+                            <option value="14:00">2:00 PM</option>
+                            <option value="16:00">4:00 PM</option>
+                            <!-- Add more times as needed -->
+                        </select>
+
+                        <label for="edit_result">Result:</label>
+                        <select id="edit_result" name="result">
+                            <option value="3">Win</option>
+                            <option value="0">Loss</option>
+                            <option value="1">Tie</option>
+                        </select>
+
+                        <label for="edit_our_score">Our Score:</label>
+                        <input type="text" id="edit_our_score" name="our_score" required>
+
+                        <label for="edit_their_score">Their Score:</label>
+                        <input type="text" id="edit_their_score" name="their_score" required>
+
+                        <label for="edit_field">Field:</label>
+                        <select id="edit_field" name="field">
+                            <option value="1">Onion Creek Soccer Complex</option>
+                            <option value="2">North East Metropolitan Park</option>
+                            <option value="3">East Metropolitan Park</option>
+                        </select>
+
+                        <div id="edit-game-submit-container">
+                            <input id="edit-game-submit" type="submit" value="Save Changes">
+                        </div>
+                    </form>
+                    <form id="delete-game" action="delete_game.php" method="post">
+                        <input type="hidden" id="delete_game_id" name="game_id">
+                        <input type="submit" value="Delete">
+                    </form>
+                </div>
+            </div>
         </section>
     </main>
 </body>
