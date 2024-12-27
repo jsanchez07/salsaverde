@@ -63,6 +63,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.log('gameIdFromButton', gameIdFromButton);
                 //const gameId = document.querySelector('#'`${gameIdFromButton}`).textContent;
                 const gameIdXPath = document.evaluate("//td[text()="+gameIdFromButton+"]/following-sibling::td[1]", document);
+                const iterate = gameIdXPath.iterateNext();
                 const date = gameIdFromButton;
                 const time = this.getAttribute('#time');
                 const ourScore = this.getAttribute('#our-score');
@@ -79,6 +80,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 //console.log('gameID', gameId);
                 console.log('gameIdXpath', gameIdXPath);
+                console.log('iterate', iterate);    
                 console.log('date', date);
                 console.log('time', time);
                 console.log('ourScore', ourScore);
