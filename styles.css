@@ -116,7 +116,7 @@ main {
     flex-direction: row; /* Place image and text side by side */
     align-items: center; /* Center items vertically */
     justify-content: center; /* Center items horizontally */
-    overflow: hidden;
+    /*overflow: hidden;*/ /* This makes the transitions not work */
 }
 
 .about-item img, .about-item p{
@@ -610,7 +610,7 @@ footer p {
 
     .about-item {
         flex-direction: column; /* Stack image and text vertically on mobile */
-        overflow: hidden;
+        /*overflow: hidden;*/ /* This makes the transitions not work */
     }
 
     .about-item.reverse {
