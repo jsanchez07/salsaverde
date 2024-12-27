@@ -61,6 +61,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
         editButtons.forEach(button => {
             button.addEventListener('click', function() {
+                alert('Edit button clicked');
                 const gameIdFromButton = this.getAttribute('data-game-id');
                 const gameId = document.querySelector('#'`${gameId}`).textContent;
                 const gameIdXPath = document.evaluate("//td[text()=`${gameId}`]/following-sibling::td[1]", document);
