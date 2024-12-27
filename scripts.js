@@ -76,12 +76,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('edit_field').value = field;
                 document.getElementById('delete_game_id').value = gameId;
 
-                console.log(gameId);
-                console.log(date);
-                console.log(time);
-                console.log(ourScore);
-                console.log(theirScore);
-                console.log(field);
+                console.log('gameID', gameId);
+                console.log('date', date);
+                console.log('time', time);
+                console.log('ourScore', ourScore);
+                console.log('theirScore', theirScore);
+                console.log('field', field);
     
                 modal.style.display = 'block';
             });
