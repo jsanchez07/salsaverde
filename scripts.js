@@ -62,11 +62,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 const gameIdFromButton = this.getAttribute('data-game-id');
                 console.log('gameIdFromButton', gameIdFromButton);
                 //const gameId = document.querySelector('#'`${gameIdFromButton}`).textContent;
-                var gameIdXPath = document.evaluate("//td[text()="+gameIdFromButton+"]/following-sibling::td", document, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
-                console.log('gameIdXPathsnapshotlength', gameIdXPath.snapshotLength);
-                for (var i = 0; i < gameIdXPath.snapshotLength; i++) {
-                    console.log(nodesSnapshot.snapshotItem(i));
-                  }
+                var gameIdXPath = document.evaluate("//td[text()="+gameIdFromButton+"]/following-sibling::td", document, null, XPathResult.ANY_TYPE, null);
+              
                 const iterate = gameIdXPath.iterateNext();
                 const date = gameIdFromButton.textContent;
                 const time = this.getAttribute('#time');
@@ -84,7 +81,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 //console.log('gameID', gameId);
                 console.log('gameIdXpath', gameIdXPath);
-                console.log('iterate', iterate);    
+                console.log('iterate', iterate.textContent);    
                 console.log('date', date);
                 console.log('time', time);
                 console.log('ourScore', ourScore);
