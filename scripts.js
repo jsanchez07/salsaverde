@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const gameIdFromButton = this.getAttribute('data-game-id');
                 console.log('gameIdFromButton', gameIdFromButton);
                 //const gameId = document.querySelector('#'`${gameIdFromButton}`).textContent;
-                var gameIdXPath = document.evaluate("//td[text()="+gameIdFromButton+"]/following-sibling::td", document);
+                var gameIdXPath = document.evaluate("//td[text()="+gameIdFromButton+"]/following-sibling::td", document, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
                 for (var i = 0; i < gameIdXPath.snapshotLength; i++) {
                     console.log(nodesSnapshot.snapshotItem(i));
                   }
