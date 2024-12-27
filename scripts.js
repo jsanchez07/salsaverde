@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('edit_our_score').value = ourScore;
                 document.getElementById('edit_their_score').value = theirScore;
                 document.getElementById('edit_field').value = field;
-                document.getElementById('delete_game_id').value = gameId;
+                //document.getElementById('delete_game_id').value = gameId;
 
                 //console.log('gameID', gameId);
                 console.log('gameIdXpath', gameIdXPath);
