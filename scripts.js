@@ -61,22 +61,27 @@ document.addEventListener('DOMContentLoaded', function() {
     
         editButtons.forEach(button => {
             button.addEventListener('click', function() {
-                const gameId = this.getAttribute('data-game-id');
-                const date = this.getAttribute('data-date');
-                const time = this.getAttribute('data-time');
-                const result = this.getAttribute('data-result');
-                const ourScore = this.getAttribute('data-our-score');
-                const theirScore = this.getAttribute('data-their-score');
-                const field = this.getAttribute('data-field');
+                const gameId = this.getAttribute('#game');
+                const date = this.getAttribute('#date');
+                const time = this.getAttribute('#time');
+                const ourScore = this.getAttribute('#our-score');
+                const theirScore = this.getAttribute('#their-score');
+                const field = this.getAttribute('#field');
     
                 document.getElementById('edit_game_id').value = gameId;
                 document.getElementById('edit_date').value = date;
                 document.getElementById('edit_time').value = time;
-                document.getElementById('edit_result').value = result;
                 document.getElementById('edit_our_score').value = ourScore;
                 document.getElementById('edit_their_score').value = theirScore;
                 document.getElementById('edit_field').value = field;
                 document.getElementById('delete_game_id').value = gameId;
+
+                console.log(gameId);
+                console.log(date);
+                console.log(time);
+                console.log(ourScore);
+                console.log(theirScore);
+                console.log(field);
     
                 modal.style.display = 'block';
             });
