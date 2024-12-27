@@ -63,6 +63,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.log('gameIdFromButton', gameIdFromButton);
                 //const gameId = document.querySelector('#'`${gameIdFromButton}`).textContent;
                 const gameIdXPath = document.evaluate("//td[text()="+gameIdFromButton+"]/following-sibling::td", document);
+                for (var i = 0; i < gameIdXpath.snapshotLength; i++) {
+                    console.log(nodesSnapshot.snapshotItem(i));
+                  }
                 const iterate = gameIdXPath.iterateNext();
                 const date = gameIdFromButton.textContent;
                 const time = this.getAttribute('#time');
