@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', function() {
             button.addEventListener('click', function() {
                 alert('Edit button clicked');
                 const gameIdFromButton = this.getAttribute('data-game-id');
-                const gameId = document.querySelector('#'`${gameId}`).textContent;
+                const gameId = document.querySelector('#'`${gameIdFromButton}`).textContent;
                 const gameIdXPath = document.evaluate("//td[text()=`${gameId}`]/following-sibling::td[1]", document);
                 const date = gameIdFromButton;
                 const time = this.getAttribute('#time');
