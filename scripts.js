@@ -61,8 +61,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 alert('Edit button clicked');
                 const gameIdFromButton = this.getAttribute('data-game-id');
                 console.log('gameIdFromButton', gameIdFromButton);
-                const gameId = document.querySelector('#'`${gameIdFromButton}`).textContent;
-                const gameIdXPath = document.evaluate("//td[text()=`${gameId}`]/following-sibling::td[1]", document);
+                //const gameId = document.querySelector('#'`${gameIdFromButton}`).textContent;
+                const gameIdXPath = document.evaluate("//td[text()="+gameIdFromButton+"]/following-sibling::td[1]", document);
                 const date = gameIdFromButton;
                 const time = this.getAttribute('#time');
                 const ourScore = this.getAttribute('#our-score');
@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('edit_field').value = field;
                 document.getElementById('delete_game_id').value = gameId;
 
-                console.log('gameID', gameId);
+                //console.log('gameID', gameId);
                 console.log('gameIdXpath', gameIdXPath);
                 console.log('date', date);
                 console.log('time', time);
