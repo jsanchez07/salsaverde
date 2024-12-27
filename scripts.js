@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const theirScore = this.getAttribute('#their-score');
                 const field = this.getAttribute('#field');
     
-                document.getElementById('edit_game_id').value = gameId;
+               // document.getElementById('edit_game_id').value = gameId;
                 document.getElementById('edit_date').value = date;
                 document.getElementById('edit_time').value = time;
                 document.getElementById('edit_our_score').value = ourScore;
