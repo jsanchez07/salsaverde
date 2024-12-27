@@ -116,6 +116,7 @@ main {
     flex-direction: row; /* Place image and text side by side */
     align-items: center; /* Center items vertically */
     justify-content: center; /* Center items horizontally */
+    overflow: hidden;
 }
 
 .about-item img, .about-item p{
@@ -609,6 +610,7 @@ footer p {
 
     .about-item {
         flex-direction: column; /* Stack image and text vertically on mobile */
+        overflow: hidden;
     }
 
     .about-item.reverse {
@@ -664,15 +666,6 @@ footer p {
         padding-left: 0;
         height: auto;
     }
-    /*#schedule-iframe{
-        height: 3400px;
-    }
-    #schedule-iframe-container, #standings-iframe-container {
-        border: 5px solid #006400;
-        margin: 0px auto;
-        padding: 10px 0;
-        height: 3400px;
-    }*/
 
     #schedule-iframe-container { 
         width: 368px; 
