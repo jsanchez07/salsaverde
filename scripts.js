@@ -62,9 +62,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 const gameIdFromButton = this.getAttribute('data-game-id');
                 console.log('gameIdFromButton', gameIdFromButton);
                 //const gameId = document.querySelector('#'`${gameIdFromButton}`).textContent;
-                const gameIdXPath = document.evaluate("//td[text()="+gameIdFromButton+"]/following-sibling::td[1]", document);
+                const gameIdXPath = document.evaluate("//td[text()="+gameIdFromButton+"]/following-sibling::td", document);
                 const iterate = gameIdXPath.iterateNext();
-                const date = gameIdFromButton;
+                const date = gameIdFromButton.textContent;
                 const time = this.getAttribute('#time');
                 const ourScore = this.getAttribute('#our-score');
                 const theirScore = this.getAttribute('#their-score');
