@@ -51,9 +51,6 @@ function generateID(){
 document.addEventListener('DOMContentLoaded', function() {
     const gameIdInput = document.querySelector('#game_id');
     gameIdInput.value = generateID();
-    document.addEventListener('DOMContentLoaded', function() {
-        const gameIdInput = document.getElementById('game_id');
-        gameIdInput.value = generateId();
     
         const editButtons = document.querySelectorAll('.edit-button');
         const modal = document.getElementById('edit-modal');
@@ -101,4 +98,3 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
-});
