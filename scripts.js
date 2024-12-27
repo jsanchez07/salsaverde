@@ -61,8 +61,10 @@ document.addEventListener('DOMContentLoaded', function() {
     
         editButtons.forEach(button => {
             button.addEventListener('click', function() {
-                const gameId = this.getAttribute('#game');
-                const date = this.getAttribute('#date');
+                const gameIdFromButton = this.getAttribute('data-game-id');
+                const gameId = document.querySelector('#'`${gameId}`).textContent;
+                const gameIdXPath = document.evaluate("//td[text()=`${gameId}`]/following-sibling::td[1]", document);
+                const date = gameIdFromButton;
                 const time = this.getAttribute('#time');
                 const ourScore = this.getAttribute('#our-score');
                 const theirScore = this.getAttribute('#their-score');
@@ -77,6 +79,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('delete_game_id').value = gameId;
 
                 console.log('gameID', gameId);
+                console.log('gameIdXpath', gameIdXPath);
                 console.log('date', date);
                 console.log('time', time);
                 console.log('ourScore', ourScore);
