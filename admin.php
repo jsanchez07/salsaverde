@@ -123,7 +123,9 @@ ini_set('display_errors', 1);
                 echo "<td>".$row['our_score']."</td>";
                 echo "<td>".$row['their_score']."</td>";
                 echo "<td>".$row['field']."</td>";
-                echo "<td><button class='edit-button' data-game-id='".$row['game_id']."'>Edit</button></td>";
+                echo "<td><button class='edit-button' data-game-id='".$row['game_id']."' data-date='".$row['date']."'
+                      data-our-score='".$row['our_score']."' data-their-score='".$row['their_score']."' data-field='".$row['field']."'>
+                      Edit</button></td>";
                 echo "</tr>";
             }
             echo "</table>";

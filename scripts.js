@@ -61,8 +61,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 alert('Edit button clicked');
                 const gameIdFromButton = this.getAttribute('data-game-id');
                 console.log('gameIdFromButton', gameIdFromButton);
-                //const gameId = document.querySelector('#'`${gameIdFromButton}`).textContent;
-                //var gameIdXPath = document.evaluate("//td[text()="+gameIdFromButton+"]/following-sibling::td[1]", document, null, XPathResult.ANY_TYPE, null);
+                const gameDate = this.getAttribute('data-date');
+                console.log('gameDate', gameDate);
+                const gameOurScore = this.getAttribute('data-our-score');
+                console.log('gameOurScore', gameOurScore);
+                const gameTheirScore = this.getAttribute('data-their-score');
+                console.log('gameTheirScore', gameTheirScore);
+                const gameField = this.getAttribute('data-field');
+                
                 var gameIdXPath = document.querySelector("#"+ CSS.escape(gameIdFromButton));
                 
                 const date = gameIdFromButton.textContent;
@@ -72,22 +78,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 const field = this.getAttribute('#field');
     
                // document.getElementById('edit_game_id').value = gameId;
-                document.getElementById('edit_date').value = date;
-                document.getElementById('edit_time').value = time;
-                document.getElementById('edit_our_score').value = ourScore;
-                document.getElementById('edit_their_score').value = theirScore;
-                document.getElementById('edit_field').value = field;
+                document.getElementById('edit_date').value = gameDate;
+                //document.getElementById('edit_time').value = time;
+                document.getElementById('edit_our_score').value = gameOurScore;
+                document.getElementById('edit_their_score').value = gameTheirScore;
+                document.getElementById('edit_field').value = gameField;
                 //document.getElementById('delete_game_id').value = gameId;
 
                 //console.log('gameID', gameId);
                 console.log('gameIdXpath', gameIdXPath);
                  
-                console.log('date', date);
-                console.log('time', time);
-                console.log('ourScore', ourScore);
-                console.log('theirScore', theirScore);
-                console.log('field', field);
-    
+            
                 modal.style.display = 'block';
             });
         });
