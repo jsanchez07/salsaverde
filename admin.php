@@ -6,7 +6,7 @@ ini_set('display_errors', 1);
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=0.9">
+    <meta name="viewport" content="width=device-width, initial-scale=0.87">
     <title>Admin - Salsa Verde Soccer Team</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="others.css">
