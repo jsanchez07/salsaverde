@@ -8,7 +8,10 @@ $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
 if (!$con) {
     die("Failed to connect to the database: " . mysqli_connect_error());
 }
-echo ($_POST);
+echo '<pre>';
+print_r($_POST);
+echo '</pre>';
+
 // Check if the form is submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Retrieve and sanitize form inputs
@@ -28,8 +31,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if (mysqli_query($con, $sql)) {
         // Redirect back to the admin page after successful update
-        header("Location: admin.php");
-        exit();
+        //header("Location: admin.php");
+        //exit();
     } else {
         echo "Error: " . $sql . "<br>" . mysqli_error($con);
     }
