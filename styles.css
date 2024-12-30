@@ -253,7 +253,7 @@ main {
     height: 200px; /* Set a fixed height for the small image */
     margin-bottom: 50px; /* Add margin below the small image */
     animation: fade-in linear;
-    animation-timeline: scroll();
+    animation-timeline: view();
     animation-range-start: cover;
     animation-range-end: contain;
 }
