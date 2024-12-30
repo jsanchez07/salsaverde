@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.log('gameTheirScore', gameTheirScore);
                 const gameField = this.getAttribute('data-field');
                 
-                var gameIdXPath = document.querySelector("#"+ CSS.escape(gameIdFromButton));
+                //var gameIdXPath = document.querySelector("#"+ CSS.escape(gameIdFromButton));
                 
                 const date = gameIdFromButton.textContent;
                 const time = this.getAttribute('#time');
@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 //document.getElementById('delete_game_id').value = gameId;
 
                 //console.log('gameID', gameId);
-                console.log('gameIdXpath', gameIdXPath);
+                //console.log('gameIdXpath', gameIdXPath);
                  
             
                 modal.style.display = 'block';
