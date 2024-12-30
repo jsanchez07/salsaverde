@@ -130,13 +130,13 @@ document.addEventListener('DOMContentLoaded', function() {
             let showRow = false;
             if (selectedRange === 'all') {
                 showRow = true;
-            } else if (selectedRange.startsWith('spring')) {
+            } else if (selectedRange.startsWith('spring') && yearRange === year.toString()) {
                 const springStart = new Date(year, 1, 1); // February 1
                 const springEnd = new Date(year, 5, 30); // June 30
                 if (date >= springStart && date <= springEnd) {
                     showRow = true;
                 }
-            } else if (selectedRange.startsWith('fall')) {
+            } else if (selectedRange.startsWith('fall') && yearRange === year.toString()) {
                 const fallStart = new Date(year, 8, 1); // September 1
                 const fallEnd = new Date(year, 11, 30); // December 31
                 if (date >= fallStart && date <= fallEnd) {
