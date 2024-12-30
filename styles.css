@@ -100,9 +100,9 @@ main {
 .modal {
     display: none; /* Hide the modal by default */
     position: fixed; /* Position the modal */
-    top: 50%; /* Center the modal vertically */
-    left: 10%; /* Center the modal horizontally */
-    right: 10%; /* Center the modal horizontally */
+    top: 20%; /* Center the modal vertically */
+    left: 30%; /* Center the modal horizontally */
+    right: 30%; /* Center the modal horizontally */
     z-index: 999;
     border: 5px solid #228B22; /* Forest Green border */
     background-color: #fff; /* White background */
@@ -121,6 +121,31 @@ main {
     justify-content: center;
     align-items: center;
     margin-top: 15px;
+}
+
+#edit-game-submit-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0 10px 0;
+}
+
+#edit-game-submit {
+    margin: 10px 0 10px 0;
+    font-size: 20px;
+    color: white;
+    background-color: #228B22;
+    border-radius: 15px;
+    padding: 10px 30px;
+}
+
+#delete-game-submit {
+    margin: 10px 0 10px 0;
+    font-size: 20px;
+    color: white;
+    background-color:red;
+    border-radius: 15px;
+    padding: 10px 30px;
 }
 
 .close {
