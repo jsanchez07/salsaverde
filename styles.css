@@ -115,7 +115,7 @@ main {
     margin-top: 15px;
 }
 
-.modal label input, .modal label select{
+.modal label + input, .modal label + select{
     display:flex;
     justify-content: center;
     margin: 5px 0 0 10px;
