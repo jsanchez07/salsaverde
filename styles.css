@@ -130,6 +130,7 @@ main {
 
 .edit-button {
     width: 100%;
+    height: 40px;
 }
 
 #edit-game-submit-container {
