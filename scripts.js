@@ -131,6 +131,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 modal.style.display = 'none';
             }
         });
+
+        // Filter games by date
+        const filterDateSelect = document.getElementById('filter-date');
+        filterDateSelect.addEventListener('change', function() {
+            const selectedDate = this.value;
+            const rows = document.querySelectorAll('#games_table tr:not(:first-child)');
+            rows.forEach(row => {
+                const dateCell = row.children[1].textContent.split(' ')[0];
+                if (selectedDate === 'all' || dateCell === selectedDate) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
     });
 
     function setFormAction(action) {

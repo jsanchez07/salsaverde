@@ -96,8 +96,20 @@ ini_set('display_errors', 1);
             </div>
             <div id="games-list-header">
                 <h1>List of Games</h1>
+                <label for="filter-date">Filter by Date:</label>
+                <select id="filter-date">
+                    <option value="all">All Dates</option>
+                    <?php
+                    // Fetch unique dates from the games table
+                    $datesQuery = "SELECT DISTINCT DATE(date) as game_date FROM games ORDER BY game_date";
+                    $datesResult = mysqli_query($con, $datesQuery);
+                    while ($dateRow = mysqli_fetch_assoc($datesResult)) {
+                        echo "<option value='".$dateRow['game_date']."'>".$dateRow['game_date']."</option>";
+                    }
+                    ?>
+                </select>
             </div>
-            <?php
+            <?php 
             echo "<div class='games_table_container'>";
             echo "<table id='games_table' border='1'>";
             echo "<tr>";
