@@ -671,6 +671,7 @@ footer p {
         z-index: 0;
     }
     .modal {
+        top: 5%;
         left: 10%; /* Center the modal horizontally */
         right: 10%;
     }
