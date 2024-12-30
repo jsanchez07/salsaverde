@@ -8,7 +8,7 @@ $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
 if (!$con) {
     die("Failed to connect to the database: " . mysqli_connect_error());
 }
-
+echo ($_POST);
 // Check if the form is submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Retrieve and sanitize form inputs
