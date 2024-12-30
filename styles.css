@@ -97,6 +97,12 @@ main {
     z-index: -1; /* Ensure the background is behind other content */
 }
 
+#filter-date-range-container {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0 20px 0;
+}
+
 .modal {
     display: none; /* Hide the modal by default */
     position: fixed; /* Position the modal */
