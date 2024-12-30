@@ -108,10 +108,19 @@ main {
     background-color: #fff; /* White background */
     box-shadow: 3px 3px 10px rgb(0 0 0 / 50%);
     }
-    
+
 .modal label{
     display: flex;
+    justify-content: center;
+    margin-top: 15px;
 }
+
+.modal label input, .modal label select{
+    display:flex;
+    justify-content: center;
+    margin: 5px 0 0 10px;
+}
+
 
 #about {
     padding: 0;
