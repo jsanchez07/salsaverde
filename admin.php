@@ -96,6 +96,8 @@ ini_set('display_errors', 1);
             </div>
             <div id="games-list-header">
                 <h1>List of Games</h1>
+            </div>
+            <div id="filter-date-range-container">
                 <label for="filter-date-range">Filter by Date:</label>
                 <select id="filter-date-range">
                     <option value="all">All Dates</option>
@@ -103,6 +105,7 @@ ini_set('display_errors', 1);
                     // Fetch unique years from the games table
                     $yearsQuery = "SELECT DISTINCT YEAR(date) as game_year FROM games ORDER BY game_year";
                     $yearsResult = mysqli_query($con, $yearsQuery);
+                    echo $yearsResult;
                     while ($yearRow = mysqli_fetch_assoc($yearsResult)) {
                         $year = $yearRow['game_year'];
                         echo "<option value='spring-$year'>Spring $year</option>";
