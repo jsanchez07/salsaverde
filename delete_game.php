@@ -3,12 +3,17 @@
     ini_set('display_errors', 'on');
     //echo "the errors are turned on <br />";
     
+    echo "<pre>";
+    print_r($_POST);
+    echo "</pre>";
+    
     require('dbConfig.php');
   
     $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
     if(!$con){
         echo("Failed to connect to the database");
     }
+
 
     // Check if the form is submitted
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -19,8 +24,8 @@
         $sql = "DELETE FROM games WHERE game_id = '$game_id'";
 
         if (mysqli_query($con, $sql)) {
-            header("Location: admin.php");
-            exit();
+            //header("Location: admin.php");
+            //exit();
         } else {
             echo "Error: " . $sql . "<br>" . mysqli_error($con);
         }
