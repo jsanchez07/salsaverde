@@ -97,6 +97,12 @@ main {
     z-index: -1; /* Ensure the background is behind other content */
 }
 
+.modal {
+    display: none; /* Hide the modal by default */
+    position: fixed; /* Position the modal */
+    z-index: 999; /*
+    }
+
 #about {
     padding: 0;
     background-color: #f9f9f9;
