@@ -123,6 +123,15 @@ main {
     margin-top: 15px;
 }
 
+.close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 30px;
+    color: #228B22; /* Forest Green */
+    cursor: pointer;
+}
+
 
 #about {
     padding: 0;
