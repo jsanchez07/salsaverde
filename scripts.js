@@ -87,6 +87,28 @@ document.addEventListener('DOMContentLoaded', function() {
     
                // document.getElementById('edit_game_id').value = gameId;
                 document.getElementById('edit_date').value = gameDate;
+                switch(gameTime)   {
+                    case "08:00:00":
+                        document.getElementById('edit_time').value = "08:00";
+                        break;
+                    case "10:00:00":
+                        document.getElementById('edit_time').value = "10:00";
+                        break;
+                    case "12:00:00":
+                        document.getElementById('edit_time').value = "12:00";
+                        break;
+                    case "14:00:00":
+                        document.getElementById('edit_time').value = "14:00";
+                        break;
+                    case "16:00:00":
+                        document.getElementById('edit_time').value = "16:00";
+                        break;
+                    default:
+                        document.getElementById('edit_time').value = "08:00";
+                        break;
+                }
+
+
                 document.getElementById('edit_time').value = gameTime;
                 document.getElementById('edit_our_score').value = gameOurScore;
                 document.getElementById('edit_their_score').value = gameTheirScore;

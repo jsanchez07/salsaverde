@@ -167,7 +167,7 @@ ini_set('display_errors', 1);
 
                         <label for="edit_time">Time:</label>
                         <select id="edit_time" name="time">
-                            <option value="08:00">08:00 AM</option>
+                            <option value="08:00">8:00 AM</option>
                             <option value="10:00">10:00 AM</option>
                             <option value="12:00">12:00 PM</option>
                             <option value="14:00">2:00 PM</option>
