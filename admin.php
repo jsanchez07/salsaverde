@@ -183,9 +183,12 @@ ini_set('display_errors', 1);
                             <label for="edit_our_score">Our Score:</label>
                             <input type="text" id="edit_our_score" name="our_score" required>
                         </div>  
-                        <label for="edit_their_score">Their Score:</label>
-                        <input type="text" id="edit_their_score" name="their_score" required>
 
+                        <div class = "edit-modal-fields">
+                            <label for="edit_their_score">Their Score:</label>
+                            <input type="text" id="edit_their_score" name="their_score" required>
+                        </div>
+                        
                         <div class = "edit-modal-fields">
                             <label for="edit_field">Field:</label>
                             <select id="edit_field" name="field">
