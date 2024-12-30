@@ -191,12 +191,10 @@ ini_set('display_errors', 1);
                         
                        
                             <input id="edit-game-submit" type="submit" value="Save Changes">
+                            <input id="delete-game-submit" type="submit" value="Delete" onclick="setFormAction('delete_game.php')">
                            
                     </form>
-                    <form id="delete-game" action="delete_game.php" method="post">
-                        <input type="hidden" id="delete_game_id" name="game_id">
-                        <input type="submit" value="Delete">
-                    </form>
+                    
                 </div>
             </div>
         </section>
