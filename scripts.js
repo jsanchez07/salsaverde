@@ -59,10 +59,18 @@ document.addEventListener('DOMContentLoaded', function() {
         editButtons.forEach(button => {
             button.addEventListener('click', function() {
                 alert('Edit button clicked');
+
+
                 const gameIdFromButton = this.getAttribute('data-game-id');
                 console.log('gameIdFromButton', gameIdFromButton);
-                const gameDate = this.getAttribute('data-date');
+
+                const gameDateTotal = this.getAttribute('data-date');
+                console.log('gameDateTotal', gameDateTotal);
+                const gameDate = gameDateTotal.split(' ')[0];
                 console.log('gameDate', gameDate);
+                const gameTime = gameDateTotal.split(' ')[1];
+                console.log('gameTime', gameTime);
+
                 const gameOurScore = this.getAttribute('data-our-score');
                 console.log('gameOurScore', gameOurScore);
                 const gameTheirScore = this.getAttribute('data-their-score');
@@ -79,7 +87,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
                // document.getElementById('edit_game_id').value = gameId;
                 document.getElementById('edit_date').value = gameDate;
-                //document.getElementById('edit_time').value = time;
+                document.getElementById('edit_time').value = gameTime;
                 document.getElementById('edit_our_score').value = gameOurScore;
                 document.getElementById('edit_their_score').value = gameTheirScore;
                 document.getElementById('edit_field').value = gameField;
