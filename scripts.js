@@ -77,12 +77,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 const gameField = this.getAttribute('data-field');
                 
                 //var gameIdXPath = document.querySelector("#"+ CSS.escape(gameIdFromButton));
-                
+                /*
                 const date = gameIdFromButton.textContent;
                 const time = this.getAttribute('#time');
                 const ourScore = this.getAttribute('#our-score');
                 const theirScore = this.getAttribute('#their-score');
                 const field = this.getAttribute('#field');
+                */
     
                 document.getElementById('edit_game_id').value = gameId;
                 document.getElementById('edit_date').value = gameDate;
