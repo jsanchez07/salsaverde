@@ -156,7 +156,7 @@ ini_set('display_errors', 1);
             ?>
 
             <!-- Modal -->
-            <div id="edit-modal" class="modal" display="none">
+            <div id="edit-modal" class="modal" style="display:none">
                 <div class="modal-content">
                     <span class="close">&times;</span>
                     <form id="edit-game" action="edit_game.php" method="post">
