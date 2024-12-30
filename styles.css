@@ -113,6 +113,11 @@ main {
     display: flex;
     justify-content: center;
     margin-top: 15px;
+    font-size: 1.5rem;
+}
+
+.modal label + * {
+    font-size: 1.5rem;
 }
 
 .edit-modal-fields {
@@ -127,7 +132,8 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 10px 0 10px 0;
+    margin: 20px 0 20px 0;
+    gap: 20px;
 }
 
 #edit-game-submit {
@@ -663,6 +669,14 @@ footer p {
         overflow-x: hidden;
         position: relative;
         z-index: 0;
+    }
+    .modal {
+        left: 10%; /* Center the modal horizontally */
+        right: 10%;
+    }
+
+    #edit-game-submit-container {
+       flex-direction: column;
     }
 
     .about-container {
