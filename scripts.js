@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.log('gameIdXpath', gameIdXPath);
                  
             
-                modal.style.display = 'none';
+                modal.style.display = 'block';
             });
         });
     
