@@ -168,7 +168,6 @@ main {
     cursor: pointer;
 }
 
-
 #about {
     padding: 0;
     background-color: #f9f9f9;
@@ -676,7 +675,7 @@ footer p {
         z-index: 0;
     }
     .modal {
-        top: 5%;
+        top: 10%;
         left: 10%; /* Center the modal horizontally */
         right: 10%;
     }
