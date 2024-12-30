@@ -108,8 +108,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         break;
                 }
 
-
-                document.getElementById('edit_time').value = gameTime;
+                //document.getElementById('edit_time').value = gameTime;
                 document.getElementById('edit_our_score').value = gameOurScore;
                 document.getElementById('edit_their_score').value = gameTheirScore;
                 document.getElementById('edit_field').value = gameField;
