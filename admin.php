@@ -100,11 +100,13 @@ ini_set('display_errors', 1);
                 <select id="filter-date">
                     <option value="all">All Dates</option>
                     <?php
-                    // Fetch unique dates from the games table
-                    $datesQuery = "SELECT DISTINCT DATE(date) as game_date FROM games ORDER BY game_date";
-                    $datesResult = mysqli_query($con, $datesQuery);
-                    while ($dateRow = mysqli_fetch_assoc($datesResult)) {
-                        echo "<option value='".$dateRow['game_date']."'>".$dateRow['game_date']."</option>";
+                    // Fetch unique years from the games table
+                    $yearsQuery = "SELECT DISTINCT YEAR(date) as game_year FROM games ORDER BY game_year";
+                    $yearsResult = mysqli_query($con, $yearsQuery);
+                    while ($yearRow = mysqli_fetch_assoc($yearsResult)) {
+                        $year = $yearRow['game_year'];
+                        echo "<option value='spring-$year'>Spring $year</option>";
+                        echo "<option value='fall-$year'>Fall $year</option>";
                     }
                     ?>
                 </select>

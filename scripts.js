@@ -132,18 +132,38 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 
-        // Filter games by date
-        const filterDateSelect = document.getElementById('filter-date');
-        filterDateSelect.addEventListener('change', function() {
-            const selectedDate = this.value;
-            const rows = document.querySelectorAll('#games_table tr:not(:first-child)');
-            rows.forEach(row => {
-                const dateCell = row.children[1].textContent.split(' ')[0];
-                if (selectedDate === 'all' || dateCell === selectedDate) {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
+        const filterDateRangeSelect = document.getElementById('filter-date-range');
+    filterDateRangeSelect.addEventListener('change', function() {
+        const selectedRange = this.value;
+        const rows = document.querySelectorAll('#games_table tr:not(:first-child)');
+        rows.forEach(row => {
+            const dateCell = row.children[1].textContent.split(' ')[0];
+            const date = new Date(dateCell);
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1; // Months are zero-based
+
+            let showRow = false;
+            if (selectedRange === 'all') {
+                showRow = true;
+            } else if (selectedRange.startsWith('spring')) {
+                const springStart = new Date(year, 1, 1); // February 1
+                const springEnd = new Date(year, 5, 30); // June 30
+                if (date >= springStart && date <= springEnd) {
+                    showRow = true;
                 }
+            } else if (selectedRange.startsWith('fall')) {
+                const fallStart = new Date(year, 8, 1); // September 1
+                const fallEnd = new Date(year, 11, 30); // December 31
+                if (date >= fallStart && date <= fallEnd) {
+                    showRow = true;
+                }
+            }
+
+            if (showRow) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
             });
         });
     });
