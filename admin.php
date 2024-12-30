@@ -159,9 +159,7 @@ ini_set('display_errors', 1);
             <div id="edit-modal" class="modal" style="display:none">
                 <div class="modal-content">
                     <span class="close">&times;</span>
-                    <form id="edit-game" action="edit_game.php" method="post">
-                        <input type="hidden" id="edit_game_id" name="game_id">
-
+                    
                         <label for="edit_date">Date:</label>
                         <input type="date" id="edit_date" name="date" required>
 
@@ -188,15 +186,12 @@ ini_set('display_errors', 1);
                             <option value="3">East Metropolitan Park</option>
                         </select>
 
-                        <!--
                         <div id="edit-game-submit-container">
                             <form id="edit-game" action="edit_game.php" method="post">
                                 <input type="hidden" id="edit_game_id" name="game_id">
                                 <input id="edit-game-submit" type="submit" value="Save Changes">
                             </form> 
                         </div>
-                        -->
-                    </form>
                     <form id="delete-game" action="delete_game.php" method="post">
                         <input type="hidden" id="delete_game_id" name="game_id">
                         <input type="submit" value="Delete">
