@@ -132,3 +132,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
+
+    function setFormAction(action) {
+        document.getElementById('edit-game').action = action;
+    }
