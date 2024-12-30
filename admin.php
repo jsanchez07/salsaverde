@@ -189,10 +189,10 @@ ini_set('display_errors', 1);
                         </select>
 
                         
-                       
-                            <input id="edit-game-submit" type="submit" value="Save Changes">
+                        <div id="edit-game-submit-container">
+                            <input id="edit-game-submit" type="submit" value="Save Changes" onclick="setFormAction('edit_game.php')">
                             <input id="delete-game-submit" type="submit" value="Delete" onclick="setFormAction('delete_game.php')">
-                           
+                        </div>
                     </form>
                     
                 </div>
