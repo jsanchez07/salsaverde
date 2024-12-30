@@ -101,12 +101,17 @@ main {
     display: none; /* Hide the modal by default */
     position: fixed; /* Position the modal */
     top: 50%; /* Center the modal vertically */
-    left: 50%; /* Center the modal horizontally */
+    left: 10%; /* Center the modal horizontally */
+    right: 10%; /* Center the modal horizontally */
     z-index: 999;
     border: 5px solid #228B22; /* Forest Green border */
     background-color: #fff; /* White background */
     box-shadow: 3px 3px 10px rgb(0 0 0 / 50%);
     }
+    
+.modal label{
+    display: flex;
+}
 
 #about {
     padding: 0;
