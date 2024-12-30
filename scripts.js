@@ -58,33 +58,15 @@ document.addEventListener('DOMContentLoaded', function() {
     
         editButtons.forEach(button => {
             button.addEventListener('click', function() {
-                
 
                 const gameId = this.getAttribute('data-game-id');
-                console.log('gameIdFromButton', gameId);
-
                 const gameDateTotal = this.getAttribute('data-date');
-                console.log('gameDateTotal', gameDateTotal);
                 const gameDate = gameDateTotal.split(' ')[0];
-                console.log('gameDate', gameDate);
                 const gameTime = gameDateTotal.split(' ')[1];
-                console.log('gameTime', gameTime);
-
                 const gameOurScore = this.getAttribute('data-our-score');
-                console.log('gameOurScore', gameOurScore);
                 const gameTheirScore = this.getAttribute('data-their-score');
-                console.log('gameTheirScore', gameTheirScore);
                 const gameField = this.getAttribute('data-field');
                 
-                //var gameIdXPath = document.querySelector("#"+ CSS.escape(gameIdFromButton));
-                /*
-                const date = gameIdFromButton.textContent;
-                const time = this.getAttribute('#time');
-                const ourScore = this.getAttribute('#our-score');
-                const theirScore = this.getAttribute('#their-score');
-                const field = this.getAttribute('#field');
-                */
-    
                 document.getElementById('edit_game_id').value = gameId;
                 document.getElementById('edit_date').value = gameDate;
                 switch(gameTime)   {
@@ -108,16 +90,10 @@ document.addEventListener('DOMContentLoaded', function() {
                         break;
                 }
 
-                //document.getElementById('edit_time').value = gameTime;
                 document.getElementById('edit_our_score').value = gameOurScore;
                 document.getElementById('edit_their_score').value = gameTheirScore;
                 document.getElementById('edit_field').value = gameField;
-                //document.getElementById('delete_game_id').value = gameId;
-
-                //console.log('gameID', gameId);
-                //console.log('gameIdXpath', gameIdXPath);
-                 
-            
+                      
                 modal.style.display = 'block';
             });
         });
@@ -132,7 +108,8 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 
-        const filterDateRangeSelect = document.getElementById('filter-date-range');
+    //Filter games by date range
+    const filterDateRangeSelect = document.getElementById('filter-date-range');
     filterDateRangeSelect.addEventListener('change', function() {
         const selectedRange = this.value;
         const rows = document.querySelectorAll('#games_table tr:not(:first-child)');

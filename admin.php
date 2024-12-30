@@ -96,8 +96,8 @@ ini_set('display_errors', 1);
             </div>
             <div id="games-list-header">
                 <h1>List of Games</h1>
-                <label for="filter-date">Filter by Date:</label>
-                <select id="filter-date">
+                <label for="filter-date-range">Filter by Date:</label>
+                <select id="filter-date-range">
                     <option value="all">All Dates</option>
                     <?php
                     // Fetch unique years from the games table
