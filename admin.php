@@ -6,7 +6,7 @@ ini_set('display_errors', 1);
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=0.9">
     <title>Admin - Salsa Verde Soccer Team</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="others.css">
@@ -188,7 +188,7 @@ ini_set('display_errors', 1);
                             <label for="edit_their_score">Their Score:</label>
                             <input type="text" id="edit_their_score" name="their_score" required>
                         </div>
-                        
+
                         <div class = "edit-modal-fields">
                             <label for="edit_field">Field:</label>
                             <select id="edit_field" name="field">
