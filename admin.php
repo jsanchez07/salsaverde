@@ -105,7 +105,6 @@ ini_set('display_errors', 1);
                     // Fetch unique years from the games table
                     $yearsQuery = "SELECT DISTINCT YEAR(date) as game_year FROM games ORDER BY game_year";
                     $yearsResult = mysqli_query($con, $yearsQuery);
-                    echo $yearsResult;
                     while ($yearRow = mysqli_fetch_assoc($yearsResult)) {
                         $year = $yearRow['game_year'];
                         echo "<option value='spring-$year'>Spring $year</option>";

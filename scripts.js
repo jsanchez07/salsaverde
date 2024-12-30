@@ -112,12 +112,18 @@ document.addEventListener('DOMContentLoaded', function() {
     const filterDateRangeSelect = document.getElementById('filter-date-range');
     filterDateRangeSelect.addEventListener('change', function() {
         const selectedRange = this.value;
+        console.log('selectedRange', selectedRange);
         const rows = document.querySelectorAll('#games_table tr:not(:first-child)');
         rows.forEach(row => {
             const dateCell = row.children[1].textContent.split(' ')[0];
             const date = new Date(dateCell);
             const year = date.getFullYear();
             const month = date.getMonth() + 1; // Months are zero-based
+
+            console.log('dateCell', dateCell);
+            console.log('date', date);
+            console.log('year', year);
+            console.log('month', month);
 
             let showRow = false;
             if (selectedRange === 'all') {
