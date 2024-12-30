@@ -100,6 +100,8 @@ main {
 .modal {
     display: none; /* Hide the modal by default */
     position: fixed; /* Position the modal */
+    top: 50%; /* Center the modal vertically */
+    left: 50%; /* Center the modal horizontally */
     z-index: 999;
     border: 5px solid #228B22; /* Forest Green border */
     background-color: #fff; /* White background */
