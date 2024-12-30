@@ -131,7 +131,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (selectedRange === 'all') {
                 showRow = true;
             } else if (selectedRange.startsWith('spring') && yearRange === year.toString()) {
-                const springStart = new Date(year, 1, 1); // February 1
+                const springStart = new Date(year, 0, 1); // January 1
                 const springEnd = new Date(year, 5, 30); // June 30
                 if (date >= springStart && date <= springEnd) {
                     showRow = true;
