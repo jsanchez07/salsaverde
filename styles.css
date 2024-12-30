@@ -100,7 +100,10 @@ main {
 .modal {
     display: none; /* Hide the modal by default */
     position: fixed; /* Position the modal */
-    z-index: 999; /*
+    z-index: 999;
+    border: 5px solid #228B22; /* Forest Green border */
+    background-color: #fff; /* White background */
+    box-shadow: 3px 3px 10px rgb(0 0 0 / 50%);
     }
 
 #about {
