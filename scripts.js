@@ -113,6 +113,8 @@ document.addEventListener('DOMContentLoaded', function() {
     filterDateRangeSelect.addEventListener('change', function() {
         const selectedRange = this.value;
         console.log('selectedRange', selectedRange);
+        const yearRange = selectedRange.split('-')[1];
+        console.log('yearRange', yearRange);
         const rows = document.querySelectorAll('#games_table tr:not(:first-child)');
         rows.forEach(row => {
             const dateCell = row.children[1].textContent.split(' ')[0];
