@@ -18,13 +18,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $game_id = mysqli_real_escape_string($con, $_POST['game_id']);
     $date = mysqli_real_escape_string($con, $_POST['date']);
     $time = mysqli_real_escape_string($con, $_POST['time']);
-    $result = mysqli_real_escape_string($con, $_POST['result']);
+    //$result = mysqli_real_escape_string($con, $_POST['result']);
     $our_score = mysqli_real_escape_string($con, $_POST['our_score']);
     $their_score = mysqli_real_escape_string($con, $_POST['their_score']);
     $field = mysqli_real_escape_string($con, $_POST['field']);
 
     // Combine date and time into a single datetime value
     $datetime = $date . ' ' . $time;
+
+    if ($our_score > $their_score) {
+        $result = '3';
+    } elseif ($our_score < $their_score) {
+        $result = '0';
+    } else {
+        $result = '1';
+    }
 
     // Update data in the database
     $sql = "UPDATE games SET date='$datetime', result='$result', our_score='$our_score', their_score='$their_score', field='$field' WHERE game_id='$game_id'";
