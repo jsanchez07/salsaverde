@@ -115,10 +115,12 @@ main {
     margin-top: 15px;
 }
 
-.modal label + input, .modal label + select{
-    display:flex;
+.edit-modal-fields {
+    display: flex;
+    flex-direction: column;
     justify-content: center;
-    margin: 5px 0 0 10px;
+    align-items: center;
+    margin-top: 15px;
 }
 
 

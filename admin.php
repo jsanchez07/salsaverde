@@ -162,31 +162,38 @@ ini_set('display_errors', 1);
                     <form id="edit-game" action="edit_game.php" method="post">
                         <input type="hidden" id="edit_game_id" name="game_id">
 
-                        <label for="edit_date">Date:</label>
-                        <input type="date" id="edit_date" name="date" required>
+                        <div class = "edit-modal-fields">
+                            <label for="edit_date">Date:</label>
+                            <input type="date" id="edit_date" name="date" required>
+                        </div>
 
-                        <label for="edit_time">Time:</label>
-                        <select id="edit_time" name="time">
-                            <option value="08:00">8:00 AM</option>
-                            <option value="10:00">10:00 AM</option>
-                            <option value="12:00">12:00 PM</option>
-                            <option value="14:00">2:00 PM</option>
-                            <option value="16:00">4:00 PM</option>
-                            <!-- Add more times as needed -->
-                        </select>
+                        <div class = "edit-modal-fields">
+                            <label for="edit_time">Time:</label>
+                            <select id="edit_time" name="time">
+                                <option value="08:00">8:00 AM</option>
+                                <option value="10:00">10:00 AM</option>
+                                <option value="12:00">12:00 PM</option>
+                                <option value="14:00">2:00 PM</option>
+                                <option value="16:00">4:00 PM</option>
+                                <!-- Add more times as needed -->
+                            </select>
+                        </div>
 
-                        <label for="edit_our_score">Our Score:</label>
-                        <input type="text" id="edit_our_score" name="our_score" required>
-
+                        <div class = "edit-modal-fields">
+                            <label for="edit_our_score">Our Score:</label>
+                            <input type="text" id="edit_our_score" name="our_score" required>
+                        </div>  
                         <label for="edit_their_score">Their Score:</label>
                         <input type="text" id="edit_their_score" name="their_score" required>
 
-                        <label for="edit_field">Field:</label>
-                        <select id="edit_field" name="field">
-                            <option value="1">Onion Creek Soccer Complex</option>
-                            <option value="2">North East Metropolitan Park</option>
-                            <option value="3">East Metropolitan Park</option>
-                        </select>
+                        <div class = "edit-modal-fields">
+                            <label for="edit_field">Field:</label>
+                            <select id="edit_field" name="field">
+                                <option value="1">Onion Creek Soccer Complex</option>
+                                <option value="2">North East Metropolitan Park</option>
+                                <option value="3">East Metropolitan Park</option>
+                            </select>
+                        </div>
 
                         
                         <div id="edit-game-submit-container">
