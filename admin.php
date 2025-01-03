@@ -56,7 +56,7 @@ ini_set('display_errors', 1);
             <div class="section-header">
                 <h1>ADMIN</h1>
             </div>
-            <div id="add-player-form-header">
+            <div id="add-player-stats-form-header">
                 <h2>Add a Game</h2>
             </div>
             <div id="add-game-form">
@@ -148,14 +148,14 @@ ini_set('display_errors', 1);
             echo "</div>";
             ?>
 
-            <div id="add-player-form-header">
+            <div id="add-player-stats-form-header">
                 <h2>Add Stats</h2>
             </div>
-            <div id="add-player-form">
+            <div id="add-player-stats-form">
                 <form id="add-player" action="add_stats.php" method="post">
                     <input type="hidden" id="stat_id" name="player_id">
 
-                    <div class="add-player-form-fields">
+                    <div class="add-player-stats-form-fields">
                         <label for="game_stat">Game: </label>
                         <select id="game_stat" name="game_stat">
                             <?php
@@ -168,7 +168,7 @@ ini_set('display_errors', 1);
                             ?>
                         </select>
                     </div>
-                    <div class="add-player-form-fields">
+                    <div class="add-player-stats-form-fields">
                         <label for="player_stat">Player Name: </label>
                         <select id="player_stat" name="player_stat">
                                 <?php
@@ -181,7 +181,7 @@ ini_set('display_errors', 1);
                                 ?>
                         </select>
                     </div>
-                    <div class="add-player-form-fields">
+                    <div class="add-player-stats-form-fields">
                         <label for="stat">Stat: </label>
                         <select id="type_of_stat" name="stat">
                             <option value="0">Select a stat</option>
@@ -191,7 +191,7 @@ ini_set('display_errors', 1);
                             <option value="4">red card</option>
                         </select>
                     </div>
-                    <div class="add-player-form-fields">
+                    <div class="add-player-stats-form-fields">
                         <div id="assisted-by-container" style="display: none;">
                             <label for="assisted_by">Assisted by: </label>
                             <select id="assisted_by" name="assisted_by">
@@ -208,8 +208,8 @@ ini_set('display_errors', 1);
                         </div>
                     </div>
 
-                    <div id="add-player-submit-container">
-                        <input id="add-player-submit" type="submit" value="Submit">
+                    <div id="add-player-stats-submit-container">
+                        <input id="add-player-stats-submit" type="submit" value="Submit">
                     </div>
                 </form>
             </div>

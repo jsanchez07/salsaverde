@@ -558,7 +558,7 @@ footer p {
     margin-top: 0px;
 }
 
-#add-player-form-header {
+#add-player-stats-form-header {
     color: #228B22;
     text-align: center;
     font-size: 1.5rem;
@@ -568,14 +568,14 @@ footer p {
 
 }
 
-#add-player-form {
+#add-player-stats-form {
     display: flex;
     flex-direction: row;
     justify-content: center;
     margin: 0 0 50px 0;
 }
 
-.add-player-form-fields {
+.add-player-stats-form-fields {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
