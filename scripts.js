@@ -127,12 +127,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const selectedPlayerId = this.value;
         const options = assistedBySelect.querySelectorAll('option');
         options.forEach(option => {
-            if (option.value === selectedPlayerId) {
+            if (option.value === selectedPlayerId || option.value === 'iwecW20gzKLl') {
                 option.style.display = 'none';
             } 
-            else if (option.value === 'iwecW20gzKLl') {
-                option.style.display = 'none';
-            }
             else {
                 option.style.display = 'block';
             }
