@@ -182,7 +182,7 @@ ini_set('display_errors', 1);
                         </select>
                     </div>
                     <div class="add-player-form-fields">
-                        <label for="stat">Stat</label>
+                        <label for="stat">Stat: </label>
                         <select id="type_of_stat" name="stat">
                             <option value="0">Select a stat</option>
                             <option value="1">goal</option>
@@ -193,7 +193,7 @@ ini_set('display_errors', 1);
                     </div>
                     <div class="add-player-form-fields">
                         <div id="assisted-by-container" style="display: none;">
-                            <label for="assisted_by">Assisted by</label>
+                            <label for="assisted_by">Assisted by: </label>
                             <select id="assisted_by" name="assisted_by">
                                 <option value = "0">None</option>
                                 <?php

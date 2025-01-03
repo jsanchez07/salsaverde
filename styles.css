@@ -579,7 +579,7 @@ footer p {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
-    gap: 70px;
+    gap: 50px;
     margin: 0px 0 45px 0;
     font-size: 1.5rem;
 }
