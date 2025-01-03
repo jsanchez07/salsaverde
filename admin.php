@@ -289,6 +289,7 @@ ini_set('display_errors', 1);
                         ?>
                     </select>
                     <input type="submit" value="Remove Player">
+                </form>
             
             </div>
         </div>
