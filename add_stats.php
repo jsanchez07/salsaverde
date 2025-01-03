@@ -54,10 +54,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     // Update data in the database
-    //$sql = "UPDATE games SET date='$datetime', result='$result', our_score='$our_score', their_score='$their_score', field='$field' WHERE game_id='$game_id'";
-
+    if($stat === '1') {
+        $sql = "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '$assistedBy')";
+    } else {
+        $sql = "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '0')";
+    }
     if (mysqli_query($con, $sql)) {
         // Redirect back to the admin page after successful update
+        echo "New record created successfully"; 
         //header("Location: admin.php");
         //exit();
     } else {
