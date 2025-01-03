@@ -143,6 +143,57 @@ document.addEventListener('DOMContentLoaded', function() {
         statIdInput.value = generateID();
     });
 
+    // Process the statsData object
+    const playerStats = {};
+
+    statsData.forEach(stat => {
+        const playerName = stat.player_name;
+        const assistedByName = stat.assist_player_name;
+
+        if (!playerStats[playerName]) {
+            playerStats[playerName] = {
+                total_goals: 0,
+                total_assists: 0,
+                total_yellow_cards: 0,
+                total_red_cards: 0
+            };
+        }
+
+        if (stat.type_of_stat == 1) {
+            playerStats[playerName].total_goals += 1;
+        } else if (stat.type_of_stat == 3) {
+            playerStats[playerName].total_yellow_cards += 1;
+        } else if (stat.type_of_stat == 4) {
+            playerStats[playerName].total_red_cards += 1;
+        }
+
+        if (assistedByName) {
+            if (!playerStats[assistedByName]) {
+                playerStats[assistedByName] = {
+                    total_goals: 0,
+                    total_assists: 0,
+                    total_yellow_cards: 0,
+                    total_red_cards: 0
+                };
+            }
+            playerStats[assistedByName].total_assists += 1;
+        }
+    });
+
+    // Print out the player stats
+    console.log(playerStats);
+
+    // Optionally, you can display the stats in the HTML
+    const statsTable = document.getElementById('stats_table');
+    for (const player in playerStats) {
+        const row = statsTable.insertRow();
+        row.insertCell(0).textContent = player;
+        row.insertCell(1).textContent = playerStats[player].total_goals;
+        row.insertCell(2).textContent = playerStats[player].total_assists;
+        row.insertCell(3).textContent = playerStats[player].total_yellow_cards;
+        row.insertCell(4).textContent = playerStats[player].total_red_cards;
+    }
+
     //Filter games by date range
     const filterDateRangeSelect = document.getElementById('filter-date-range');
     filterDateRangeSelect.addEventListener('change', function() {
@@ -187,6 +238,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             });
         });
+
     });
 
     function setFormAction(action) {

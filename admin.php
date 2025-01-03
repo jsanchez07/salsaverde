@@ -243,6 +243,12 @@ ini_set('display_errors', 1);
                 const statsData = <?php echo $statsJson; ?>;
                 console.log(statsData);
             </script>
+
+            
+
+
+
+
             <div id="stats-list-header">
                 <h1>Player Stats</h1>
             </div>
