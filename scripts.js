@@ -187,9 +187,6 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             });
         });
-        // Example of manipulating the statsData object
-        console.log(statsData); // Output the statsData object to the console for debugging
-        // You can now manipulate the statsData object as needed
     });
 
     function setFormAction(action) {

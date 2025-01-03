@@ -241,6 +241,7 @@ ini_set('display_errors', 1);
             <script>
                 // Pass the JSON object to JavaScript
                 const statsData = <?php echo $statsJson; ?>;
+                console.log(statsData);
             </script>
             <div id="stats-list-header">
                 <h1>Player Stats</h1>
