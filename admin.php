@@ -155,48 +155,57 @@ ini_set('display_errors', 1);
                 <form id="add-player" action="add_stats.php" method="post">
                     <input type="hidden" id="stat_id" name="player_id">
 
-                    <select id="game_stat" name="game_stat">
-                        <?php
-                        // Fetch game dates from the database
-                        $gamesQuery = "SELECT game_id, date FROM games ORDER BY date DESC";
-                        $gamesResult = mysqli_query($con, $gamesQuery);
-                        while ($gamesRow = mysqli_fetch_assoc($gamesResult)) {
-                            echo "<option value='".$gamesRow['game_id']."'>".$gamesRow['date']."</option>";
-                        }
-                        ?>
-                    </select>
-                    <select id="player_stat" name="player_stat">
+                    <div class="add-player-form-fields">
+                        <label for="game_stat">Game: </label>
+                        <select id="game_stat" name="game_stat">
                             <?php
-                            // Fetch player names from the database
-                            $statsQuery = "SELECT player_id, player_name FROM players ORDER BY player_name";
-                            $statsResult = mysqli_query($con, $statsQuery);
-                            while ($statsRow = mysqli_fetch_assoc($statsResult)) {
-                                echo "<option value='".$statsRow['player_id']."'>".$statsRow['player_name']."</option>";
+                            // Fetch game dates from the database
+                            $gamesQuery = "SELECT game_id, date FROM games ORDER BY date DESC";
+                            $gamesResult = mysqli_query($con, $gamesQuery);
+                            while ($gamesRow = mysqli_fetch_assoc($gamesResult)) {
+                                echo "<option value='".$gamesRow['game_id']."'>".$gamesRow['date']."</option>";
                             }
                             ?>
                         </select>
-
-                    <label for="stat">Stat</label>
-                    <select id="type_of_stat" name="stat">
-                        <option value="0">Select a stat</option>
-                        <option value="1">goal</option>
-                        <option value="2">penalty kick</option>
-                        <option value="3">yellow card</option>
-                        <option value="4">red card</option>
-                    </select>
-                    <div id="assisted-by-container" style="display: none;">
-                        <label for="assisted_by">Assisted by</label>
-                        <select id="assisted_by" name="assisted_by">
-                            <option value = "0">None</option>
-                            <?php
-                            // Fetch player names from the database
-                            
-                            $statsResult = mysqli_query($con, $statsQuery);
-                            while ($statsRow = mysqli_fetch_assoc($statsResult)) {
-                                echo "<option value='".$statsRow['player_id']."'>".$statsRow['player_name']."</option>";
-                            }
-                            ?>
+                    </div>
+                    <div class="add-player-form-fields">
+                        <label for="player_stat">Player Name: </label>
+                        <select id="player_stat" name="player_stat">
+                                <?php
+                                // Fetch player names from the database
+                                $statsQuery = "SELECT player_id, player_name FROM players ORDER BY player_name";
+                                $statsResult = mysqli_query($con, $statsQuery);
+                                while ($statsRow = mysqli_fetch_assoc($statsResult)) {
+                                    echo "<option value='".$statsRow['player_id']."'>".$statsRow['player_name']."</option>";
+                                }
+                                ?>
                         </select>
+                    </div>
+                    <div class="add-player-form-fields">
+                        <label for="stat">Stat</label>
+                        <select id="type_of_stat" name="stat">
+                            <option value="0">Select a stat</option>
+                            <option value="1">goal</option>
+                            <option value="2">penalty kick</option>
+                            <option value="3">yellow card</option>
+                            <option value="4">red card</option>
+                        </select>
+                    </div>
+                    <div class="add-player-form-fields">
+                        <div id="assisted-by-container" style="display: none;">
+                            <label for="assisted_by">Assisted by</label>
+                            <select id="assisted_by" name="assisted_by">
+                                <option value = "0">None</option>
+                                <?php
+                                // Fetch player names from the database
+                                
+                                $statsResult = mysqli_query($con, $statsQuery);
+                                while ($statsRow = mysqli_fetch_assoc($statsResult)) {
+                                    echo "<option value='".$statsRow['player_id']."'>".$statsRow['player_name']."</option>";
+                                }
+                                ?>
+                            </select>
+                        </div>
                     </div>
 
                     <div id="add-player-submit-container">
