@@ -634,14 +634,22 @@ footer p {
     margin: 0 0 50px 0;
 }
 
-#add-game-submit, #add-player-stats-submit, #add-player-submit,
-#delete-player-submit, #resurrect-player-submit {
+#add-game-submit, #add-player-stats-submit {
     margin: 10px 0 10px 0;
     font-size: 20px;
     color: white;
     background-color: #228B22;
     border-radius: 15px;
     padding: 10px 30px;
+}
+
+#add-player-submit, #delete-player-submit, #resurrect-player-submit {
+    margin: 10px 0 10px 0;
+    font-size: 14px;
+    color: white;
+    background-color: #228B22;
+    border-radius: 15px;
+    padding: 8px 15px;
 }
 
 #delete-player-submit {
