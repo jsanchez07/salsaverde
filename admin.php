@@ -215,7 +215,7 @@ ini_set('display_errors', 1);
             </div>
 
             <?php 
-            $statsAllQuery =    "SELECT g.stat_id, g.player_name, g.date, g.type_of_stat, g.assisted_by_player_id, t.player_name
+            $statsAllQuery =    "SELECT g.stat_id, g.player_name, g.date, g.type_of_stat, g.assisted_by_player_id, t.player_name AS assist_player_name
                                 FROM (
                                     SELECT stats.stat_id, players.player_name, games.date, stats.type_of_stat, stats.assisted_by_player_id
                                     FROM stats 
