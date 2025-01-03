@@ -584,6 +584,10 @@ footer p {
     font-size: 1.5rem;
 }
 
+.add-player-stats-form-fields:last-child {
+    margin: 0;
+}
+
 #assisted-by-container {
     display: flex;
     flex-direction: row;
