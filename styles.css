@@ -584,7 +584,7 @@ footer p {
     font-size: 1.5rem;
 }
 
-.add-player-stats-form-fields div:last-of-type {
+#add-player-stats-form div:nth-of-type(4) {
     margin: 0;
 }
 
