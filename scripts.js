@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const addPlayerForm = document.getElementById('add-player-stats');
     addPlayerForm.addEventListener('submit', function(event) {
         const statIdInput = document.getElementById('stat_id');
-        statIdInput.value = generateId();
+        statIdInput.value = generateID();
     });
 
     //Filter games by date range
