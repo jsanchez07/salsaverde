@@ -269,11 +269,12 @@ ini_set('display_errors', 1);
         <div id="manage-players">
             <h1>Manage Players</h1>
             <div id="add-player-form">
-                <form id="add-player" action="add_player.php" method="post">
+                <form id="add-player" action="manage_player.php" method="post">
                     <input type="hidden" id="player_id" name="player_id">
 
                     <label for="new-player_name">Add Player:</label>
                     <input type="text">
+                    <input type="submit" value="Add Player">
 
                     <label for="remove-player">Remove Player:</label>
                     <select id="remove-player" name="remove-player">
@@ -287,6 +288,7 @@ ini_set('display_errors', 1);
                         }
                         ?>
                     </select>
+                    <input type="submit" value="Remove Player">
             
             </div>
         </div>
