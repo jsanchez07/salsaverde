@@ -30,7 +30,7 @@ ini_set('display_errors', 1);
     $numGames = mysqli_num_rows($gamesResult);
 
     $playersQuery = "SELECT player_id, player_name, total_goals, total_assists, total_yellow_cards,
-                     total_red_cards from players ORDER BY player_name DESC";
+                     total_red_cards from players_backup ORDER BY player_name DESC";
     $playersResult = mysqli_query($con, $playersQuery);
     $numPlayers = mysqli_num_rows($playersResult);
 
@@ -173,7 +173,7 @@ ini_set('display_errors', 1);
                         <select id="player_stat" name="player_stat">
                                 <?php
                                 // Fetch player names from the database
-                                $statsQuery = "SELECT player_id, player_name FROM players ORDER BY player_name";
+                                $statsQuery = "SELECT player_id, player_name FROM players_backup ORDER BY player_name";
                                 $statsResult = mysqli_query($con, $statsQuery);
                                 while ($statsRow = mysqli_fetch_assoc($statsResult)) {
                                     echo "<option value='".$statsRow['player_id']."'>".$statsRow['player_name']."</option>";
@@ -227,7 +227,7 @@ ini_set('display_errors', 1);
                     </tr>
             <?php
             $playersQuery = "SELECT player_id, player_name, total_goals, total_assists, total_yellow_cards,
-            total_red_cards from players ORDER BY player_name DESC";
+            total_red_cards from players_backup ORDER BY player_name DESC";
             $playersResult = mysqli_query($con, $playersQuery);
             $numPlayers = mysqli_num_rows($playersResult);
                         while($row = mysqli_fetch_assoc($playersResult)) {
