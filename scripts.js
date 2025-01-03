@@ -108,6 +108,17 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 
+    // Show and populate player names dropdown when "goal" is selected
+    const typeOfStatSelect = document.getElementById('type_of_stat');
+    const playerNameContainer = document.getElementById('player-name-container');
+    typeOfStatSelect.addEventListener('change', function() {
+        if (this.value === '1') { // "goal" is selected
+            playerNameContainer.style.display = 'block';
+        } else {
+            playerNameContainer.style.display = 'none';
+        }
+    });
+
     //Filter games by date range
     const filterDateRangeSelect = document.getElementById('filter-date-range');
     filterDateRangeSelect.addEventListener('change', function() {
