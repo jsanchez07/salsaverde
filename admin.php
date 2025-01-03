@@ -277,7 +277,7 @@ ini_set('display_errors', 1);
                     <input type="submit" value="Add Player" name="add-player">
 
                     <label for="remove-player">Remove Player:</label>
-                    <select id="remove-player" name="remove-player">
+                    <select id="remove-player" name="delete-player-id">
                         <option value="" selected disabled>Select a player</option>
                         <?php
                         // Fetch player names from the database
