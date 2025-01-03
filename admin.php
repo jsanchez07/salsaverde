@@ -173,7 +173,7 @@ ini_set('display_errors', 1);
                         <select id="player_stat" name="player_stat">
                                 <?php
                                 // Fetch player names from the database
-                                $statsQuery = "SELECT player_id, player_name FROM players_backup ORDER BY player_name";
+                                $statsQuery = "SELECT player_id, player_name FROM players_backup WHERE status ='1' ORDER BY player_name";
                                 $statsResult = mysqli_query($con, $statsQuery);
                                 while ($statsRow = mysqli_fetch_assoc($statsResult)) {
                                     echo "<option value='".$statsRow['player_id']."'>".$statsRow['player_name']."</option>";
