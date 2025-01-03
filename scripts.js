@@ -129,7 +129,11 @@ document.addEventListener('DOMContentLoaded', function() {
         options.forEach(option => {
             if (option.value === selectedPlayerId) {
                 option.style.display = 'none';
-            } else {
+            } 
+            else if (option.value === 'iwecW20gzKLl') {
+                option.style.display = 'none';
+            }
+            else {
                 option.style.display = 'block';
             }
         });
