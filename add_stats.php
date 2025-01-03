@@ -29,7 +29,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     echo "assistedBy: ".$assistedBy."<br>";
 
     // Retrieve Players from database
-    $playersQuery = "SELECT player_id, player_name, total_goals, total_assists, total_yellow_cards, total_red_cards from players ORDER BY player_name DESC";
+    $playersQuery = "SELECT player_id, player_name, status from players ORDER BY player_name DESC";
     $playersResult = mysqli_query($con, $playersQuery);
     $numPlayers = mysqli_num_rows($playersResult);
     $players = array();
