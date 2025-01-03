@@ -20,45 +20,27 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $newPlayerName = mysqli_real_escape_string($con, $_POST['new-player-name']);
         
         $addSql = "INSERT INTO players (player_id, player_name, status) VALUES ('$newPlayerId', '$newPlayerName', '1')";
-        if (mysqli_query($con, $sql)) {
+        if (mysqli_query($con, $addSql)) {
             // Redirect back to the admin page after successful update
             header("Location: admin.php");
             exit();
         } else {
-            echo "Error: " . $sql . "<br>" . mysqli_error($con);
+            echo "Error: " . $addSql . "<br>" . mysqli_error($con);
         }
     }
     else if(isset($_POST['delete-player'])) {
         $deletePlayerId = mysqli_real_escape_string($con, $_POST['delete-player-id']);
 
         $removeSql = "UPDATE players SET status='0' WHERE player_id='$deletePlayerId'";
-        if (mysqli_query($con, $sql)) {
+        if (mysqli_query($con, $removeSql)) {
             // Redirect back to the admin page after successful update
             header("Location: admin.php");
             exit();
         } else {
-            echo "Error: " . $sql . "<br>" . mysqli_error($con);
+            echo "Error: " . $removeSql . "<br>" . mysqli_error($con);
         }
     }
-    // Retrieve and sanitize form inputs
-    //$game_id = mysqli_real_escape_string($con, $_POST['game_id']);
-    //$date = mysqli_real_escape_string($con, $_POST['date']);
-    //$time = mysqli_real_escape_string($con, $_POST['time']);
-    //$result = mysqli_real_escape_string($con, $_POST['result']);
-    //$our_score = mysqli_real_escape_string($con, $_POST['our_score']);
-    //$their_score = mysqli_real_escape_string($con, $_POST['their_score']);
-    //$field = mysqli_real_escape_string($con, $_POST['field']);
-
-    // Update data in the database
-    //$sql = "UPDATE games SET date='$datetime', result='$result', our_score='$our_score', their_score='$their_score', field='$field' WHERE game_id='$game_id'";
-
-    //if (mysqli_query($con, $sql)) {
-        // Redirect back to the admin page after successful update
-        //header("Location: admin.php");
-        //exit();
-    //} else {
-        //echo "Error: " . $sql . "<br>" . mysqli_error($con);
-   // }
+   
 }
 
 mysqli_close($con);
