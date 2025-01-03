@@ -274,7 +274,7 @@ ini_set('display_errors', 1);
                     <div class="manage-players-fields">
                         <label for="new-player_name">Add Player:</label>
                         <input type="text" name="new-player-name">
-                        <input type="submit" value="Add Player" name="add-player">
+                        <input type="submit" value="Add Player" name="add-player" id="add-player-submit">
                     </div>
                     <div class="manage-players-fields">
                         <label for="remove-player">Remove Player:</label>
@@ -289,7 +289,7 @@ ini_set('display_errors', 1);
                             }
                             ?>
                         </select>
-                        <input type="submit" value="Remove Player" name="delete-player">
+                        <input type="submit" value="Remove Player" name="delete-player" id="delete-player-submit">
                     </div>
                     <div class="manage-players-fields">
                         <label for="resurrect-player">Resurrect Player:</label>
@@ -304,7 +304,7 @@ ini_set('display_errors', 1);
                             }
                             ?>
                         </select>
-                        <input type="submit" value="Resurrect Player" name="resurrect-player">
+                        <input type="submit" value="Resurrect Player" name="resurrect-player" id="resurrect-player-submit">
                     </div>
                 </form>
             
