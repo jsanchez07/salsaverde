@@ -61,7 +61,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         //header("Location: admin.php");
         //exit();
     } else {
+        echo "<pre>";
         echo "Error: " . $sql . "<br>" . mysqli_error($con);
+        echo "</pre>";
     }
 }
 
