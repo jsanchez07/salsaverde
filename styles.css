@@ -575,6 +575,14 @@ footer p {
     margin: 0 0 50px 0;
 }
 
+.add-player-form-fields {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin: 0 0 20px 0;
+}
+
 
 
 #games-list-header, #stats-list-header {
