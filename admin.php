@@ -155,7 +155,16 @@ ini_set('display_errors', 1);
                 <form id="add-player" action="add_stats.php" method="post">
                     <input type="hidden" id="stat_id" name="player_id">
 
-
+                    <select id="game_stat" name="game_stat">
+                        <?php
+                        // Fetch game dates from the database
+                        $gamesQuery = "SELECT game_id, date FROM games ORDER BY date";
+                        $gamesResult = mysqli_query($con, $gamesQuery);
+                        while ($gamesRow = mysqli_fetch_assoc($gamesResult)) {
+                            echo "<option value='".$gamesRow['game_id']."'>".$gamesRow['date']."</option>";
+                        }
+                        ?>
+                    </select>
                     <select id="player_stat" name="player_stat">
                             <?php
                             // Fetch player names from the database
