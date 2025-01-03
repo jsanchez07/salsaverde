@@ -153,7 +153,7 @@ ini_set('display_errors', 1);
             </div>
             <div id="add-player-stats-form">
                 <form id="add-player" action="add_stats.php" method="post">
-                    <input type="hidden" id="stat_id" name="player_id">
+                    <input type="hidden" id="stat_id" name="stat_id">
 
                     <div class="add-player-stats-form-fields">
                         <label for="game_stat">Game: </label>
