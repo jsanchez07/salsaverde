@@ -233,7 +233,9 @@ ini_set('display_errors', 1);
             while ($row = mysqli_fetch_assoc($statsAllResult)) {
                 $statsData[] = $row;
             }
-            echo $statsData;
+            echo "<pre>";
+            echo print_r($statsData);
+            echo "</pre>";
 
             // Convert the results into a JSON object
             $statsJson = json_encode($statsData);
