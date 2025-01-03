@@ -244,7 +244,7 @@ ini_set('display_errors', 1);
                 console.log(statsData);
             </script>
 
-            
+
 
 
 
@@ -262,7 +262,7 @@ ini_set('display_errors', 1);
                         <th>Total Red Cards</th>
                     </tr>
             <?php
-            $playersQuery = "SELECT player_id, player_name, total_goals, total_assists, total_yellow_cards,
+           /* $playersQuery = "SELECT player_id, player_name, total_goals, total_assists, total_yellow_cards,
             total_red_cards from players_backup ORDER BY player_name DESC";
             $playersResult = mysqli_query($con, $playersQuery);
             $numPlayers = mysqli_num_rows($playersResult);
@@ -276,10 +276,10 @@ ini_set('display_errors', 1);
                 echo "<td>".$row['total_red_cards']."</td>";
                 echo "</tr>";
             }
-            echo "</table>";
-            echo "</div>";
+            */
             ?>
-
+            </table>
+        </div>
             <!-- Modal -->
             <div id="edit-modal" class="modal" style="display:none">
                 <div class="modal-content">
