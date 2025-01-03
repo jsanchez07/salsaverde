@@ -136,6 +136,13 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+    // Set stat_id before form submission
+    const addPlayerForm = document.getElementById('add-player-stats');
+    addPlayerForm.addEventListener('submit', function(event) {
+        const statIdInput = document.getElementById('stat_id');
+        statIdInput.value = generateId();
+    });
+
     //Filter games by date range
     const filterDateRangeSelect = document.getElementById('filter-date-range');
     filterDateRangeSelect.addEventListener('change', function() {

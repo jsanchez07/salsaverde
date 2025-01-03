@@ -147,12 +147,12 @@ ini_set('display_errors', 1);
             echo "</table>";
             echo "</div>";
             ?>
-
+            
             <div id="add-player-stats-form-header">
                 <h2>Add Stats</h2>
             </div>
             <div id="add-player-stats-form">
-                <form id="add-player" action="add_stats.php" method="post">
+                <form id="add-player-stats" action="add_stats.php" method="post">
                     <input type="hidden" id="stat_id" name="stat_id">
 
                     <div class="add-player-stats-form-fields">
