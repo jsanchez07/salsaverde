@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Set player_id before adding playerform submission
     const addPlayerNameForm = document.getElementById('manage-players');
     addPlayerNameForm.addEventListener('submit', function(event) {
-        const addPlayerName = document.getElementById('new_player_id');
+        const addPlayerName = document.getElementById('new-player-id');
         addPlayerName.value = generateID();
     });
 
