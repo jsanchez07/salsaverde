@@ -158,6 +158,7 @@ ini_set('display_errors', 1);
                     <div class="add-player-stats-form-fields">
                         <label for="game_stat">Game: </label>
                         <select id="game_stat" name="game_stat" required>
+                            <option value="" selected disabled>Select a game</option>
                             <?php
                             // Fetch game dates from the database
                             $gamesQuery = "SELECT game_id, date FROM games ORDER BY date DESC";
@@ -171,20 +172,21 @@ ini_set('display_errors', 1);
                     <div class="add-player-stats-form-fields">
                         <label for="player_stat">Player Name: </label>
                         <select id="player_stat" name="player_stat" required>
-                                <?php
-                                // Fetch player names from the database
-                                $statsQuery = "SELECT player_id, player_name FROM players_backup WHERE status ='1' ORDER BY player_name";
-                                $statsResult = mysqli_query($con, $statsQuery);
-                                while ($statsRow = mysqli_fetch_assoc($statsResult)) {
-                                    echo "<option value='".$statsRow['player_id']."'>".$statsRow['player_name']."</option>";
-                                }
-                                ?>
+                            <option value="" selected disabled>Select a player</option>
+                            <?php
+                            // Fetch player names from the database
+                            $statsQuery = "SELECT player_id, player_name FROM players_backup WHERE status ='1' ORDER BY player_name";
+                            $statsResult = mysqli_query($con, $statsQuery);
+                            while ($statsRow = mysqli_fetch_assoc($statsResult)) {
+                                echo "<option value='".$statsRow['player_id']."'>".$statsRow['player_name']."</option>";
+                            }
+                            ?>
                         </select>
                     </div>
                     <div class="add-player-stats-form-fields">
                         <label for="stat">Stat: </label>
                         <select id="type_of_stat" name="stat" required>
-                            <option value="0">Select a stat</option>
+                            <option value="" selected disabled>Select a stat</option>
                             <option value="1">goal</option>
                             <option value="2">penalty kick</option>
                             <option value="3">yellow card</option>
