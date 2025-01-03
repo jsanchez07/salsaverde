@@ -184,11 +184,13 @@ ini_set('display_errors', 1);
                         <option value="3">yellow card</option>
                         <option value="4">red card</option>
                     </select>
-                    <div id="player-name-container" style="display: none;">
+                    <div id="asssisted-by-container" style="display: none;">
                         <label for="assisted_by">Assisted by</label>
                         <select id="assisted_by" name="assisted_by">
+                            <option value = "0">Select a player</option>
                             <?php
                             // Fetch player names from the database
+                            
                             $statsResult = mysqli_query($con, $statsQuery);
                             while ($statsRow = mysqli_fetch_assoc($statsResult)) {
                                 echo "<option value='".$statsRow['player_id']."'>".$statsRow['player_name']."</option>";
