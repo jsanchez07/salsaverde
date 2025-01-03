@@ -213,6 +213,35 @@ ini_set('display_errors', 1);
                     </div>
                 </form>
             </div>
+
+            <?php 
+            $statsAllQuery =    "SELECT g.stat_id, g.player_name, g.date, g.type_of_stat, g.assisted_by_player_id, t.player_name
+                                FROM (
+                                    SELECT stats.stat_id, players.player_name, games.date, stats.type_of_stat, stats.assisted_by_player_id
+                                    FROM stats 
+                                    LEFT OUTER JOIN players ON (players.player_id = stats.player_id) 
+                                    LEFT OUTER JOIN games ON (stats.game_id = games.game_id)
+                                    WHERE players.status != '0'
+                                    )
+                                    AS g
+                                LEFT OUTER JOIN players AS t ON g.assisted_by_player_id = t.player_id
+                                ORDER BY g.date";
+            $statsAllResult = mysqli_query($con, $statsAllQuery);
+
+            // Fetch the results into an array
+            $statsData = array();
+            while ($row = mysqli_fetch_assoc($statsAllResult)) {
+                $statsData[] = $row;
+            }
+
+            // Convert the results into a JSON object
+            $statsJson = json_encode($statsData);
+
+            ?>
+            <script>
+                // Pass the JSON object to JavaScript
+                const statsData = <?php echo $statsJson; ?>;
+            </script>
             <div id="stats-list-header">
                 <h1>Player Stats</h1>
             </div>
