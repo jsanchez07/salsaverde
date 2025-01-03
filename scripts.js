@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     typeOfStatSelect.addEventListener('change', function() {
         if (this.value === '1') { // "goal" is selected
-            assistedByContainer.style.display = 'block';
+            assistedByContainer.style.display = 'flex';
         } else {
             assistedByContainer.style.display = 'none';
         }
