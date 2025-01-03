@@ -178,8 +178,16 @@ main {
 
 #manage-players {
     display: flex;
-    justify-content: center;
     margin: 20px 0 20px 0;
+    align-items: center;
+    flex-direction: column;
+}
+
+#manage-players-form {
+    display: flex;
+    margin: 20px 0 20px 0;
+    align-items: center;
+    flex-direction: column;
 }
 
 #about {

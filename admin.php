@@ -269,7 +269,7 @@ ini_set('display_errors', 1);
         <div id="manage-players">
             <h1>Manage Players</h1>
             <div id="add-player-form">
-                <form id="manage-players" action="manage_players.php" method="post">
+                <form id="manage-players-form" action="manage_players.php" method="post">
                     <input type="hidden" id="new-player-id" name="new-player-id">
 
                     <label for="new-player_name">Add Player:</label>
