@@ -135,6 +135,7 @@ document.addEventListener('DOMContentLoaded', function() {
     //Filter games by date range
     const filterDateRangeSelect = document.getElementById('filter-date-range');
     filterDateRangeSelect.addEventListener('change', function() {
+        alert('Filtering games by date range');
         const selectedRange = this.value;
         console.log('selectedRange', selectedRange);
         const yearRange = selectedRange.split('-')[1];
