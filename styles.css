@@ -195,7 +195,7 @@ main {
     margin-top: 35px;
     gap: 30px;
     flex-direction: row;
-    align-items: stretch;
+    align-items: center;
 }
 
 #about {
@@ -617,8 +617,6 @@ footer p {
     gap: 70px;
     margin: 0;
 }
-
-
 
 #games-list-header, #stats-list-header {
     color: #228B22;
