@@ -15,15 +15,20 @@ echo "</pre>";
 // Check if the form is submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Retrieve and sanitize form inputs
-    //$game_id = mysqli_real_escape_string($con, $_POST['game_id']);
-   
-    //$result = mysqli_real_escape_string($con, $_POST['result']);
-    //$our_score = mysqli_real_escape_string($con, $_POST['our_score']);
-    //$their_score = mysqli_real_escape_string($con, $_POST['their_score']);
-    //$field = mysqli_real_escape_string($con, $_POST['field']);
+    $statId = mysqli_real_escape_string($con, $_POST['stat_id']);
+    $gameStat = mysqli_real_escape_string($con, $_POST['game_stat']);    
+    $playerStat = mysqli_real_escape_string($con, $_POST['player_stat']);
+    $stat = mysqli_real_escape_string($con, $_POST['stat']);
+    $assistedBy = mysqli_real_escape_string($con, $_POST['assisted_by']);
 
     // Combine date and time into a single datetime value
- 
+    echo "statID: ".$statId."<br>";
+    echo "gameStat: ".$gameStat."<br>";
+    echo "playerStat: ".$playerStat."<br>";
+    echo "stat: ".$stat."<br>";
+    echo "assistedBy: ".$assistedBy."<br>";
+
+    
 
 
 
