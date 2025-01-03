@@ -187,7 +187,7 @@ ini_set('display_errors', 1);
                     <div id="assisted-by-container" style="display: none;">
                         <label for="assisted_by">Assisted by</label>
                         <select id="assisted_by" name="assisted_by">
-                            <option value = "0">Select a player</option>
+                            <option value = "0">None</option>
                             <?php
                             // Fetch player names from the database
                             
