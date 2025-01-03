@@ -15,6 +15,31 @@ echo "</pre>";
 
 // Check if the form is submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    if(isset($_POST['add-player'])) {
+        $newPlayerId = mysqli_real_escape_string($con, $_POST['new-player-id']);
+        $newPlayerName = mysqli_real_escape_string($con, $_POST['new-player-name']);
+        
+        $addSql = "INSERT INTO players (player_id, player_name, status) VALUES ('$newPlayerId', '$newPlayerName', '1')";
+        if (mysqli_query($con, $sql)) {
+            // Redirect back to the admin page after successful update
+            header("Location: admin.php");
+            exit();
+        } else {
+            echo "Error: " . $sql . "<br>" . mysqli_error($con);
+        }
+    }
+    else if(isset($_POST['delete-player'])) {
+        $deletePlayerId = mysqli_real_escape_string($con, $_POST['delete-player-id']);
+
+        $removeSql = "UPDATE players SET status='0' WHERE player_id='$deletePlayerId'";
+        if (mysqli_query($con, $sql)) {
+            // Redirect back to the admin page after successful update
+            header("Location: admin.php");
+            exit();
+        } else {
+            echo "Error: " . $sql . "<br>" . mysqli_error($con);
+        }
+    }
     // Retrieve and sanitize form inputs
     //$game_id = mysqli_real_escape_string($con, $_POST['game_id']);
     //$date = mysqli_real_escape_string($con, $_POST['date']);
