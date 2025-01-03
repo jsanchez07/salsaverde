@@ -136,11 +136,18 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Set stat_id before form submission
+    // Set stat_id before adding stats form submission
     const addPlayerForm = document.getElementById('add-player-stats');
     addPlayerForm.addEventListener('submit', function(event) {
         const statIdInput = document.getElementById('stat_id');
         statIdInput.value = generateID();
+    });
+
+    // Set player_id before adding playerform submission
+    const addPlayerNameForm = document.getElementById('manage-players');
+    addPlayerNameForm.addEventListener('submit', function(event) {
+        const addPlayerName = document.getElementById('new_player_id');
+        addPlayerName.value = generateID();
     });
 
     // Process the statsData object
