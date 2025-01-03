@@ -111,6 +111,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Show and populate player names dropdown when "goal" is selected
     const typeOfStatSelect = document.getElementById('type_of_stat');
     const playerNameContainer = document.getElementById('player-name-container');
+    const playerNameSelect = document.getElementById('player_name');
+    const assistedBySelect = document.getElementById('assisted_by');
+
     
     typeOfStatSelect.addEventListener('change', function() {
         if (this.value === '1') { // "goal" is selected
