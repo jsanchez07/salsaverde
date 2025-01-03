@@ -157,7 +157,7 @@ ini_set('display_errors', 1);
 
                     <div class="add-player-stats-form-fields">
                         <label for="game_stat">Game: </label>
-                        <select id="game_stat" name="game_stat">
+                        <select id="game_stat" name="game_stat" required>
                             <?php
                             // Fetch game dates from the database
                             $gamesQuery = "SELECT game_id, date FROM games ORDER BY date DESC";
@@ -170,7 +170,7 @@ ini_set('display_errors', 1);
                     </div>
                     <div class="add-player-stats-form-fields">
                         <label for="player_stat">Player Name: </label>
-                        <select id="player_stat" name="player_stat">
+                        <select id="player_stat" name="player_stat" required>
                                 <?php
                                 // Fetch player names from the database
                                 $statsQuery = "SELECT player_id, player_name FROM players_backup WHERE status ='1' ORDER BY player_name";
@@ -183,7 +183,7 @@ ini_set('display_errors', 1);
                     </div>
                     <div class="add-player-stats-form-fields">
                         <label for="stat">Stat: </label>
-                        <select id="type_of_stat" name="stat">
+                        <select id="type_of_stat" name="stat" required>
                             <option value="0">Select a stat</option>
                             <option value="1">goal</option>
                             <option value="2">penalty kick</option>
@@ -261,25 +261,14 @@ ini_set('display_errors', 1);
                         <th>Total Yellow Cards</th>
                         <th>Total Red Cards</th>
                     </tr>
-            <?php
-           /* $playersQuery = "SELECT player_id, player_name, total_goals, total_assists, total_yellow_cards,
-            total_red_cards from players_backup ORDER BY player_name DESC";
-            $playersResult = mysqli_query($con, $playersQuery);
-            $numPlayers = mysqli_num_rows($playersResult);
-                        while($row = mysqli_fetch_assoc($playersResult)) {
-                echo "<tr>";
-                
-                echo "<td>".$row['player_name']."</td>";
-                echo "<td>".$row['total_goals']."</td>";
-                echo "<td>".$row['total_assists']."</td>";
-                echo "<td>".$row['total_yellow_cards']."</td>";
-                echo "<td>".$row['total_red_cards']."</td>";
-                echo "</tr>";
-            }
-            */
-            ?>
             </table>
         </div>
+
+        <div id="manage-players">
+            <h1>Manage Players</h1>
+            
+        </div>
+
             <!-- Modal -->
             <div id="edit-modal" class="modal" style="display:none">
                 <div class="modal-content">

@@ -217,11 +217,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const year = date.getFullYear();
             const month = date.getMonth() + 1; // Months are zero-based
 
-            //console.log('dateCell', dateCell);
-            //console.log('date', date);
-            //console.log('year', year);
-            //console.log('month', month);
-
             let showRow = false;
             if (selectedRange === 'all') {
                 showRow = true;
