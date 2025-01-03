@@ -182,6 +182,12 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
+    const playerNames = Object.keys(playerStats).sort((a, b) => {
+        if (a === "Own Goal") return 1;
+        if (b === "Own Goal") return -1;
+        return a.localeCompare(b);
+    });
+
     // Print out the player stats
     console.log(playerStats);
 
