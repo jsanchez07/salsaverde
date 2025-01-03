@@ -138,11 +138,11 @@ document.addEventListener('DOMContentLoaded', function() {
     //Filter games by date range
     const filterDateRangeSelect = document.getElementById('filter-date-range');
     filterDateRangeSelect.addEventListener('change', function() {
-        alert('Filtering games by date range');
+       
         const selectedRange = this.value;
-        console.log('selectedRange', selectedRange);
+        //console.log('selectedRange', selectedRange);
         const yearRange = selectedRange.split('-')[1];
-        console.log('yearRange', yearRange);
+        //console.log('yearRange', yearRange);
         const rows = document.querySelectorAll('#games_table tr:not(:first-child)');
         rows.forEach(row => {
             const dateCell = row.children[1].textContent.split(' ')[0];
@@ -150,10 +150,10 @@ document.addEventListener('DOMContentLoaded', function() {
             const year = date.getFullYear();
             const month = date.getMonth() + 1; // Months are zero-based
 
-            console.log('dateCell', dateCell);
-            console.log('date', date);
-            console.log('year', year);
-            console.log('month', month);
+            //console.log('dateCell', dateCell);
+            //console.log('date', date);
+            //console.log('year', year);
+            //console.log('month', month);
 
             let showRow = false;
             if (selectedRange === 'all') {
