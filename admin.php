@@ -271,38 +271,41 @@ ini_set('display_errors', 1);
             <div id="add-player-form">
                 <form id="manage-players-form" action="manage_players.php" method="post">
                     <input type="hidden" id="new-player-id" name="new-player-id">
-
-                    <label for="new-player_name">Add Player:</label>
-                    <input type="text" name="new-player-name">
-                    <input type="submit" value="Add Player" name="add-player">
-
-                    <label for="remove-player">Remove Player:</label>
-                    <select id="remove-player" name="delete-player-id">
-                        <option value="" selected disabled>Select a player</option>
-                        <?php
-                        // Fetch player names from the database
-                        $playersQuery = "SELECT player_id, player_name FROM players WHERE status ='1' ORDER BY player_name";
-                        $playersResult = mysqli_query($con, $playersQuery);
-                        while ($playersRow = mysqli_fetch_assoc($playersResult)) {
-                            echo "<option value='".$playersRow['player_id']."'>".$playersRow['player_name']."</option>";
-                        }
-                        ?>
-                    </select>
-                    <input type="submit" value="Remove Player" name="delete-player">
-
-                    <label for="resurrect-player">Resurrect Player:</label>
-                    <select id="resurrect-player" name="resurrect-player-id">
-                        <option value="" selected disabled>Select a player</option>
-                        <?php
-                        // Fetch player names from the database
-                        $playersQuery = "SELECT player_id, player_name FROM players WHERE status ='0' ORDER BY player_name";
-                        $playersResult = mysqli_query($con, $playersQuery);
-                        while ($playersRow = mysqli_fetch_assoc($playersResult)) {
-                            echo "<option value='".$playersRow['player_id']."'>".$playersRow['player_name']."</option>";
-                        }
-                        ?>
-                    </select>
-                    <input type="submit" value="Resurrect Player" name="resurrect-player">
+                    <div class="manage-players-fields">
+                        <label for="new-player_name">Add Player:</label>
+                        <input type="text" name="new-player-name">
+                        <input type="submit" value="Add Player" name="add-player">
+                    </div>
+                    <div class="manage-players-fields">
+                        <label for="remove-player">Remove Player:</label>
+                        <select id="remove-player" name="delete-player-id">
+                            <option value="" selected disabled>Select a player</option>
+                            <?php
+                            // Fetch player names from the database
+                            $playersQuery = "SELECT player_id, player_name FROM players WHERE status ='1' ORDER BY player_name";
+                            $playersResult = mysqli_query($con, $playersQuery);
+                            while ($playersRow = mysqli_fetch_assoc($playersResult)) {
+                                echo "<option value='".$playersRow['player_id']."'>".$playersRow['player_name']."</option>";
+                            }
+                            ?>
+                        </select>
+                        <input type="submit" value="Remove Player" name="delete-player">
+                    </div>
+                    <div class="manage-players-fields">
+                        <label for="resurrect-player">Resurrect Player:</label>
+                        <select id="resurrect-player" name="resurrect-player-id">
+                            <option value="" selected disabled>Select a player</option>
+                            <?php
+                            // Fetch player names from the database
+                            $playersQuery = "SELECT player_id, player_name FROM players WHERE status ='0' ORDER BY player_name";
+                            $playersResult = mysqli_query($con, $playersQuery);
+                            while ($playersRow = mysqli_fetch_assoc($playersResult)) {
+                                echo "<option value='".$playersRow['player_id']."'>".$playersRow['player_name']."</option>";
+                            }
+                            ?>
+                        </select>
+                        <input type="submit" value="Resurrect Player" name="resurrect-player">
+                    </div>
                 </form>
             
             </div>

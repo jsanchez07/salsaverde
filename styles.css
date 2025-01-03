@@ -190,6 +190,14 @@ main {
     flex-direction: column;
 }
 
+.manage-players-fields {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    margin-top: 15px;
+}
+
 #about {
     padding: 0;
     background-color: #f9f9f9;
