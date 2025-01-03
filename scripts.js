@@ -111,6 +111,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Show and populate player names dropdown when "goal" is selected
     const typeOfStatSelect = document.getElementById('type_of_stat');
     const playerNameContainer = document.getElementById('player-name-container');
+    
     typeOfStatSelect.addEventListener('change', function() {
         if (this.value === '1') { // "goal" is selected
             playerNameContainer.style.display = 'block';
@@ -118,6 +119,17 @@ document.addEventListener('DOMContentLoaded', function() {
             playerNameContainer.style.display = 'none';
         }
     });
+
+    playerNameSelect.addEventListener('change', function() {
+        const selectedPlayerId = this.value;
+        const options = assistedBySelect.querySelectorAll('option');
+        options.forEach(option => {
+            if (option.value === selectedPlayerId) {
+                option.style.display = 'none';
+            } else {
+                option.style.display = 'block';
+            }
+        });
 
     //Filter games by date range
     const filterDateRangeSelect = document.getElementById('filter-date-range');
