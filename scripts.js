@@ -191,16 +191,16 @@ document.addEventListener('DOMContentLoaded', function() {
     // Print out the player stats
     console.log(playerStats);
 
-    // Optionally, you can display the stats in the HTML
+    // Insert the sorted data into the HTML table
     const statsTable = document.getElementById('stats_table');
-    for (const player in playerStats) {
+    playerNames.forEach(player => {
         const row = statsTable.insertRow();
         row.insertCell(0).textContent = player;
         row.insertCell(1).textContent = playerStats[player].total_goals;
         row.insertCell(2).textContent = playerStats[player].total_assists;
         row.insertCell(3).textContent = playerStats[player].total_yellow_cards;
         row.insertCell(4).textContent = playerStats[player].total_red_cards;
-    }
+    });
 
     //Filter games by date range
     const filterDateRangeSelect = document.getElementById('filter-date-range');
