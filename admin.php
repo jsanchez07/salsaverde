@@ -162,14 +162,14 @@ ini_set('display_errors', 1);
                         <option value="3">red card</option>
                     </select>
                     <div id="player-name-container" style="display: none;">
-                        <label for="player_name">Player Name</label>
-                        <select id="player_name" name="player_name">
+                        <label for="assisted_by">Assisted by</label>
+                        <select id="assisted_by" name="assisted_by">
                             <?php
                             // Fetch player names from the database
-                            $playersQuery = "SELECT player_id, player_name FROM players ORDER BY player_name";
-                            $playersResult = mysqli_query($con, $playersQuery);
-                            while ($playerRow = mysqli_fetch_assoc($playersResult)) {
-                                echo "<option value='".$playerRow['player_id']."'>".$playerRow['player_name']."</option>";
+                            $statsQuery = "SELECT player_id, player_name FROM players ORDER BY player_name";
+                            $statsResult = mysqli_query($con, $statsQuery);
+                            while ($statsRow = mysqli_fetch_assoc($statsResult)) {
+                                echo "<option value='".$statsRow['player_id']."'>".$statsRow['player_name']."</option>";
                             }
                             ?>
                         </select>
@@ -193,7 +193,11 @@ ini_set('display_errors', 1);
                         <th>Total Red Cards</th>
                     </tr>
             <?php
-            while($row = mysqli_fetch_assoc($playersResult)) {
+            $playersQuery = "SELECT player_id, player_name, total_goals, total_assists, total_yellow_cards,
+            total_red_cards from players ORDER BY player_name DESC";
+            $playersResult = mysqli_query($con, $playersQuery);
+            $numPlayers = mysqli_num_rows($playersResult);
+                        while($row = mysqli_fetch_assoc($playersResult)) {
                 echo "<tr>";
                 
                 echo "<td>".$row['player_name']."</td>";
