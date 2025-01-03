@@ -589,7 +589,7 @@ footer p {
     flex-direction: row;
     justify-content: space-between;
     gap: 70px;
-    margin: 0px 0 45px 0;
+    margin: 0;
 }
 
 
