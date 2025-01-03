@@ -146,17 +146,53 @@ ini_set('display_errors', 1);
             }
             echo "</table>";
             echo "</div>";
-            echo "<div id = 'stats-list-header'><h1>Player Stats</h1></div>";
-            echo "<div class='players_table_container'>";
-            echo "<table id='stats_table' border = '1'>";
-            echo "<tr>";
-            
-            echo "<th>Player Name</th>";
-            echo "<th>Total Goals</th>";
-            echo "<th>Total Assists</th>";
-            echo "<th>Total Yellow Cards</th>";
-            echo "<th>Total Red Cards</th>";
-            echo "</tr>";
+            ?>
+
+            <div id="add-player-form-header">
+                <h2>Add Stats</h2>
+            </div>
+            <div id="add-player-form">
+                <form id="add-player" action="add_stats.php" method="post">
+                    <input type="hidden" id="stat_id" name="player_id">
+
+                    <label for="stat">Stat</label>
+                    <select id="type_of_stat" name="stat">
+                        <option value="1">goal</option>
+                        <option value="2">yellow card</option>
+                        <option value="3">red card</option>
+                    </select>
+                    <div id="player-name-container" style="display: none;">
+                        <label for="player_name">Player Name</label>
+                        <select id="player_name" name="player_name">
+                            <?php
+                            // Fetch player names from the database
+                            $playersQuery = "SELECT player_id, player_name FROM players ORDER BY player_name";
+                            $playersResult = mysqli_query($con, $playersQuery);
+                            while ($playerRow = mysqli_fetch_assoc($playersResult)) {
+                                echo "<option value='".$playerRow['player_id']."'>".$playerRow['player_name']."</option>";
+                            }
+                            ?>
+                        </select>
+                    </div>
+
+                    <div id="add-player-submit-container">
+                        <input id="add-player-submit" type="submit" value="Submit">
+                    </div>
+                </form>
+            </div>
+            <div id="stats-list-header">
+                <h1>Player Stats</h1>
+            </div>
+            <div class='players_table_container'>
+                <table id='stats_table' border='1'>
+                    <tr>
+                        <th>Player Name</th>
+                        <th>Total Goals</th>
+                        <th>Total Assists</th>
+                        <th>Total Yellow Cards</th>
+                        <th>Total Red Cards</th>
+                    </tr>
+            <?php
             while($row = mysqli_fetch_assoc($playersResult)) {
                 echo "<tr>";
                 
