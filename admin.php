@@ -286,7 +286,9 @@ ini_set('display_errors', 1);
                             echo "<option value='".$playersRow['player_id']."'>".$playersRow['player_name']."</option>";
                         }
                         ?>
+                    </select>
             
+            </div>
         </div>
 
             <!-- Modal -->
