@@ -155,8 +155,21 @@ ini_set('display_errors', 1);
                 <form id="add-player" action="add_stats.php" method="post">
                     <input type="hidden" id="stat_id" name="player_id">
 
+
+                    <select id="player_stat" name="player_stat">
+                            <?php
+                            // Fetch player names from the database
+                            $statsQuery = "SELECT player_id, player_name FROM players ORDER BY player_name";
+                            $statsResult = mysqli_query($con, $statsQuery);
+                            while ($statsRow = mysqli_fetch_assoc($statsResult)) {
+                                echo "<option value='".$statsRow['player_id']."'>".$statsRow['player_name']."</option>";
+                            }
+                            ?>
+                        </select>
+
                     <label for="stat">Stat</label>
                     <select id="type_of_stat" name="stat">
+                        <option value="0">Select a stat</option>
                         <option value="1">goal</option>
                         <option value="2">yellow card</option>
                         <option value="3">red card</option>
@@ -166,8 +179,7 @@ ini_set('display_errors', 1);
                         <select id="assisted_by" name="assisted_by">
                             <?php
                             // Fetch player names from the database
-                            $statsQuery = "SELECT player_id, player_name FROM players ORDER BY player_name";
-                            $statsResult = mysqli_query($con, $statsQuery);
+                            
                             while ($statsRow = mysqli_fetch_assoc($statsResult)) {
                                 echo "<option value='".$statsRow['player_id']."'>".$statsRow['player_name']."</option>";
                             }
