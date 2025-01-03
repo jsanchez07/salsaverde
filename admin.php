@@ -171,8 +171,9 @@ ini_set('display_errors', 1);
                     <select id="type_of_stat" name="stat">
                         <option value="0">Select a stat</option>
                         <option value="1">goal</option>
-                        <option value="2">yellow card</option>
-                        <option value="3">red card</option>
+                        <option value="2">penalty kick</option>
+                        <option value="3">yellow card</option>
+                        <option value="4">red card</option>
                     </select>
                     <div id="player-name-container" style="display: none;">
                         <label for="assisted_by">Assisted by</label>
