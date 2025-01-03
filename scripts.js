@@ -130,6 +130,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 option.style.display = 'block';
             }
         });
+    });
 
     //Filter games by date range
     const filterDateRangeSelect = document.getElementById('filter-date-range');

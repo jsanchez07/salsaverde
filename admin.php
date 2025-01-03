@@ -179,7 +179,7 @@ ini_set('display_errors', 1);
                         <select id="assisted_by" name="assisted_by">
                             <?php
                             // Fetch player names from the database
-                            
+                            $statsResult = mysqli_query($con, $statsQuery);
                             while ($statsRow = mysqli_fetch_assoc($statsResult)) {
                                 echo "<option value='".$statsRow['player_id']."'>".$statsRow['player_name']."</option>";
                             }
