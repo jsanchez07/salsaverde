@@ -62,8 +62,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (mysqli_query($con, $sql)) {
         // Redirect back to the admin page after successful update
         echo "New record created successfully"; 
-        //header("Location: admin.php");
-        //exit();
+        header("Location: admin.php");
+        exit();
     } else {
         echo "<pre>";
         echo "Error: " . $sql . "<br>" . mysqli_error($con);
