@@ -32,7 +32,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         //header("Location: admin.php");
         //exit();
     //} else {
-        echo "Error: " . $sql . "<br>" . mysqli_error($con);
+        //echo "Error: " . $sql . "<br>" . mysqli_error($con);
    // }
 }
 
