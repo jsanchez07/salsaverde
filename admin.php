@@ -29,8 +29,7 @@ ini_set('display_errors', 1);
     $gamesResult = mysqli_query($con, $gamesQuery);
     $numGames = mysqli_num_rows($gamesResult);
 
-    $playersQuery = "SELECT player_id, player_name, total_goals, total_assists, total_yellow_cards,
-                     total_red_cards from players_backup ORDER BY player_name DESC";
+    $playersQuery = "SELECT player_id, player_name from players ORDER BY player_name DESC";
     $playersResult = mysqli_query($con, $playersQuery);
     $numPlayers = mysqli_num_rows($playersResult);
 
@@ -102,6 +101,7 @@ ini_set('display_errors', 1);
                 <select id="filter-date-range">
                     <option value="all">All Dates</option>
                     <?php
+                    // TODO: Only have the latest season and not the two seasons of a new year
                     // Fetch unique years from the games table
                     $yearsQuery = "SELECT DISTINCT YEAR(date) as game_year FROM games ORDER BY game_year";
                     $yearsResult = mysqli_query($con, $yearsQuery);
@@ -175,7 +175,7 @@ ini_set('display_errors', 1);
                             <option value="" selected disabled>Select a player</option>
                             <?php
                             // Fetch player names from the database
-                            $statsQuery = "SELECT player_id, player_name FROM players_backup WHERE status ='1' ORDER BY player_name";
+                            $statsQuery = "SELECT player_id, player_name FROM players WHERE status ='1' ORDER BY player_name";
                             $statsResult = mysqli_query($con, $statsQuery);
                             while ($statsRow = mysqli_fetch_assoc($statsResult)) {
                                 echo "<option value='".$statsRow['player_id']."'>".$statsRow['player_name']."</option>";
@@ -268,6 +268,24 @@ ini_set('display_errors', 1);
 
         <div id="manage-players">
             <h1>Manage Players</h1>
+            <div id="add-player-form">
+                <form id="add-player" action="add_player.php" method="post">
+                    <input type="hidden" id="player_id" name="player_id">
+
+                    <label for="new-player_name">Add Player:</label>
+                    <input type="text">
+
+                    <label for="remove-player">Remove Player:</label>
+                    <select id="remove-player" name="remove-player">
+                        <option value="" selected disabled>Select a player</option>
+                        <?php
+                        // Fetch player names from the database
+                        $playersQuery = "SELECT player_id, player_name FROM players WHERE status ='1' ORDER BY player_name";
+                        $playersResult = mysqli_query($con, $playersQuery);
+                        while ($playersRow = mysqli_fetch_assoc($playersResult)) {
+                            echo "<option value='".$playersRow['player_id']."'>".$playersRow['player_name']."</option>";
+                        }
+                        ?>
             
         </div>
 
