@@ -161,6 +161,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (stat.type_of_stat == 1) {
             playerStats[playerName].total_goals += 1;
+        } else if (stat.type_of_stat == 2) {
+            playerStats[playerName].total_goals += 1;
         } else if (stat.type_of_stat == 3) {
             playerStats[playerName].total_yellow_cards += 1;
         } else if (stat.type_of_stat == 4) {
@@ -184,7 +186,7 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log(playerStats);
 
     // Optionally, you can display the stats in the HTML
-    const statsTable = document.getElementById('stats_table');
+    /*const statsTable = document.getElementById('stats_table');
     for (const player in playerStats) {
         const row = statsTable.insertRow();
         row.insertCell(0).textContent = player;
@@ -192,7 +194,7 @@ document.addEventListener('DOMContentLoaded', function() {
         row.insertCell(2).textContent = playerStats[player].total_assists;
         row.insertCell(3).textContent = playerStats[player].total_yellow_cards;
         row.insertCell(4).textContent = playerStats[player].total_red_cards;
-    }
+    }*/
 
     //Filter games by date range
     const filterDateRangeSelect = document.getElementById('filter-date-range');
