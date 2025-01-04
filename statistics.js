@@ -5,8 +5,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const gamesFilter = document.getElementById('games-filter');
     const statsTableStats = document.getElementById('player-total-stats');
     const gamesTable = document.getElementById('games-data');
-    const chartContainer = document.getElementById('chart-container');
-    const ctx = document.getElementById('player-stats-chart').getContext('2d');
+    //const chartContainer = document.getElementById('chart-container');
+    const goalsCtx = document.getElementById('player-goals-chart').getContext('2d');
+    const assistsCtx = document.getElementById('player-assists-chart').getContext('2d');
 
     //process the gameData object
     gamesData.forEach(game => {
@@ -167,10 +168,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // Event listener for season filter
     seasonFilter.addEventListener('change', function() {
         displayPlayerStats(this.value);
-        updatePieChart(this.value);
+        updateGoalsPieChart(this.value);
+        updateAssistsPieChart(this.value);
     });
     // Function to update the pie chart based on the selected season
-function updatePieChart(season) {
+function updateGoalsPieChart(season) {
     const labels = [];
     const data = [];
 
@@ -242,10 +244,76 @@ function updatePieChart(season) {
     }
 
     // Create a new chart instance
-    window.playerStatsChart = new Chart(ctx, config);
+    window.playerStatsChart = new Chart(goalsCtx, config);
 }
-    // Initial display of the pie chart
-    updatePieChart('all');
+    // Function to update the assists pie chart based on the selected season
+    function updateAssistsPieChart(season) {
+        const labels = [];
+        const data = [];
+
+        playerNames.forEach(player => {
+            labels.push(player);
+            if (season === 'all') {
+                data.push(playerStats[player].total_assists);
+            } else {
+                data.push(playerStats[player].seasons[season]?.assists || 0);
+            }
+        });
+
+        const chartData = {
+            labels: labels,
+            datasets: [{
+                label: 'Assists',
+                data: data,
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.2)',
+                    'rgba(54, 162, 235, 0.2)',
+                    'rgba(255, 206, 86, 0.2)',
+                    'rgba(75, 192, 192, 0.2)',
+                    'rgba(153, 102, 255, 0.2)',
+                    'rgba(255, 159, 64, 0.2)'
+                ],
+                borderColor: [
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(153, 102, 255, 1)',
+                    'rgba(255, 159, 64, 1)'
+                ],
+                borderWidth: 1
+            }]
+        };
+
+        const config = {
+            type: 'pie',
+            data: chartData,
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Player Assists Distribution'
+                    }
+                }
+            },
+        };
+
+        // Destroy the previous chart instance if it exists
+        if (window.playerAssistsChart) {
+            window.playerAssistsChart.destroy();
+        }
+
+        // Create a new chart instance
+        window.playerAssistsChart = new Chart(assistsCtx, config);
+    }
+
+    // Initial display of the pie charts
+    updateGoalsPieChart('all');
+    updateAssistsPieChart('all');
 });
 
  // Helper function to determine the season with year

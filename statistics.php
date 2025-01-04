@@ -169,8 +169,13 @@
                 </tr>
             </table>
             <!-- Canvas for Pie Chart -->
-            <div id="chart-container">
-                <canvas id="player-stats-chart"></canvas>
+            <div id="all-chart-container">
+                <div id="goal-chart-container" class="chart-container">
+                    <canvas id="player-goals-chart"></canvas>
+                </div>
+                <div id="assist-chart-container" class="chart-container">
+                    <canvas id="player-assists-chart"></canvas>
+                </div>
             </div>
         </section>
     </main>
