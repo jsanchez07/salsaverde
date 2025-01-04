@@ -208,8 +208,12 @@ main {
     border: 0;
 }
 
+.big_container {
+    display: flex;
+}
+
 #player-total-stats-container {
-    width: 40%;
+    width: 50%;
 }
 
 #stats-and-first-chart {
