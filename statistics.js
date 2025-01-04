@@ -9,19 +9,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return new Date(dateString).toLocaleDateString(undefined, options);
     }
 
-    // Helper function to convert result to "Win", "Loss", or "Tie"
-    function formatResult(result) {
-        switch (result) {
-            case "3":
-                return "Win";
-            case "0":
-                return "Loss";
-            case "1":
-                return "Tie";
-            default:
-                return "Unknown";
-        }
-    }
+    
 
     // Helper function to map field number to field name
     function formatField(field) {
@@ -130,4 +118,18 @@ document.addEventListener('DOMContentLoaded', function() {
    
 });
 
+
+// Helper function to convert result to "Win", "Loss", or "Tie"
+function formatResult(result) {
+    switch (result) {
+        case "3":
+            return "Win";
+        case "0":
+            return "Loss";
+        case "1":
+            return "Tie";
+        default:
+            return "Unknown";
+    }
+}
   
