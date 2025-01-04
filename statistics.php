@@ -28,9 +28,9 @@
     $playersResult = mysqli_query($con, $playersQuery);
     $numPlayers = mysqli_num_rows($playersResult);
 
-    $statsAllQuery =    "SELECT g.stat_id, g.player_name, g.date, g.type_of_stat, t.player_name AS assist_player_name
+    $statsAllQuery =    "SELECT g.stat_id, g.player_name, g.game_id, g.date, g.type_of_stat, t.player_name AS assist_player_name
                                 FROM (
-                                    SELECT stats.stat_id, players.player_name, games.date, stats.type_of_stat, stats.assisted_by_player_id
+                                    SELECT stats.stat_id, players.player_name, games.date, games.game_id, stats.type_of_stat, stats.assisted_by_player_id
                                     FROM stats 
                                     LEFT OUTER JOIN players ON (players.player_id = stats.player_id) 
                                     LEFT OUTER JOIN games ON (stats.game_id = games.game_id)
