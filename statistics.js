@@ -36,29 +36,39 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
     // Process the statsData object
-    const playerStats = {};
-
     statsData.forEach(stat => {
         const playerName = stat.player_name;
         const assistedByName = stat.assist_player_name;
+        const gameSeason = gamesStats[stat.game_id].season;
 
         if (!playerStats[playerName]) {
             playerStats[playerName] = {
                 total_goals: 0,
                 total_assists: 0,
                 total_yellow_cards: 0,
-                total_red_cards: 0
+                total_red_cards: 0,
+                seasons: {}
+            };
+        }
+
+        if (!playerStats[playerName].seasons[gameSeason]) {
+            playerStats[playerName].seasons[gameSeason] = {
+                goals: 0,
+                assists: 0,
+                yellow_cards: 0,
+                red_cards: 0
             };
         }
 
         if (stat.type_of_stat == 1) {
             playerStats[playerName].total_goals += 1;
-        } else if (stat.type_of_stat == 2) {
-            playerStats[playerName].total_goals += 1;
+            playerStats[playerName].seasons[gameSeason].goals += 1;
         } else if (stat.type_of_stat == 3) {
             playerStats[playerName].total_yellow_cards += 1;
+            playerStats[playerName].seasons[gameSeason].yellow_cards += 1;
         } else if (stat.type_of_stat == 4) {
             playerStats[playerName].total_red_cards += 1;
+            playerStats[playerName].seasons[gameSeason].red_cards += 1;
         }
 
         if (assistedByName) {
@@ -67,31 +77,68 @@ document.addEventListener('DOMContentLoaded', function() {
                     total_goals: 0,
                     total_assists: 0,
                     total_yellow_cards: 0,
-                    total_red_cards: 0
+                    total_red_cards: 0,
+                    seasons: {}
                 };
             }
+
+            if (!playerStats[assistedByName].seasons[gameSeason]) {
+                playerStats[assistedByName].seasons[gameSeason] = {
+                    goals: 0,
+                    assists: 0,
+                    yellow_cards: 0,
+                    red_cards: 0
+                };
+            }
+
             playerStats[assistedByName].total_assists += 1;
+            playerStats[assistedByName].seasons[gameSeason].assists += 1;
         }
     });
 
+    // Sort player names alphabetically, with "Own Goal" at the end
     const playerNames = Object.keys(playerStats).sort((a, b) => {
         if (a === "Own Goal") return 1;
         if (b === "Own Goal") return -1;
         return a.localeCompare(b);
     });
 
-    // Print out the player stats
-    console.log("playerStats: ", playerStats);
+    // Function to display player stats based on the selected season
+    function displayPlayerStats(season) {
+        // Clear the existing table rows
+        statsTableStats.innerHTML = `
+            <tr>
+                <th>Player Name</th>
+                <th>Total Goals</th>
+                <th>Total Assists</th>
+                <th>Total Yellow Cards</th>
+                <th>Total Red Cards</th>
+            </tr>
+        `;
 
-    // Insert the sorted data into the HTML table for STATS page
-    const statsTableStats = document.getElementById('player-total-stats');
-    playerNames.forEach(player => {
-        const row = statsTableStats.insertRow();
-        row.insertCell(0).textContent = player;
-        row.insertCell(1).textContent = playerStats[player].total_goals;
-        row.insertCell(2).textContent = playerStats[player].total_assists;
-        row.insertCell(3).textContent = playerStats[player].total_yellow_cards;
-        row.insertCell(4).textContent = playerStats[player].total_red_cards;
+        playerNames.forEach(player => {
+            const row = statsTableStats.insertRow();
+            row.insertCell(0).textContent = player;
+            if (season === 'all') {
+                row.insertCell(1).textContent = playerStats[player].total_goals;
+                row.insertCell(2).textContent = playerStats[player].total_assists;
+                row.insertCell(3).textContent = playerStats[player].total_yellow_cards;
+                row.insertCell(4).textContent = playerStats[player].total_red_cards;
+            } else {
+                row.insertCell(1).textContent = playerStats[player].seasons[season]?.goals || 0;
+                row.insertCell(2).textContent = playerStats[player].seasons[season]?.assists || 0;
+                row.insertCell(3).textContent = playerStats[player].seasons[season]?.yellow_cards || 0;
+                row.insertCell(4).textContent = playerStats[player].seasons[season]?.red_cards || 0;
+            }
+        });
+    }
+
+    // Initial display of all player stats
+    displayPlayerStats('all');
+
+    // Event listener for season filter
+    seasonFilter.addEventListener('change', function() {
+        displayPlayerStats(this.value);
     });
 
    
