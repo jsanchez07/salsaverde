@@ -341,8 +341,8 @@ function updateGoalsPieChart(season) {
         });
         
         console.log("data: ", data);
-        var xValues = data;
-        var yValues = [55, 49, 44, 24, 15];
+        var xValues = labels;
+        var yValues = data;
 
         const chartData = {
             labels: labels,
@@ -376,7 +376,6 @@ function updateGoalsPieChart(season) {
                 data: yValues
                 }]
             },
-            
             options: {
                 responsive: true,
                 plugins: {
