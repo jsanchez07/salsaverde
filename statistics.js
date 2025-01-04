@@ -177,11 +177,12 @@ function updateGoalsPieChart(season) {
     const data = [];
 
     playerNames.forEach(player => {
-        labels.push(player);
-        if (season === 'all') {
+        if (season === 'all' && playerStats[player].total_goals > 0) {
+            labels.push(player);
             data.push(playerStats[player].total_goals);
-        } else {
-            data.push(playerStats[player].seasons[season]?.goals || 0);
+        } else if (playerStats[player].seasons[season]?.goals > 0) {
+            labels.push(player);
+            data.push(playerStats[player].seasons[season].goals);
         }
     });
 
@@ -232,7 +233,7 @@ function updateGoalsPieChart(season) {
                 },
                 title: {
                     display: true,
-                    text: 'Player Goals Distribution'
+                    text: 'Goals Distribution'
                 }
             }
         },
@@ -252,11 +253,12 @@ function updateGoalsPieChart(season) {
         const data = [];
 
         playerNames.forEach(player => {
-            labels.push(player);
-            if (season === 'all') {
+            if (season === 'all' && playerStats[player].total_assists > 0) {
+                labels.push(player);
                 data.push(playerStats[player].total_assists);
-            } else {
-                data.push(playerStats[player].seasons[season]?.assists || 0);
+            } else if (playerStats[player].seasons[season]?.assists > 0) {
+                labels.push(player);
+                data.push(playerStats[player].seasons[season].assists);
             }
         });
 
@@ -266,22 +268,16 @@ function updateGoalsPieChart(season) {
                 label: 'Assists',
                 data: data,
                 backgroundColor: [
-                    'rgba(255, 99, 132, 0.2)',
-                    'rgba(54, 162, 235, 0.2)',
-                    'rgba(255, 206, 86, 0.2)',
-                    'rgba(75, 192, 192, 0.2)',
-                    'rgba(153, 102, 255, 0.2)',
-                    'rgba(255, 159, 64, 0.2)'
+                    'RGB(155, 191, 224)',
+                    'rgb(232, 160, 154)',
+                    'rgb(251, 226, 159)',
+                    'rgb(198, 214, 143)',
+                    'rgb(121, 130, 185)',
+                    'rgb(233, 246, 250)',
+                    'rgb((165, 193, 220)'
                 ],
-                borderColor: [
-                    'rgba(255, 99, 132, 1)',
-                    'rgba(54, 162, 235, 1)',
-                    'rgba(255, 206, 86, 1)',
-                    'rgba(75, 192, 192, 1)',
-                    'rgba(153, 102, 255, 1)',
-                    'rgba(255, 159, 64, 1)'
-                ],
-                borderWidth: 1
+                borderColor: 'rgb(255, 255, 255)',
+                borderWidth: 2
             }]
         };
 
@@ -296,7 +292,7 @@ function updateGoalsPieChart(season) {
                     },
                     title: {
                         display: true,
-                        text: 'Player Assists Distribution'
+                        text: 'Assists Distribution'
                     }
                 }
             },
