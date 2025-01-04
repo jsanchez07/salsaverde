@@ -786,6 +786,10 @@ footer p {
        flex-direction: column;
     }
 
+    .chart-container {
+        width:95%;
+    }
+
     .about-container {
         flex-direction: column; /* Stack items vertically on mobile */
     }
