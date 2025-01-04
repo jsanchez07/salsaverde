@@ -144,6 +144,19 @@ document.addEventListener('DOMContentLoaded', function() {
    
 });
 
+// Helper function to determine the season with year
+function getSeason(dateString) {
+    const date = new Date(dateString);
+    const month = date.getMonth() + 1; // getMonth() returns 0-11
+    const year = date.getFullYear();
+    if (month >= 3 && month <= 6) {
+        return `spring-${year}`;
+    } else if (month >= 9 && month <= 12) {
+        return `fall-${year}`;
+    }
+    return `other-${year}`;
+}
+
 
 // Helper function to convert result to "Win", "Loss", or "Tie"
 function formatResult(result) {
