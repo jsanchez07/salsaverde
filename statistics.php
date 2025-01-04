@@ -176,6 +176,8 @@
                 <div id="assist-chart-container" class="chart-container">
                     <canvas id="player-assists-chart"></canvas>
                 </div>
+                <div id="yellow-card-chart-container" class="chart-container">
+                    <canvas id="player-yellow-cards-chart"></canvas>
             </div>
         </section>
     </main>

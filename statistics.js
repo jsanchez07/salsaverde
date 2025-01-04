@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function() {
     //const chartContainer = document.getElementById('chart-container');
     const goalsCtx = document.getElementById('player-goals-chart').getContext('2d');
     const assistsCtx = document.getElementById('player-assists-chart').getContext('2d');
+    const yellowCardsCtx = document.getElementById('player-yellow-cards-chart').getContext('2d');
 
     //process the gameData object
     gamesData.forEach(game => {
@@ -170,6 +171,7 @@ document.addEventListener('DOMContentLoaded', function() {
         displayPlayerStats(this.value);
         updateGoalsPieChart(this.value);
         updateAssistsPieChart(this.value);
+        updateYellowCardsPieChart(this.value);
     });
     // Function to update the pie chart based on the selected season
 function updateGoalsPieChart(season) {
@@ -322,6 +324,82 @@ function updateGoalsPieChart(season) {
 
         // Create a new chart instance
         window.playerAssistsChart = new Chart(assistsCtx, config);
+    }
+
+    function updateYellowCardsPieChart(season) {
+        const labels = [];
+        const data = [];
+
+        playerNames.forEach(player => {
+            if (season === 'all' && playerStats[player].total_yellow_cards > 0) {
+                labels.push(player);
+                data.push(playerStats[player].yellow_cards);
+            } else if (playerStats[player].seasons[season]?.total_yellow_cards > 0) {
+                labels.push(player);
+                data.push(playerStats[player].seasons[season].total_yellow_cards);
+            }
+        });
+
+        const chartData = {
+            labels: labels,
+            datasets: [{
+                label: 'Yellow Cards',
+                data: data,
+                backgroundColor: [
+                'RGBA(32, 133, 236, 0.7)',
+            	'RGBA(114, 180, 235, 0.7)',
+                'RGBA(10, 65, 122, 0.7)',
+            	'RGBA(132, 100, 160, 0.7)',
+                'RGBA(206, 169, 188, 0.7)',
+                'RGBA(50, 50, 50, 0.7)',
+                'RGBA(57, 173, 131, 0.7)',
+                'RGBA(154, 173, 220, 0.7)',
+                'RGBA(68, 36, 124, 0.7)',
+            	'RGBA(96, 160, 80, 0.7)',
+                'RGBA(164, 214, 187, 0.7)',
+                'RGBA(76, 68, 68, 0.7)',
+                'RGBA(252, 203, 36, 0.7)',
+                'RGBA(249, 203, 137, 0.7)',
+	            'RGBA(5, 110, 76, 0.7)',	
+                'RGBA(166, 121, 96, 0.7)',	
+                'RGBA(210, 159, 200, 0.7)',
+                'RGBA(44, 87, 75, 0.7)',
+                'RGBA(228, 18, 19, 0.7)',
+                'RGBA(244, 220, 140, 0.7)',
+                'RGBA(169, 17, 20, 0.7)',
+                'RGBA(155, 140, 103, 0.7)',
+                'RGBA(220, 210, 176, 0.7)',
+                'RGBA(98, 81, 64, 0.7)'
+                ],
+                borderColor: 'rgb(255, 255, 255)',
+                borderWidth: 2
+            }]
+        };
+
+        const config = {
+            type: 'pie',
+            data: chartData,
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Yellow Cards Distribution'
+                    }
+                }
+            },
+        };
+
+        // Destroy the previous chart instance if it exists
+        if (window.playerYellowCardsChart) {
+            window.playerYellowCardsChart.destroy();
+        }
+
+        // Create a new chart instance
+        window.playerYellowCardsChart = new Chart(yellowCardsCtx, config);
     }
 
     // Initial display of the pie charts
