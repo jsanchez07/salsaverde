@@ -226,6 +226,7 @@ main {
 
 #all-chart-container {
     display: flex;
+    flex-direction: column;
     justify-content: center;
     margin: 20px 0 20px 0;
     width: 100%;
@@ -238,7 +239,7 @@ main {
 
 .big-container {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     justify-content: center;
     margin: 20px 0 20px 0;
     width: 100%;
