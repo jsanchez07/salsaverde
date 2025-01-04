@@ -1,8 +1,12 @@
 document.addEventListener('DOMContentLoaded', function() {
-    //process the gameData object
+    
+    const seasonFilter = document.getElementById('season-filter');
+    const statsTableStats = document.getElementById('player-total-stats');
+    const playerStats = {};
     const gamesStats = {};
     const gamesTable = document.getElementById('games-data');
 
+    //process the gameData object
     gamesData.forEach(game => {
         const gameID = game.game_id;
         const gameDate = game.date;
@@ -39,7 +43,7 @@ document.addEventListener('DOMContentLoaded', function() {
     statsData.forEach(stat => {
         const playerName = stat.player_name;
         const assistedByName = stat.assist_player_name;
-        const gameSeason = gamesStats[stat.game_id].season;
+        const gameSeason = getSeason(gamesStats[stat.game_id].date);
 
         if (!playerStats[playerName]) {
             playerStats[playerName] = {
@@ -140,23 +144,20 @@ document.addEventListener('DOMContentLoaded', function() {
     seasonFilter.addEventListener('change', function() {
         displayPlayerStats(this.value);
     });
-
-   
 });
 
-// Helper function to determine the season with year
-function getSeason(dateString) {
+ // Helper function to determine the season with year
+ function getSeason(dateString) {
     const date = new Date(dateString);
     const month = date.getMonth() + 1; // getMonth() returns 0-11
     const year = date.getFullYear();
-    if (month >= 3 && month <= 6) {
+    if (month >= 1 && month <= 6) {
         return `spring-${year}`;
-    } else if (month >= 9 && month <= 12) {
+    } else if (month >= 8 && month <= 12) {
         return `fall-${year}`;
     }
     return `other-${year}`;
 }
-
 
 // Helper function to convert result to "Win", "Loss", or "Tie"
 function formatResult(result) {

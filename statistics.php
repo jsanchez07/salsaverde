@@ -95,6 +95,15 @@
                 </tr>
             </table>
 
+
+            <div id="season-filter-container">
+                <label for="season-filter">Filter by Season:</label>
+                <select id="season-filter">
+                    <option value="all">All Seasons</option>
+                    <option value="spring">Spring</option>
+                    <option value="fall">Fall</option>
+                </select>
+            </div>
             <table id="player-total-stats" border = '1'>
                 <tr>
                     <th>Player Name</th>
