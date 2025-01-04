@@ -194,10 +194,16 @@ function updatePieChart(season) {
                 'RGB(10, 65, 122)',
             	'RGB(132, 100, 160)',
                 'RGB(206, 169, 188)',
-                'RGB(50, 50, 50)'
+                'RGB(50, 50, 50)',
+                'RGB(57, 173, 131)',
+                'RGB(154, 173, 220)',
+                'RGB(68, 36, 124)',
+            	'RGB(96, 160, 80)',
+                'RGB(164, 214, 187)',
+                'RGB(76, 68, 68)'
             ],
             borderColor: 'rgb(255, 255, 255)',
-            borderWidth: 1
+            borderWidth: 2
         }]
     };
 
