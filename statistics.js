@@ -27,11 +27,11 @@ document.addEventListener('DOMContentLoaded', function() {
     function formatField(field) {
         switch (field) {
             case "1":
-                return "Onion Creek Soccer Complex";
+                return "Onion Creek";
             case "2":
-                return "North East Metropolitan Park";
+                return "NEMP";
             case "3":
-                return "East Metropolitan Park";
+                return "EMP";
             default:
                 return "Unknown Field";
         }
