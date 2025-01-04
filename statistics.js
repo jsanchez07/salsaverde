@@ -2,8 +2,8 @@ document.addEventListener('DOMContentLoaded', function() {
     //process the gameData object
   
 
-    console.log("gameData: ", gameData);
-    console.log("gameStats: ", gameStats);
+    console.log("gameData: ", gamesData);
+    
 
     const gamesTable = document.getElementById('games-data');
    
