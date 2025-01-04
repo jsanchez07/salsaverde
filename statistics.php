@@ -115,9 +115,9 @@
             <h1>STATS</h1>
             </div>
 
-            <div id="games-filter-container">
+            <div id="games-filter-container"  class="list-filter">
                 <label for="games-filter">Filter Games by Season:</label>
-                <select id="games-filter" class="list-filter">
+                <select id="games-filter">
                     <option value="all">All Seasons</option>
                     <?php
                     foreach ($years as $year) {
@@ -143,9 +143,9 @@
             </table>
 
 
-            <div id="season-filter-container">
+            <div id="season-filter-container"  class="list-filter">
                 <label for="season-filter">Filter by Season:</label>
-                <select id="season-filter" class="list-filter">
+                <select id="season-filter">
                     <option value="all">All Seasons</option>
                     <?php
                     foreach ($years as $year) {
