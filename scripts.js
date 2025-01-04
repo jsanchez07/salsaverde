@@ -211,6 +211,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Insert the sorted data into the HTML table for STATS page
     const statsTableStats = document.getElementById('player-total-stats');
+    alert(statsTableStats);
     playerNames.forEach(player => {
         const row = statsTableStats.insertRow();
         row.insertCell(0).textContent = player;
