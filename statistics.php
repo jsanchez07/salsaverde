@@ -6,7 +6,7 @@
     <title>Salsa Verde Statistics</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="others.css">
-    <script src="scripts.js"></script>
+    <script src="statistics.js"></script>
 </head>
 <?php
     error_reporting(E_ALL);

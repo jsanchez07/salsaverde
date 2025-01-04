@@ -1,0 +1,66 @@
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // Process the statsData object
+    const playerStats = {};
+
+    statsData.forEach(stat => {
+        const playerName = stat.player_name;
+        const assistedByName = stat.assist_player_name;
+
+        if (!playerStats[playerName]) {
+            playerStats[playerName] = {
+                total_goals: 0,
+                total_assists: 0,
+                total_yellow_cards: 0,
+                total_red_cards: 0
+            };
+        }
+
+        if (stat.type_of_stat == 1) {
+            playerStats[playerName].total_goals += 1;
+        } else if (stat.type_of_stat == 2) {
+            playerStats[playerName].total_goals += 1;
+        } else if (stat.type_of_stat == 3) {
+            playerStats[playerName].total_yellow_cards += 1;
+        } else if (stat.type_of_stat == 4) {
+            playerStats[playerName].total_red_cards += 1;
+        }
+
+        if (assistedByName) {
+            if (!playerStats[assistedByName]) {
+                playerStats[assistedByName] = {
+                    total_goals: 0,
+                    total_assists: 0,
+                    total_yellow_cards: 0,
+                    total_red_cards: 0
+                };
+            }
+            playerStats[assistedByName].total_assists += 1;
+        }
+    });
+
+    const playerNames = Object.keys(playerStats).sort((a, b) => {
+        if (a === "Own Goal") return 1;
+        if (b === "Own Goal") return -1;
+        return a.localeCompare(b);
+    });
+
+    // Print out the player stats
+    console.log("playerStats: ", playerStats);
+
+    // Insert the sorted data into the HTML table for STATS page
+    const statsTableStats = document.getElementById('player-total-stats');
+    alert(statsTableStats);
+    playerNames.forEach(player => {
+        const row = statsTableStats.insertRow();
+        row.insertCell(0).textContent = player;
+        row.insertCell(1).textContent = playerStats[player].total_goals;
+        row.insertCell(2).textContent = playerStats[player].total_assists;
+        row.insertCell(3).textContent = playerStats[player].total_yellow_cards;
+        row.insertCell(4).textContent = playerStats[player].total_red_cards;
+    });
+
+   
+});
+
+  
