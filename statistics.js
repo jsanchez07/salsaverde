@@ -2,11 +2,19 @@ document.addEventListener('DOMContentLoaded', function() {
     //process the gameData object
   
 
-    console.log("gameData: ", gamesData);
     
+    const gamesStats = {};
 
     const gamesTable = document.getElementById('games-data');
+    gamesData.forEach(game => {
+        const gameDate = game.date;
+        const gameField = game.field;
+        const gameResult = game.result;
+        const gameOurScore = game.our_score;
+        const gameTheirScore = game.their_score;
+    });
    
+    console.log("gamesStats: ", gamesStats);
    
    
     
