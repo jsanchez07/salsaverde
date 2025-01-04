@@ -92,9 +92,9 @@
                     <th>Their Score</th>
                     <th>Field</th>
                 </tr>
-            </table>";
+            </table>
 
-            <table id="player-total-stats" border = '1'>";
+            <table id="player-total-stats" border = '1'>
                 <tr>
                     <th>Player Name</th>
                     <th>Total Goals</th>
