@@ -161,22 +161,24 @@
                     </select>
                 </div>
                 <div id="all-stats-filter-container" class="big-container">
-                    <div id="player-total-stats-container">
-                    <table id="player-total-stats">
-                        <tr>
-                            <th>Player Name</th>
-                            <th>Goals</th>
-                            <th>Assists</th>
-                            <th>Yellow Cards</th>
-                            <th>Red Cards</th>
-                        </tr>
-                    </table>
-                    </div>
-                    <!-- Canvas for Pie Chart -->
-                    <div id="all-chart-container">
+                    <div id="stats-and-first-chart">
+                        <div id="player-total-stats-container">
+                            <table id="player-total-stats">
+                                <tr>
+                                    <th>Player Name</th>
+                                    <th>Goals</th>
+                                    <th>Assists</th>
+                                    <th>Yellow Cards</th>
+                                    <th>Red Cards</th>
+                                </tr>
+                            </table>
+                        </div>
+                    <!-- Canvas for all charts Chart -->
                         <div id="goal-chart-container" class="chart-container">
                             <canvas id="player-goals-chart"></canvas>
                         </div>
+                    </div>
+                    <div id="assists-and-yellow-card-chart">
                         <div id="assist-chart-container" class="chart-container">
                             <canvas id="player-assists-chart"></canvas>
                         </div>
