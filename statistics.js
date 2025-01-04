@@ -12,11 +12,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // Helper function to convert result to "Win", "Loss", or "Tie"
     function formatResult(result) {
         switch (result) {
-            case 3:
+            case "3":
                 return "Win";
-            case 0:
+            case "0":
                 return "Loss";
-            case 1:
+            case "1":
                 return "Tie";
             default:
                 return "Unknown";
@@ -59,10 +59,10 @@ document.addEventListener('DOMContentLoaded', function() {
    for (const gameID in gamesStats) {
     const row = gamesTable.insertRow();
     row.insertCell(0).textContent = formatDate(gamesStats[gameID].date);
-    row.insertCell(1).textContent = formatField(gamesStats[gameID].field);
-    row.insertCell(2).textContent = formatResult(gamesStats[gameID].result);
-    row.insertCell(3).textContent = gamesStats[gameID].our_score;
-    row.insertCell(4).textContent = gamesStats[gameID].their_score;
+    row.insertCell(1).textContent = formatResult(gamesStats[gameID].result);
+    row.insertCell(2).textContent = gamesStats[gameID].our_score;
+    row.insertCell(3).textContent = gamesStats[gameID].their_score;
+    row.insertCell(4).textContent = formatField(gamesStats[gameID].field);
 }
    
     
