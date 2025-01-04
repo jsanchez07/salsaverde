@@ -137,10 +137,10 @@ document.addEventListener('DOMContentLoaded', function() {
         statsTableStats.innerHTML = `
             <tr>
                 <th>Player Name</th>
-                <th>Total Goals</th>
-                <th>Total Assists</th>
-                <th>Total Yellow Cards</th>
-                <th>Total Red Cards</th>
+                <th>Goals</th>
+                <th>Assists</th>
+                <th>Yellow Cards</th>
+                <th>Red Cards</th>
             </tr>
         `;
 
@@ -196,14 +196,7 @@ function updatePieChart(season) {
                 'RGB(206, 169, 188)',
                 'RGB(50, 50, 50)'
             ],
-            borderColor: [
-                'rgba(255, 99, 132, 1)',
-                'rgba(54, 162, 235, 1)',
-                'rgba(255, 206, 86, 1)',
-                'rgba(75, 192, 192, 1)',
-                'rgba(153, 102, 255, 1)',
-                'rgba(255, 159, 64, 1)'
-            ],
+            borderColor: black,
             borderWidth: 1
         }]
     };
