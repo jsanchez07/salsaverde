@@ -4,14 +4,23 @@ document.addEventListener('DOMContentLoaded', function() {
 
     
     const gamesStats = {};
-
     const gamesTable = document.getElementById('games-data');
     gamesData.forEach(game => {
+        const gameID = game.game_id;
         const gameDate = game.date;
         const gameField = game.field;
         const gameResult = game.result;
         const gameOurScore = game.our_score;
         const gameTheirScore = game.their_score;
+
+       //populate the gamesStats object
+        gamesStats[gameID] = {
+            date: gameDate,
+            field: gameField,
+            result: gameResult,
+            our_score: gameOurScore,
+            their_score: gameTheirScore
+        };
     });
    
     console.log("gamesStats: ", gamesStats);
