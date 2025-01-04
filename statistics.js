@@ -373,7 +373,7 @@ function updateGoalsPieChart(season) {
                 responsive: true,
                 plugins: {
                     legend: {
-                        position: 'bottom',
+                        position: 'top',
                     },
                     title: {
                         display: true,

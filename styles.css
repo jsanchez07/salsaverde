@@ -221,6 +221,11 @@ main {
     width: 100%;
 }
 
+#player-yellow-cards-chart {
+    height: 100%;
+    width: 100%;
+}
+
 #about {
     padding: 0;
     background-color: #f9f9f9;
