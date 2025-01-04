@@ -32,9 +32,9 @@
     $gamesQuery = "SELECT game_id, date, result, our_score, their_score, field from games ORDER BY date";
     $gamesResult = mysqli_query($con, $gamesQuery);
     $numGames = mysqli_num_rows($gamesResult);
-    $gamesData = [];
+    $gamesDataForSelect = [];
     while ($gameRow = mysqli_fetch_assoc($gamesResult)) {
-        $gamesData[] = $gameRow;
+        $gamesDataForSelect[] = $gameRow;
     }
 
     //players Query
