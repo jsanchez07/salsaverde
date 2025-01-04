@@ -169,60 +169,7 @@ document.addEventListener('DOMContentLoaded', function() {
         displayPlayerStats(this.value);
         updatePieChart(this.value);
     });
-
-    // Initial display of the pie chart
-    updatePieChart('all');
-});
-
- // Helper function to determine the season with year
- function getSeason(dateString) {
-    const date = new Date(dateString);
-    const month = date.getMonth() + 1; // getMonth() returns 0-11
-    const year = date.getFullYear();
-    if (month >= 1 && month <= 6) {
-        return `spring-${year}`;
-    } else if (month >= 8 && month <= 12) {
-        return `fall-${year}`;
-    }
-    return `other-${year}`;
-}
-
-// Helper function to convert result to "Win", "Loss", or "Tie"
-function formatResult(result) {
-    switch (result) {
-        case "3":
-            return "Win";
-        case "0":
-            return "Loss";
-        case "1":
-            return "Tie";
-        default:
-            return "Unknown";
-    }
-}
-
- // Helper function to format the date
- function formatDate(dateString) {
-    const options = { year: 'numeric', month: 'short', day: 'numeric' };
-    return new Date(dateString).toLocaleDateString(undefined, options);
-}
-
-
-// Helper function to map field number to field name
-function formatField(field) {
-    switch (field) {
-        case "1":
-            return "Onion Creek";
-        case "2":
-            return "NEMP";
-        case "3":
-            return "EMP";
-        default:
-            return "Unknown Field";
-    }
-}
-
-// Function to update the pie chart based on the selected season
+    // Function to update the pie chart based on the selected season
 function updatePieChart(season) {
     const labels = [];
     const data = [];
@@ -286,4 +233,57 @@ function updatePieChart(season) {
     // Create a new chart instance
     window.playerStatsChart = new Chart(ctx, config);
 }
+    // Initial display of the pie chart
+    updatePieChart('all');
+});
+
+ // Helper function to determine the season with year
+ function getSeason(dateString) {
+    const date = new Date(dateString);
+    const month = date.getMonth() + 1; // getMonth() returns 0-11
+    const year = date.getFullYear();
+    if (month >= 1 && month <= 6) {
+        return `spring-${year}`;
+    } else if (month >= 8 && month <= 12) {
+        return `fall-${year}`;
+    }
+    return `other-${year}`;
+}
+
+// Helper function to convert result to "Win", "Loss", or "Tie"
+function formatResult(result) {
+    switch (result) {
+        case "3":
+            return "Win";
+        case "0":
+            return "Loss";
+        case "1":
+            return "Tie";
+        default:
+            return "Unknown";
+    }
+}
+
+ // Helper function to format the date
+ function formatDate(dateString) {
+    const options = { year: 'numeric', month: 'short', day: 'numeric' };
+    return new Date(dateString).toLocaleDateString(undefined, options);
+}
+
+
+// Helper function to map field number to field name
+function formatField(field) {
+    switch (field) {
+        case "1":
+            return "Onion Creek";
+        case "2":
+            return "NEMP";
+        case "3":
+            return "EMP";
+        default:
+            return "Unknown Field";
+    }
+}
+
+
 
