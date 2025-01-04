@@ -218,6 +218,7 @@ main {
     margin: 20px 0 20px 0;
     align-items: center;
     font-size: 1.5rem;
+    flex-grow: 1;
 }
 
 #assists-and-yellow-cards-chart {
@@ -226,6 +227,7 @@ main {
     margin: 20px 0 20px 0;
     align-items: center;
     font-size: 1.5rem;
+    flex-grow: 1;
 }
 
 .list-filter {
