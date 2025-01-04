@@ -194,8 +194,7 @@ function updateGoalsPieChart(season) {
             label: 'Goals',
             data: data,
             backgroundColor: [
-
-                "#fd7f6f", "#7eb0d5", "#b2e061", "#bd7ebe", "#ffb55a", "#ffee65", "#beb9db", "#fdcce5", "#8bd3c7",
+                '#fd7f6f', '#7eb0d5', '#b2e061', '#bd7ebe', '#ffb55a', '#ffee65', '#beb9db', '#fdcce5', '#8bd3c7',
                 'RGB(32, 133, 236)',
             	'RGB(114, 180, 235)',
                 'RGB(10, 65, 122)',
