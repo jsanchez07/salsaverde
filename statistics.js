@@ -1,7 +1,6 @@
 document.addEventListener('DOMContentLoaded', function() {
     //process the gameData object
-    const gameData = JSON.parse(localStorage.getItem('gameData'));
-    const gameStats = {};
+  
 
     console.log("gameData: ", gameData);
     console.log("gameStats: ", gameStats);

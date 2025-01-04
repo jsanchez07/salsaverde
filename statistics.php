@@ -55,9 +55,10 @@
 
     // Convert the results into a JSON object
     $statsJson = json_encode($statsData);
+    $gamesJson = json_encode($gamesData);
     ?>
     <script>
-        var gamesData = <?php echo json_encode($gamesData); ?>;
+        var gamesData = <?php echo $gamesJson; ?>;
         var statsData = <?php echo $statsJson; ?>;
         console.log(gamesData);
         console.log(statsData);
