@@ -20,14 +20,25 @@
         echo("Failed to connect to the database");
     }
 
+    // Fetch unique years from the games table
+    $yearsQuery = "SELECT DISTINCT YEAR(date) as game_year FROM games ORDER BY game_year";
+    $yearsResult = mysqli_query($con, $yearsQuery);
+    $years = [];
+    while ($yearRow = mysqli_fetch_assoc($yearsResult)) {
+        $years[] = $yearRow['game_year'];
+    }
+
+    //games Query
     $gamesQuery = "SELECT game_id, date, result, our_score, their_score, field from games ORDER BY date";
     $gamesResult = mysqli_query($con, $gamesQuery);
     $numGames = mysqli_num_rows($gamesResult);
 
+    //players Query
     $playersQuery = "SELECT player_id, player_name from players ORDER BY player_name DESC";
     $playersResult = mysqli_query($con, $playersQuery);
     $numPlayers = mysqli_num_rows($playersResult);
 
+    //ALL stats Query
     $statsAllQuery =    "SELECT g.stat_id, g.player_name, g.game_id, g.date, g.type_of_stat, t.player_name AS assist_player_name
                                 FROM (
                                     SELECT stats.stat_id, players.player_name, games.date, games.game_id, stats.type_of_stat, stats.assisted_by_player_id
@@ -100,8 +111,12 @@
                 <label for="season-filter">Filter by Season:</label>
                 <select id="season-filter">
                     <option value="all">All Seasons</option>
-                    <option value="spring">Spring</option>
-                    <option value="fall">Fall</option>
+                    <?php
+                    foreach ($years as $year) {
+                        echo "<option value='spring-$year'>Spring $year</option>";
+                        echo "<option value='fall-$year'>Fall $year</option>";
+                    }
+                    ?>
                 </select>
             </div>
             <table id="player-total-stats" border = '1'>
