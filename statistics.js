@@ -26,11 +26,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // Helper function to map field number to field name
     function formatField(field) {
         switch (field) {
-            case 1:
+            case "1":
                 return "Onion Creek Soccer Complex";
-            case 2:
+            case "2":
                 return "North East Metropolitan Park";
-            case 3:
+            case "3":
                 return "East Metropolitan Park";
             default:
                 return "Unknown Field";
@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const row = gamesTable.insertRow();
     row.insertCell(0).textContent = formatDate(gamesStats[gameID].date);
     row.insertCell(1).textContent = formatField(gamesStats[gameID].field);
-    row.insertCell(2).textContent = formateResult(gamesStats[gameID].result);
+    row.insertCell(2).textContent = formatResult(gamesStats[gameID].result);
     row.insertCell(3).textContent = gamesStats[gameID].our_score;
     row.insertCell(4).textContent = gamesStats[gameID].their_score;
 }
