@@ -117,7 +117,7 @@
 
             <div id="games-filter-container">
                 <label for="games-filter">Filter Games by Season:</label>
-                <select id="games-filter">
+                <select id="games-filter" class="list-filter">
                     <option value="all">All Seasons</option>
                     <?php
                     foreach ($years as $year) {
@@ -145,7 +145,7 @@
 
             <div id="season-filter-container">
                 <label for="season-filter">Filter by Season:</label>
-                <select id="season-filter">
+                <select id="season-filter" class="list-filter">
                     <option value="all">All Seasons</option>
                     <?php
                     foreach ($years as $year) {
