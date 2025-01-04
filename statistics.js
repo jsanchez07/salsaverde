@@ -44,6 +44,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const playerName = stat.player_name;
         const assistedByName = stat.assist_player_name;
         const gameSeason = getSeason(gamesStats[stat.game_id].date);
+        console.log("gameSeason: ", gameSeason);
 
         if (!playerStats[playerName]) {
             playerStats[playerName] = {
