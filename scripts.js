@@ -198,10 +198,21 @@ document.addEventListener('DOMContentLoaded', function() {
     // Print out the player stats
     console.log(playerStats);
 
-    // Insert the sorted data into the HTML table
+    // Insert the sorted data into the HTML table for ADMIN
     const statsTable = document.getElementById('stats_table');
     playerNames.forEach(player => {
         const row = statsTable.insertRow();
+        row.insertCell(0).textContent = player;
+        row.insertCell(1).textContent = playerStats[player].total_goals;
+        row.insertCell(2).textContent = playerStats[player].total_assists;
+        row.insertCell(3).textContent = playerStats[player].total_yellow_cards;
+        row.insertCell(4).textContent = playerStats[player].total_red_cards;
+    });
+
+    // Insert the sorted data into the HTML table for STATS page
+    const statsTableStats = document.getElementById('player_total_stats');
+    playerNames.forEach(player => {
+        const row = statsTableStats.insertRow();
         row.insertCell(0).textContent = player;
         row.insertCell(1).textContent = playerStats[player].total_goals;
         row.insertCell(2).textContent = playerStats[player].total_assists;
