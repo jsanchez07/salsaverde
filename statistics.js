@@ -196,7 +196,7 @@ function updatePieChart(season) {
                 'RGB(206, 169, 188)',
                 'RGB(50, 50, 50)'
             ],
-            borderColor: black,
+            borderColor: 'rgb(255, 255, 255)',
             borderWidth: 1
         }]
     };
