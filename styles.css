@@ -236,6 +236,13 @@ main {
     height: 100%;
     width: 100%;
 }
+#player-total-stats-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 20px 0 20px 0;
+    width: 100%;
+}
 
 .big-container {
     display: flex;
