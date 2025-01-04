@@ -207,6 +207,10 @@ main {
     border: 0;
 }
 
+#player-total-stats-container {
+    width: 40%;
+}
+
 .list-filter {
     display: flex;
     margin: 20px 0 20px 0;
