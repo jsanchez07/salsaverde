@@ -348,6 +348,13 @@ function updateGoalsPieChart(season) {
             type: 'bar',
             data: chartData,
             options: {
+                scales: {
+                    yAxes: [{
+                      ticks: {
+                        stepSize: 1
+                      }
+                    }]
+                  },
                 responsive: true,
                 plugins: {
                     legend: {
