@@ -1,10 +1,41 @@
 document.addEventListener('DOMContentLoaded', function() {
     //process the gameData object
-  
-
-    
     const gamesStats = {};
     const gamesTable = document.getElementById('games-data');
+
+    // Helper function to format the date
+    function formatDate(dateString) {
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        return new Date(dateString).toLocaleDateString(undefined, options);
+    }
+
+    // Helper function to convert result to "Win", "Loss", or "Tie"
+    function formatResult(result) {
+        switch (result) {
+            case 3:
+                return "Win";
+            case 0:
+                return "Loss";
+            case 1:
+                return "Tie";
+            default:
+                return "Unknown";
+        }
+    }
+
+    // Helper function to map field number to field name
+    function formatField(field) {
+        switch (field) {
+            case 1:
+                return "Onion Creek Soccer Complex";
+            case 2:
+                return "North East Metropolitan Park";
+            case 3:
+                return "East Metropolitan Park";
+            default:
+                return "Unknown Field";
+        }
+    }
     gamesData.forEach(game => {
         const gameID = game.game_id;
         const gameDate = game.date;
@@ -24,7 +55,15 @@ document.addEventListener('DOMContentLoaded', function() {
     });
    
     console.log("gamesStats: ", gamesStats);
-   
+   // Optionally, you can display the gamesStats data in the HTML table
+   for (const gameID in gamesStats) {
+    const row = gamesTable.insertRow();
+    row.insertCell(0).textContent = formatDate(gamesStats[gameID].date);
+    row.insertCell(1).textContent = formatField(gamesStats[gameID].field);
+    row.insertCell(2).textContent = formateResult(gamesStats[gameID].result);
+    row.insertCell(3).textContent = gamesStats[gameID].our_score;
+    row.insertCell(4).textContent = gamesStats[gameID].their_score;
+}
    
     
 
