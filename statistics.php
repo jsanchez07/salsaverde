@@ -175,13 +175,13 @@
                     <!-- Canvas for Pie Chart -->
                     <div id="all-chart-container">
                         <div id="goal-chart-container" class="chart-container">
-                            <canvas id="player-goals-chart"></canvas>
+                            <canvas id="player-goals-chart" style="width:'0.5vw'"></canvas>
                         </div>
                         <div id="assist-chart-container" class="chart-container">
-                            <canvas id="player-assists-chart"></canvas>
+                            <canvas id="player-assists-chart" style="width:'0.5vw'"></canvas>
                         </div>
                         <div id="yellow-card-chart-container" class="chart-container">
-                            <canvas id="player-yellow-cards-chart"></canvas>
+                            <canvas id="player-yellow-cards-chart" style="width:'0.5vw'"></canvas>
                     </div>
                 </div>
         </section>
