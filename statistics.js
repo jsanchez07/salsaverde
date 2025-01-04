@@ -333,10 +333,10 @@ function updateGoalsPieChart(season) {
         playerNames.forEach(player => {
             if (season === 'all' && playerStats[player].total_yellow_cards > 0) {
                 labels.push(player);
-                data.push(playerStats[player].yellow_cards);
-            } else if (playerStats[player].seasons[season]?.total_yellow_cards > 0) {
+                data.push(playerStats[player].total_yellow_cards);
+            } else if (playerStats[player].seasons[season]?.yellow_cards > 0) {
                 labels.push(player);
-                data.push(playerStats[player].seasons[season].total_yellow_cards);
+                data.push(playerStats[player].seasons[season].yellow_cards);
             }
         });
 
@@ -405,6 +405,7 @@ function updateGoalsPieChart(season) {
     // Initial display of the pie charts
     updateGoalsPieChart('all');
     updateAssistsPieChart('all');
+    updateYellowCardsPieChart('all');
 });
 
  // Helper function to determine the season with year
