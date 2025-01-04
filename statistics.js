@@ -212,6 +212,9 @@ function updateGoalsPieChart(season) {
                 legend: {
                     position: 'top',
                 },
+                labels: {
+                    fontSize: 15 //change the size of the labels
+                },
                 title: {
                     display: true,
                     text: 'Goals Distribution'
