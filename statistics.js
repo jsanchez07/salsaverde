@@ -349,11 +349,11 @@ function updateGoalsPieChart(season) {
             data: chartData,
             options: {
                 scales: {
-                    y: [{
+                    y: {
                       ticks: {
                         stepSize: 1
                       }
-                    }]
+                    }
                   },
                 responsive: true,
                 plugins: {
