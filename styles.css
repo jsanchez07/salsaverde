@@ -198,6 +198,12 @@ main {
     align-items: center;
 }
 
+#chart-container {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0 20px 0;
+    width: 75%;
+}
 #about {
     padding: 0;
     background-color: #f9f9f9;
