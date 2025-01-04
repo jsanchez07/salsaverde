@@ -84,7 +84,7 @@
             <h1>STATS</h1>
             </div>
 
-            <table border = '1'>
+            <table id="games-data" border = '1'>
                 <tr>
                     <th>Date</th>
                     <th>Result</th>
@@ -92,41 +92,17 @@
                     <th>Their Score</th>
                     <th>Field</th>
                 </tr>
-            <?php
-            while($row = mysqli_fetch_assoc($gamesResult)) {
-                echo "<tr>";
-               
-                echo "<td>".$row['date']."</td>";
-                echo "<td>".$row['result']."</td>";
-                echo "<td>".$row['our_score']."</td>";
-                echo "<td>".$row['their_score']."</td>";
-                echo "<td>".$row['field']."</td>";
-                echo "</tr>";
-            }
-            ?>
             </table>";
 
-            <table border = '1'>";
-            <tr>
-                <th>Player Name</th>
-                <th>Total Goals</th>
-                <th>Total Assists</th>
-                <th>Total Yellow Cards</th>
-                <th>Total Red Cards</th>
-            </tr>
-            <?php
-            while($row = mysqli_fetch_assoc($playersResult)) {
-                echo "<tr>";    
-                echo "<td>".$row['player_name']."</td>";
-                echo "<td>".$row['total_goals']."</td>";
-                echo "<td>".$row['total_assists']."</td>";
-                echo "<td>".$row['total_yellow_cards']."</td>";
-                echo "<td>".$row['total_red_cards']."</td>";
-                echo "</tr>";
-            }
-            ?>
+            <table id="player-total-stats" border = '1'>";
+                <tr>
+                    <th>Player Name</th>
+                    <th>Total Goals</th>
+                    <th>Total Assists</th>
+                    <th>Total Yellow Cards</th>
+                    <th>Total Red Cards</th>
+                </tr>
             </table>
-
         </section>
     </main>
 </body>
