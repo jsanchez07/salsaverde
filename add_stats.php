@@ -41,9 +41,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     print_r($players);
     echo "</pre>";
 
-
-
-
     // Retrieve Games from database
     $gamesQuery = "SELECT game_id, date from games ORDER BY date";
     $gamesResult = mysqli_query($con, $gamesQuery);

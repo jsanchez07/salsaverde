@@ -113,18 +113,19 @@ ini_set('display_errors', 1);
                     ?>
                 </select>
             </div>
+            
+            <div class='games_table_container'>
+            <table id='games_table' border='1'>
+                <tr>
+                    <th>Game ID</th>
+                    <th>Date</th>
+                    <th>Result</th>
+                    <th>Our Score</th>
+                    <th>Their Score</th>
+                    <th>Field</th>
+                    <th>Action</th>
+                </tr>
             <?php 
-            echo "<div class='games_table_container'>";
-            echo "<table id='games_table' border='1'>";
-            echo "<tr>";
-            echo "<th>Game ID</th>";
-            echo "<th>Date</th>";
-            echo "<th>Result</th>";
-            echo "<th>Our Score</th>";
-            echo "<th>Their Score</th>";
-            echo "<th>Field</th>";
-            echo "<th>Action</th>";
-            echo "</tr>";
             while($row = mysqli_fetch_assoc($gamesResult)) {
                 echo "<tr>";
                 echo "<td>".$row['game_id']."</td>";
@@ -144,9 +145,10 @@ ini_set('display_errors', 1);
                       Edit</button></td>";
                 echo "</tr>";
             }
-            echo "</table>";
-            echo "</div>";
             ?>
+            </table>
+            </div>
+            
             
             <div id="add-player-stats-form-header">
                 <h2>Add Stats</h2>
@@ -246,11 +248,6 @@ ini_set('display_errors', 1);
                 console.log(statsData);
             </script>
 
-
-
-
-
-
             <div id="stats-list-header">
                 <h1>Player Stats</h1>
             </div>
@@ -263,8 +260,8 @@ ini_set('display_errors', 1);
                         <th>Total Yellow Cards</th>
                         <th>Total Red Cards</th>
                     </tr>
-            </table>
-        </div>
+                </table>
+            </div>
 
         <div id="manage-players">
             <h1>Manage Players</h1>
@@ -311,58 +308,58 @@ ini_set('display_errors', 1);
             </div>
         </div>
 
-            <!-- Modal -->
-            <div id="edit-modal" class="modal" style="display:none">
-                <div class="modal-content">
-                    <span class="close">&times;</span>
-                    <form id="edit-game" action="edit_game.php" method="post">
-                        <input type="hidden" id="edit_game_id" name="game_id">
+        <!----------------------------- Modal ------------------------------------------>
+        <div id="edit-modal" class="modal" style="display:none">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <form id="edit-game" action="edit_game.php" method="post">
+                    <input type="hidden" id="edit_game_id" name="game_id">
 
-                        <div class = "edit-modal-fields">
-                            <label for="edit_date">Date:</label>
-                            <input type="date" id="edit_date" name="date" required>
-                        </div>
+                    <div class = "edit-modal-fields">
+                        <label for="edit_date">Date:</label>
+                        <input type="date" id="edit_date" name="date" required>
+                    </div>
 
-                        <div class = "edit-modal-fields">
-                            <label for="edit_time">Time:</label>
-                            <select id="edit_time" name="time">
-                                <option value="08:00">8:00 AM</option>
-                                <option value="10:00">10:00 AM</option>
-                                <option value="12:00">12:00 PM</option>
-                                <option value="14:00">2:00 PM</option>
-                                <option value="16:00">4:00 PM</option>
-                                <!-- Add more times as needed -->
-                            </select>
-                        </div>
+                    <div class = "edit-modal-fields">
+                        <label for="edit_time">Time:</label>
+                        <select id="edit_time" name="time">
+                            <option value="08:00">8:00 AM</option>
+                            <option value="10:00">10:00 AM</option>
+                            <option value="12:00">12:00 PM</option>
+                            <option value="14:00">2:00 PM</option>
+                            <option value="16:00">4:00 PM</option>
+                            <!-- Add more times as needed -->
+                        </select>
+                    </div>
 
-                        <div class = "edit-modal-fields">
-                            <label for="edit_our_score">Our Score:</label>
-                            <input type="text" id="edit_our_score" name="our_score" required>
-                        </div>  
+                    <div class = "edit-modal-fields">
+                        <label for="edit_our_score">Our Score:</label>
+                        <input type="text" id="edit_our_score" name="our_score" required>
+                    </div>  
 
-                        <div class = "edit-modal-fields">
-                            <label for="edit_their_score">Their Score:</label>
-                            <input type="text" id="edit_their_score" name="their_score" required>
-                        </div>
+                    <div class = "edit-modal-fields">
+                        <label for="edit_their_score">Their Score:</label>
+                        <input type="text" id="edit_their_score" name="their_score" required>
+                    </div>
 
-                        <div class = "edit-modal-fields">
-                            <label for="edit_field">Field:</label>
-                            <select id="edit_field" name="field">
-                                <option value="1">Onion Creek Soccer Complex</option>
-                                <option value="2">North East Metropolitan Park</option>
-                                <option value="3">East Metropolitan Park</option>
-                            </select>
-                        </div>
+                    <div class = "edit-modal-fields">
+                        <label for="edit_field">Field:</label>
+                        <select id="edit_field" name="field">
+                            <option value="1">Onion Creek Soccer Complex</option>
+                            <option value="2">North East Metropolitan Park</option>
+                            <option value="3">East Metropolitan Park</option>
+                        </select>
+                    </div>
 
-                        
-                        <div id="edit-game-submit-container">
-                            <input id="edit-game-submit" type="submit" value="Save Changes" onclick="setFormAction('edit_game.php')">
-                            <input id="delete-game-submit" type="submit" value="Delete" onclick="setFormAction('delete_game.php')">
-                        </div>
-                    </form>
                     
-                </div>
+                    <div id="edit-game-submit-container">
+                        <input id="edit-game-submit" type="submit" value="Save Changes" onclick="setFormAction('edit_game.php')">
+                        <input id="delete-game-submit" type="submit" value="Delete" onclick="setFormAction('delete_game.php')">
+                    </div>
+                </form>
+                
             </div>
+        </div>
         </section>
     </main>
 </body>
