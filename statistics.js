@@ -3,16 +3,14 @@ document.addEventListener('DOMContentLoaded', function() {
     const gameData = JSON.parse(localStorage.getItem('gameData'));
     const gameStats = {};
 
+    console.log("gameData: ", gameData);
+    console.log("gameStats: ", gameStats);
+
     const gamesTable = document.getElementById('games-data');
-    gameStats.forEach(game => {
-        const row = gamesTable.insertRow();
-        row.insertCell(0).textContent = player;
-        row.insertCell(1).textContent = gameStats[game].date;
-        row.insertCell(2).textContent = gameStats[game].result;
-        row.insertCell(3).textContent = gameStats[game].our_score;
-        row.insertCell(4).textContent = gameStats[game].their_score;
-        row.insertCell(5).textContent = gameStats[game].field;
-    });
+   
+   
+   
+    
 
 
     // Process the statsData object
