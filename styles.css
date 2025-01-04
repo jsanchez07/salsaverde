@@ -192,7 +192,7 @@ main {
 
 .manage-players-fields {
     display: flex;
-    margin-top: 35px;
+    margin-top: 0;
     gap: 30px;
     flex-direction: row;
     align-items: center;
