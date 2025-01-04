@@ -207,7 +207,8 @@ function updateGoalsPieChart(season) {
         type: 'pie',
         data: chartData,
         options: {
-            responsive: false,
+            responsive: true,
+            maintainAspectRatio: false,
             plugins: {
                 legend: {
                     position: 'top',
@@ -283,7 +284,8 @@ function updateGoalsPieChart(season) {
             type: 'pie',
             data: chartData,
             options: {
-                responsive: false,
+                responsive: true,
+                maintainAspectRatio: false,
                 plugins: {
                     legend: {
                         position: 'top',
