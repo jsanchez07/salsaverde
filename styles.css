@@ -782,7 +782,7 @@ footer p {
        flex-direction: column;
     }
 
-    .chart-container {
+    #all-chart-container {
        flex-direction: column;
     }
 
