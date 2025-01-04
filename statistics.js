@@ -351,15 +351,14 @@ function updateGoalsPieChart(season) {
                 data: data,
                 backgroundColor: [
                     'RGB(255, 241, 118)',
-                    'RGB(255, 238, 88)',
+                    'RGB(255, 245, 157)',
+                    'RGB(255, 255, 0)',
                     'RGB(255, 255, 141)',
                     'RGB(255, 235, 59)',
                     'RGB(251, 192, 45)',
                     'RGB(249, 168, 37)',
                     'RGB(245, 127, 23)',
-                    'RGB(253, 216, 53)',
-                    'RGB(255, 255, 0)'
-               
+                    'RGB(253, 216, 53)'
                 ],
                 borderColor: 'rgb(0, 0, 0)',
                 borderWidth: 2
@@ -391,23 +390,7 @@ function updateGoalsPieChart(season) {
         // Create a new chart instance
         window.playerYellowCardsChart = new Chart(yellowCardsCtx, config);
     }
-        /*
-                var xValues = ["Italy", "France", "Spain", "USA", "Argentina"];
-                var yValues = [55, 49, 44, 24, 15];
-                var barColors = ["red", "green","blue","orange","brown"];
 
-                new Chart("myChart", {
-                type: "bar",
-                data: {
-                    labels: xValues,
-                    datasets: [{
-                    backgroundColor: barColors,
-                    data: yValues
-                    }]
-                },
-                options: {...}
-                });
-                */
     // Initial display of the pie charts
     updateGoalsPieChart('all');
     updateAssistsPieChart('all');
