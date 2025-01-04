@@ -207,7 +207,7 @@ function updateGoalsPieChart(season) {
         type: 'pie',
         data: chartData,
         options: {
-            responsive: true,
+            responsive: false,
             plugins: {
                 legend: {
                     position: 'top',
@@ -283,7 +283,7 @@ function updateGoalsPieChart(season) {
             type: 'pie',
             data: chartData,
             options: {
-                responsive: true,
+                responsive: false,
                 plugins: {
                     legend: {
                         position: 'top',
@@ -318,10 +318,6 @@ function updateGoalsPieChart(season) {
                 data.push(playerStats[player].seasons[season].yellow_cards);
             }
         });
-        
-        console.log("data: ", data);
-        //var xValues = labels;
-       // var yValues = data;
 
         const chartData = {
             labels: labels,
