@@ -3,27 +3,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const gamesStats = {};
     const gamesTable = document.getElementById('games-data');
 
-    // Helper function to format the date
-    function formatDate(dateString) {
-        const options = { year: 'numeric', month: 'long', day: 'numeric' };
-        return new Date(dateString).toLocaleDateString(undefined, options);
-    }
-
-    
-
-    // Helper function to map field number to field name
-    function formatField(field) {
-        switch (field) {
-            case "1":
-                return "Onion Creek";
-            case "2":
-                return "NEMP";
-            case "3":
-                return "EMP";
-            default:
-                return "Unknown Field";
-        }
-    }
     gamesData.forEach(game => {
         const gameID = game.game_id;
         const gameDate = game.date;
@@ -132,4 +111,24 @@ function formatResult(result) {
             return "Unknown";
     }
 }
-  
+
+ // Helper function to format the date
+ function formatDate(dateString) {
+    const options = { year: 'numeric', month: 'short', day: 'numeric' };
+    return new Date(dateString).toLocaleDateString(undefined, options);
+}
+
+
+// Helper function to map field number to field name
+function formatField(field) {
+    switch (field) {
+        case "1":
+            return "Onion Creek";
+        case "2":
+            return "NEMP";
+        case "3":
+            return "EMP";
+        default:
+            return "Unknown Field";
+    }
+}
