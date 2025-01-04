@@ -98,10 +98,10 @@
             <table id="player-total-stats" border = '1'>
                 <tr>
                     <th>Player Name</th>
-                    <th>Total Goals</th>
-                    <th>Total Assists</th>
-                    <th>Total Yellow Cards</th>
-                    <th>Total Red Cards</th>
+                    <th>Goals</th>
+                    <th>Assists</th>
+                    <th>Yellow Cards</th>
+                    <th>Red Cards</th>
                 </tr>
             </table>
         </section>
