@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Print out the player stats
-    console.log(playerStats);
+    console.log("playerStats: ", playerStats);
 
     // Insert the sorted data into the HTML table for ADMIN
     const statsTable = document.getElementById('stats_table');
