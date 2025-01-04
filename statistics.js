@@ -341,8 +341,8 @@ function updateGoalsPieChart(season) {
         });
         
         console.log("data: ", data);
-        var xValues = labels;
-        var yValues = data;
+        //var xValues = labels;
+       // var yValues = data;
 
         const chartData = {
             labels: labels,
@@ -369,13 +369,6 @@ function updateGoalsPieChart(season) {
         const config = {
             type: 'bar',
             data: chartData,
-            data: {
-                labels: xValues,
-                datasets: [{
-                backgroundColor: barColors,
-                data: yValues
-                }]
-            },
             options: {
                 responsive: true,
                 plugins: {
