@@ -32,6 +32,10 @@
     $gamesQuery = "SELECT game_id, date, result, our_score, their_score, field from games ORDER BY date";
     $gamesResult = mysqli_query($con, $gamesQuery);
     $numGames = mysqli_num_rows($gamesResult);
+    $gamesData = [];
+    while ($gameRow = mysqli_fetch_assoc($gamesResult)) {
+        $gamesData[] = $gameRow;
+    }
 
     //players Query
     $playersQuery = "SELECT player_id, player_name from players ORDER BY player_name DESC";
@@ -67,6 +71,24 @@
     // Convert the results into a JSON object
     $statsJson = json_encode($statsData);
     $gamesJson = json_encode($gamesData);
+
+    // Function to check if there are games in a given season
+    function hasGamesInSeason($year, $season) {
+        global $con;
+        if ($season == 'spring') {
+            $startDate = "$year-01-01";
+            $endDate = "$year-06-30";
+        } else if ($season == 'fall') {
+            $startDate = "$year-08-01";
+            $endDate = "$year-12-31";
+        } else {
+            return false;
+        }
+        $query = "SELECT COUNT(*) as game_count FROM games WHERE date BETWEEN '$startDate' AND '$endDate'";
+        $result = mysqli_query($con, $query);
+        $row = mysqli_fetch_assoc($result);
+        return $row['game_count'] > 0;
+    }
     ?>
     <script>
         var gamesData = <?php echo $gamesJson; ?>;
@@ -113,8 +135,12 @@
                     <option value="all">All Seasons</option>
                     <?php
                     foreach ($years as $year) {
-                        echo "<option value='spring-$year'>Spring $year</option>";
-                        echo "<option value='fall-$year'>Fall $year</option>";
+                        if (hasGamesInSeason($year, 'spring')) {
+                            echo "<option value='spring-$year'>Spring $year</option>";
+                        }
+                        if (hasGamesInSeason($year, 'fall')) {
+                            echo "<option value='fall-$year'>Fall $year</option>";
+                        }
                     }
                     ?>
                 </select>
