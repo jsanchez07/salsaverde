@@ -339,6 +339,10 @@ function updateGoalsPieChart(season) {
                 data.push(playerStats[player].seasons[season].yellow_cards);
             }
         });
+        
+        console.log("data: ", data);
+        var xValues = data;
+        var yValues = [55, 49, 44, 24, 15];
 
         const chartData = {
             labels: labels,
@@ -363,8 +367,16 @@ function updateGoalsPieChart(season) {
         };
 
         const config = {
-            type: 'pie',
+            type: 'bar',
             data: chartData,
+            data: {
+                labels: xValues,
+                datasets: [{
+                backgroundColor: barColors,
+                data: yValues
+                }]
+            },
+            
             options: {
                 responsive: true,
                 plugins: {
@@ -387,7 +399,23 @@ function updateGoalsPieChart(season) {
         // Create a new chart instance
         window.playerYellowCardsChart = new Chart(yellowCardsCtx, config);
     }
+        /*
+                var xValues = ["Italy", "France", "Spain", "USA", "Argentina"];
+                var yValues = [55, 49, 44, 24, 15];
+                var barColors = ["red", "green","blue","orange","brown"];
 
+                new Chart("myChart", {
+                type: "bar",
+                data: {
+                    labels: xValues,
+                    datasets: [{
+                    backgroundColor: barColors,
+                    data: yValues
+                    }]
+                },
+                options: {...}
+                });
+                */
     // Initial display of the pie charts
     updateGoalsPieChart('all');
     updateAssistsPieChart('all');
