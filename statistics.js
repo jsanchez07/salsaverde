@@ -1,10 +1,12 @@
 document.addEventListener('DOMContentLoaded', function() {
-    
-    const seasonFilter = document.getElementById('season-filter');
-    const statsTableStats = document.getElementById('player-total-stats');
     const playerStats = {};
     const gamesStats = {};
+    const seasonFilter = document.getElementById('season-filter');
+    const gamesFilter = document.getElementById('games-filter');
+    const statsTableStats = document.getElementById('player-total-stats');
     const gamesTable = document.getElementById('games-data');
+    const chartContainer = document.getElementById('chart-container');
+    const ctx = document.getElementById('player-stats-chart').getContext('2d');
 
     //process the gameData object
     gamesData.forEach(game => {
@@ -21,24 +23,45 @@ document.addEventListener('DOMContentLoaded', function() {
             field: gameField,
             result: gameResult,
             our_score: gameOurScore,
-            their_score: gameTheirScore
+            their_score: gameTheirScore,
+            season: getSeason(gameDate)
         };
     });
    
     console.log("gamesStats: ", gamesStats);
    // Optionally, you can display the gamesStats data in the HTML table
-   for (const gameID in gamesStats) {
-    const row = gamesTable.insertRow();
-    row.insertCell(0).textContent = formatDate(gamesStats[gameID].date);
-    row.insertCell(1).textContent = formatResult(gamesStats[gameID].result);
-    row.insertCell(2).textContent = gamesStats[gameID].our_score;
-    row.insertCell(3).textContent = gamesStats[gameID].their_score;
-    row.insertCell(4).textContent = formatField(gamesStats[gameID].field);
-}
-   
+   function displayGames(season) {
+        // Clear the existing table rows
+        gamesTable.innerHTML = `
+            <tr>
+                <th>Date</th>
+                <th>Result</th>
+                <th>Our Score</th>
+                <th>Their Score</th>
+                <th>Field</th>
+            </tr>
+        `;
+
+        for (const gameID in gamesStats) {
+            if (season === 'all' || gamesStats[gameID].season === season) {
+                const row = gamesTable.insertRow();
+                row.insertCell(0).textContent = formatDate(gamesStats[gameID].date);
+                row.insertCell(1).textContent = formatResult(gamesStats[gameID].result);
+                row.insertCell(2).textContent = gamesStats[gameID].our_score;
+                row.insertCell(3).textContent = gamesStats[gameID].their_score;
+                row.insertCell(4).textContent = formatField(gamesStats[gameID].field);
+            }
+        }
+    }
+
+    // Initial display of all games
+    displayGames('all');
+
+    // Event listener for games filter
+    gamesFilter.addEventListener('change', function() {
+        displayGames(this.value);
+    });
     
-
-
     // Process the statsData object
     statsData.forEach(stat => {
         const playerName = stat.player_name;
@@ -144,7 +167,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // Event listener for season filter
     seasonFilter.addEventListener('change', function() {
         displayPlayerStats(this.value);
+        updatePieChart(this.value);
     });
+
+    // Initial display of the pie chart
+    updatePieChart('all');
 });
 
  // Helper function to determine the season with year
@@ -194,3 +221,69 @@ function formatField(field) {
             return "Unknown Field";
     }
 }
+
+// Function to update the pie chart based on the selected season
+function updatePieChart(season) {
+    const labels = [];
+    const data = [];
+
+    playerNames.forEach(player => {
+        labels.push(player);
+        if (season === 'all') {
+            data.push(playerStats[player].total_goals);
+        } else {
+            data.push(playerStats[player].seasons[season]?.goals || 0);
+        }
+    });
+
+    const chartData = {
+        labels: labels,
+        datasets: [{
+            label: 'Goals',
+            data: data,
+            backgroundColor: [
+                'rgba(255, 99, 132, 0.2)',
+                'rgba(54, 162, 235, 0.2)',
+                'rgba(255, 206, 86, 0.2)',
+                'rgba(75, 192, 192, 0.2)',
+                'rgba(153, 102, 255, 0.2)',
+                'rgba(255, 159, 64, 0.2)'
+            ],
+            borderColor: [
+                'rgba(255, 99, 132, 1)',
+                'rgba(54, 162, 235, 1)',
+                'rgba(255, 206, 86, 1)',
+                'rgba(75, 192, 192, 1)',
+                'rgba(153, 102, 255, 1)',
+                'rgba(255, 159, 64, 1)'
+            ],
+            borderWidth: 1
+        }]
+    };
+
+    const config = {
+        type: 'pie',
+        data: chartData,
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title: {
+                    display: true,
+                    text: 'Player Goals Distribution'
+                }
+            }
+        },
+    };
+
+    // Destroy the previous chart instance if it exists
+    if (window.playerStatsChart) {
+        window.playerStatsChart.destroy();
+    }
+
+    // Create a new chart instance
+    window.playerStatsChart = new Chart(ctx, config);
+}
+

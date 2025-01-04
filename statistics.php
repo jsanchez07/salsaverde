@@ -6,6 +6,7 @@
     <title>Salsa Verde Statistics</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="others.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="statistics.js"></script>
 </head>
 <?php
@@ -32,10 +33,6 @@
     $gamesQuery = "SELECT game_id, date, result, our_score, their_score, field from games ORDER BY date";
     $gamesResult = mysqli_query($con, $gamesQuery);
     $numGames = mysqli_num_rows($gamesResult);
-    //$gamesDataForSelect = [];
-    //while ($gameRow = mysqli_fetch_assoc($gamesResult)) {
-    //    $gamesDataForSelect[] = $gameRow;
-    //}
 
     //players Query
     $playersQuery = "SELECT player_id, player_name from players ORDER BY player_name DESC";
@@ -118,6 +115,23 @@
             <h1>STATS</h1>
             </div>
 
+            <div id="games-filter-container">
+                <label for="games-filter">Filter Games by Season:</label>
+                <select id="games-filter">
+                    <option value="all">All Seasons</option>
+                    <?php
+                    foreach ($years as $year) {
+                        if (hasGamesInSeason($year, 'spring')) {
+                            echo "<option value='spring-$year'>Spring $year</option>";
+                        }
+                        if (hasGamesInSeason($year, 'fall')) {
+                            echo "<option value='fall-$year'>Fall $year</option>";
+                        }
+                    }
+                    ?>
+                </select>
+            </div>
+
             <table id="games-data" border = '1'>
                 <tr>
                     <th>Date</th>
@@ -154,6 +168,10 @@
                     <th>Red Cards</th>
                 </tr>
             </table>
+            <!-- Canvas for Pie Chart -->
+            <div id="chart-container">
+                <canvas id="player-stats-chart"></canvas>
+            </div>
         </section>
     </main>
 </body>
