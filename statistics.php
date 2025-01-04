@@ -178,7 +178,7 @@
                             <canvas id="player-goals-chart"></canvas>
                         </div>
                     </div>
-                    <div id="assists-and-yellow-card-chart">
+                    <div id="assists-and-yellow-cards-chart">
                         <div id="assist-chart-container" class="chart-container">
                             <canvas id="player-assists-chart"></canvas>
                         </div>
