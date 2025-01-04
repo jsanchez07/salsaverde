@@ -236,6 +236,15 @@ main {
     width: 100%;
 }
 
+.big-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 20px 0 20px 0;
+    width: 100%;
+    align-items: center;
+}
+
 #about {
     padding: 0;
     background-color: #f9f9f9;

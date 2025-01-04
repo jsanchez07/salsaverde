@@ -143,42 +143,47 @@
             </table>
 
 
-            <div id="season-filter-container"  class="list-filter">
-                <label for="season-filter">Filter by Season:</label>
-                <select id="season-filter">
-                    <option value="all">All Seasons</option>
-                    <?php
-                    foreach ($years as $year) {
-                        if (hasGamesInSeason($year, 'spring')) {
-                            echo "<option value='spring-$year'>Spring $year</option>";
+            
+                <div id="season-filter-container"  class="list-filter">
+                    <label for="season-filter">Filter by Season:</label>
+                    <select id="season-filter">
+                        <option value="all">All Seasons</option>
+                        <?php
+                        foreach ($years as $year) {
+                            if (hasGamesInSeason($year, 'spring')) {
+                                echo "<option value='spring-$year'>Spring $year</option>";
+                            }
+                            if (hasGamesInSeason($year, 'fall')) {
+                                echo "<option value='fall-$year'>Fall $year</option>";
+                            }
                         }
-                        if (hasGamesInSeason($year, 'fall')) {
-                            echo "<option value='fall-$year'>Fall $year</option>";
-                        }
-                    }
-                    ?>
-                </select>
-            </div>
-            <table id="player-total-stats" border = '1'>
-                <tr>
-                    <th>Player Name</th>
-                    <th>Goals</th>
-                    <th>Assists</th>
-                    <th>Yellow Cards</th>
-                    <th>Red Cards</th>
-                </tr>
-            </table>
-            <!-- Canvas for Pie Chart -->
-            <div id="all-chart-container">
-                <div id="goal-chart-container" class="chart-container">
-                    <canvas id="player-goals-chart"></canvas>
+                        ?>
+                    </select>
                 </div>
-                <div id="assist-chart-container" class="chart-container">
-                    <canvas id="player-assists-chart"></canvas>
+                <div id="all-stats-filter-container" class="big-container">
+                    <div id="player-total-stats-container">
+                    <table id="player-total-stats">
+                        <tr>
+                            <th>Player Name</th>
+                            <th>Goals</th>
+                            <th>Assists</th>
+                            <th>Yellow Cards</th>
+                            <th>Red Cards</th>
+                        </tr>
+                    </table>
+                    </div>
+                    <!-- Canvas for Pie Chart -->
+                    <div id="all-chart-container">
+                        <div id="goal-chart-container" class="chart-container">
+                            <canvas id="player-goals-chart"></canvas>
+                        </div>
+                        <div id="assist-chart-container" class="chart-container">
+                            <canvas id="player-assists-chart"></canvas>
+                        </div>
+                        <div id="yellow-card-chart-container" class="chart-container">
+                            <canvas id="player-yellow-cards-chart"></canvas>
+                    </div>
                 </div>
-                <div id="yellow-card-chart-container" class="chart-container">
-                    <canvas id="player-yellow-cards-chart"></canvas>
-            </div>
         </section>
     </main>
 </body>
