@@ -1,5 +1,20 @@
 document.addEventListener('DOMContentLoaded', function() {
-    
+    //process the gameData object
+    const gameData = JSON.parse(localStorage.getItem('gameData'));
+    const gameStats = {};
+
+    const gamesTable = document.getElementById('games-data');
+    gameStats.forEach(game => {
+        const row = gamesTable.insertRow();
+        row.insertCell(0).textContent = player;
+        row.insertCell(1).textContent = gameStats[game].date;
+        row.insertCell(2).textContent = gameStats[game].result;
+        row.insertCell(3).textContent = gameStats[game].our_score;
+        row.insertCell(4).textContent = gameStats[game].their_score;
+        row.insertCell(5).textContent = gameStats[game].field;
+    });
+
+
     // Process the statsData object
     const playerStats = {};
 
@@ -50,7 +65,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Insert the sorted data into the HTML table for STATS page
     const statsTableStats = document.getElementById('player-total-stats');
-    alert(statsTableStats);
     playerNames.forEach(player => {
         const row = statsTableStats.insertRow();
         row.insertCell(0).textContent = player;
