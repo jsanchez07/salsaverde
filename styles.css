@@ -207,6 +207,17 @@ main {
     width: 100%;
     border: 0;
 }
+#player-total-stats th {
+    padding: 5px;
+    text-align: center;
+    background-color: #228B22;
+    color: white;
+}
+
+#player-total-stats td {
+    padding: 5px;
+    text-align: center;
+}
 
 .big_container {
     display: flex;
