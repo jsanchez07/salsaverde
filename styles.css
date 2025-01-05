@@ -219,6 +219,18 @@ main {
     text-align: center;
 }
 
+#player-total-stats td:nth-child(1) {
+    text-align: left;
+}
+
+#player-total-stats tr:nth-child(even) {
+    background-color: #a2fea2;
+}
+
+#player-total-stats tr:nth-child(odd) {
+    background-color: #96c3a8;
+}
+
 .big_container {
     display: flex;
 }
