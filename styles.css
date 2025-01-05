@@ -214,6 +214,7 @@ main {
     text-align: center;
     background-color: #228B22;
     color: white;
+    border-spacing: 1;
 }
 
 #player-total-stats td {
