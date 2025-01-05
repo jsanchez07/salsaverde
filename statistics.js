@@ -397,6 +397,9 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
 
+        console.log("labels: ", labels);
+        console.log("data: ", data);    
+
         const chartData = {
             labels: labels,
             datasets: [{
