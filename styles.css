@@ -226,10 +226,6 @@ main {
     text-align: left;
 }
 
-#player-total-stats tr:nth-child(even) {
-    background-color: white;
-}
-
 #player-total-stats tr:nth-child(odd) {
     background-color: #ddffdd /*#d5dcd8;*/
 }
@@ -284,6 +280,40 @@ main {
 #line-chart-container {
     width: 60%;
 }
+
+#games-data {
+    display: flex;
+    margin: 20px 0 20px 0;
+    align-items: center;
+    flex-direction: column;
+    font-size: 1rem;
+    width: 100%;
+    border: 0;
+    border-spacing: 0;
+}
+
+#gmes-data th {
+    padding: 5px;
+    text-align: center;
+    background-color: #228B22;
+    color: white;
+    border: 2px solid white; /* Simulate cellspacing with border */
+}
+
+#games-data td {
+    padding: 5px;
+    text-align: center;
+}
+
+#games-data td:nth-child(1) {
+    text-align: left;
+}
+
+#games-data tr:nth-child(odd) {
+    background-color: #ddffdd /*#d5dcd8;*/
+}
+
+
 
 .list-filter {
     display: flex;
