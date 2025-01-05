@@ -497,11 +497,10 @@ document.addEventListener('DOMContentLoaded', function() {
         if (window.matchMedia("(max-width: 1024px)").matches) {
             console.log("Screen width is under 1024px");
             window.lineChart.options.aspectRatio = 1;
-            //window.lineChart.update();
             window.playerStatsChart.options.aspectRatio = 0.5;
-            window.playerStatsChart.update();
+            //window.playerStatsChart.update();
             window.playerAssistsChart.options.aspectRatio = 0.7;
-            window.playerAssistsChart.update();
+            //window.playerAssistsChart.update();
             // Add your code here to handle the screen resize
         } else {
             console.log("Screen width is 1024px or more");
