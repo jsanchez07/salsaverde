@@ -211,9 +211,9 @@ function updateGoalsPieChart(season) {
             plugins: {
                 legend: {
                     position: 'top',
-                },
-                labels: {
-                    fontSize: 45//change the size of the labels
+                    labels: {
+                        fontSize: 45//change the size of the labels
+                    }
                 },
                 title: {
                     display: true,
