@@ -496,7 +496,7 @@ document.addEventListener('DOMContentLoaded', function() {
             console.log("Screen width is under 1024px");
             window.lineChart.options.aspectRatio = 1.5;
             window.playerStatsChart.options.aspectRatio = 0.5;
-            window.playersAssistsChart.options.aspectRatio = 0.7;
+            window.playerAssistsChart.options.aspectRatio = 0.7;
             // Add your code here to handle the screen resize
         } else {
             console.log("Screen width is 1024px or more");
