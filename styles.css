@@ -261,6 +261,15 @@ main {
     flex-grow: 1;
 }
 
+#games-container {
+    display: flex;
+    flex-direction: row;
+    margin: 20px 0 20px 0;
+    align-items: center;
+    font-size: 1.5rem;
+    flex-grow: 1;
+}
+
 .list-filter {
     display: flex;
     margin: 20px 0 20px 0;
