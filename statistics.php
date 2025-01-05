@@ -149,8 +149,6 @@
                     <canvas id="game-stats-line-chart"></canvas>
                 </div>
             </div>
-
-
                 <div id="season-filter-container"  class="list-filter">
                     <label for="season-filter">Player Stats by Season:</label>
                     <select id="season-filter">
