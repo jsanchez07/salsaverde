@@ -385,7 +385,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         for (const gameID in gamesStats) {
             if (season === 'all' || gamesStats[gameID].season === season) {
-                labels.push(new Date(gamesStats[gameID].date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
+                labels.push(new Date(gamesStats[gameID].date).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: '2-digit' }));
                 data.push(gamesStats[gameID].result);
             }
         }
