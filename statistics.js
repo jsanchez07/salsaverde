@@ -432,12 +432,12 @@ document.addEventListener('DOMContentLoaded', function() {
                                 if (value === 3) return 'Win';
                                 if (value === 1) return 'Tie';
                                 if (value === 0) return 'Loss';
-                                return value;
+                                return '';
                             }
                         },
                         min: 0,
                         max: 3.5,
-                        stepSize: 1,
+                        stepSize: 1
                     },
                 },
                 responsive: true,
