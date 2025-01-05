@@ -145,7 +145,7 @@
                     </table>
                 </div>
                 <!-- Canvas for Line Chart -->
-                <div id="line-chart-container" class="chart-container">
+                <div id="line-chart-container">
                     <canvas id="game-stats-line-chart"></canvas>
                 </div>
             </div>
