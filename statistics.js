@@ -5,10 +5,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const gamesFilter = document.getElementById('games-filter');
     const statsTableStats = document.getElementById('player-total-stats');
     const gamesTable = document.getElementById('games-data');
-    //const chartContainer = document.getElementById('chart-container');
     const goalsCtx = document.getElementById('player-goals-chart').getContext('2d');
     const assistsCtx = document.getElementById('player-assists-chart').getContext('2d');
     const yellowCardsCtx = document.getElementById('player-yellow-cards-chart').getContext('2d');
+    const lineChartCtx = document.getElementById('game-stats-line-chart').getContext('2d');
+
 
     //process the gameData object
     gamesData.forEach(game => {
@@ -80,7 +81,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 seasons: {}
             };
         }
-
         if (!playerStats[playerName].seasons[gameSeason]) {
             playerStats[playerName].seasons[gameSeason] = {
                 goals: 0,
@@ -89,7 +89,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 red_cards: 0
             };
         }
-
         if (stat.type_of_stat == 1) {
             playerStats[playerName].total_goals += 1;
             playerStats[playerName].seasons[gameSeason].goals += 1;
@@ -100,7 +99,6 @@ document.addEventListener('DOMContentLoaded', function() {
             playerStats[playerName].total_red_cards += 1;
             playerStats[playerName].seasons[gameSeason].red_cards += 1;
         }
-
         if (assistedByName) {
             if (!playerStats[assistedByName]) {
                 playerStats[assistedByName] = {
@@ -111,7 +109,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     seasons: {}
                 };
             }
-
             if (!playerStats[assistedByName].seasons[gameSeason]) {
                 playerStats[assistedByName].seasons[gameSeason] = {
                     goals: 0,
@@ -120,7 +117,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     red_cards: 0
                 };
             }
-
             playerStats[assistedByName].total_assists += 1;
             playerStats[assistedByName].seasons[gameSeason].assists += 1;
         }
@@ -174,68 +170,68 @@ document.addEventListener('DOMContentLoaded', function() {
         updateYellowCardsPieChart(this.value);
     });
     // Function to update the pie chart based on the selected season
-function updateGoalsPieChart(season) {
-    const labels = [];
-    const data = [];
+    function updateGoalsPieChart(season) {
+        const labels = [];
+        const data = [];
 
-    playerNames.forEach(player => {
-        if (season === 'all' && playerStats[player].total_goals > 0) {
-            labels.push(player);
-            data.push(playerStats[player].total_goals);
-        } else if (playerStats[player].seasons[season]?.goals > 0) {
-            labels.push(player);
-            data.push(playerStats[player].seasons[season].goals);
-        }
-    });
-
-    const chartData = {
-        labels: labels,
-        datasets: [{
-            label: 'Goals',
-            data: data,
-            backgroundColor: [
-                '#fd7f6f', '#7eb0d5', '#b2e061', '#bd7ebe', '#ffb55a', '#ffee65', '#beb9db', '#fdcce5', '#8bd3c7',
-                '#ea5545', '#f46a9b', '#ef9b20', '#edbf33', '#ede15b', '#bdcf32', '#87bc45', '#27aeef', '#b33dc6',
-                '#b30000', '#7c1158', '#4421af', '#1a53ff', '#0d88e6', '#00b7c7', '#5ad45a', '#8be04e', '#ebdc78'
-            ],
-            borderColor: 'rgb(255, 255, 255)',
-            borderWidth: 2
-        }]
-    };
-
-    const config = {
-        type: 'pie',
-        data: chartData,
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'top',
-                    labels: {
-                        font: {
-                            size: 17,//change the size of the labels
-                        }
-                    }
-                },
-                title: {
-                    display: true,
-                    text: 'Goals Distribution',
-                    font: {
-                        size: 25
-                    }, 
-                }
+        playerNames.forEach(player => {
+            if (season === 'all' && playerStats[player].total_goals > 0) {
+                labels.push(player);
+                data.push(playerStats[player].total_goals);
+            } else if (playerStats[player].seasons[season]?.goals > 0) {
+                labels.push(player);
+                data.push(playerStats[player].seasons[season].goals);
             }
-        },
-    };
+        });
 
-    // Destroy the previous chart instance if it exists
-    if (window.playerStatsChart) {
-        window.playerStatsChart.destroy();
+        const chartData = {
+            labels: labels,
+            datasets: [{
+                label: 'Goals',
+                data: data,
+                backgroundColor: [
+                    '#fd7f6f', '#7eb0d5', '#b2e061', '#bd7ebe', '#ffb55a', '#ffee65', '#beb9db', '#fdcce5', '#8bd3c7',
+                    '#ea5545', '#f46a9b', '#ef9b20', '#edbf33', '#ede15b', '#bdcf32', '#87bc45', '#27aeef', '#b33dc6',
+                    '#b30000', '#7c1158', '#4421af', '#1a53ff', '#0d88e6', '#00b7c7', '#5ad45a', '#8be04e', '#ebdc78'
+                ],
+                borderColor: 'rgb(255, 255, 255)',
+                borderWidth: 2
+            }]
+        };
+
+        const config = {
+            type: 'pie',
+            data: chartData,
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            font: {
+                                size: 17,//change the size of the labels
+                            }
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Goals Distribution',
+                        font: {
+                            size: 25
+                        }, 
+                    }
+                }
+            },
+        };
+
+        // Destroy the previous chart instance if it exists
+        if (window.playerStatsChart) {
+            window.playerStatsChart.destroy();
+        }
+
+        // Create a new chart instance
+        window.playerStatsChart = new Chart(goalsCtx, config);
     }
-
-    // Create a new chart instance
-    window.playerStatsChart = new Chart(goalsCtx, config);
-}
     // Function to update the assists pie chart based on the selected season
     function updateAssistsPieChart(season) {
         const labels = [];
@@ -381,6 +377,86 @@ function updateGoalsPieChart(season) {
     updateGoalsPieChart('all');
     updateAssistsPieChart('all');
     updateYellowCardsPieChart('all');
+
+    // Function to update the line chart based on the season
+    function updateLineChart(season) {
+        const labels = [];
+        const data = [];
+
+        for (const gameID in gamesStats) {
+            if (season === 'all' || gamesStats[gameID].season === season) {
+                labels.push(formatDate(gamesStats[gameID].date));
+                data.push(gamesStats[gameID].result);
+            }
+        }
+
+        const chartData = {
+            labels: labels,
+            datasets: [{
+                label: 'Our Score',
+                data: data,
+                backgroundColor: 'RGBA(32, 133, 236, 0.7)',
+                borderColor: 'RGB(32, 133, 236)',
+                borderWidth: 2
+            }]
+        };
+
+        const config = {
+            type: 'line',
+            data: chartData,
+            options: {
+                scales: {
+                    x: {
+                        ticks: {
+                          font: {
+                            size: 18, // Set the font size for x-axis labels
+                          },
+                        },
+                      },
+                      y: {
+                        ticks: {
+                            stepSize: 1,
+                            font: {
+                                size: 18, // Set the font size for y-axis labels
+                            },
+                        },
+                    },
+                },
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            font: {
+                                size: 17,//change the size of the labels
+                            }
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Our Score Line Chart',
+                        font: {
+                            size: 25
+                        }, 
+                    }
+                }
+            },
+        };
+
+        // Destroy the previous chart instance if it exists
+        if (window.lineChart) {
+            window.lineChart.destroy();
+        }
+
+        // Create a new chart instance
+        window.lineChart = new Chart(lineChartCtx, config);
+    }
+
+    gamesFilter.addEventListener('change', function() {
+        updateLineChart(this.value);
+    });
+
+    updateLineChart('all');
 });
 
  // Helper function to determine the season with year

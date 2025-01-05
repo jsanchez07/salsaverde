@@ -132,19 +132,25 @@
                     ?>
                 </select>
             </div>
+            <div id="games-container">
+                <div id="games-data-table-container">
+                    <table id="games-data" border = '1'>
+                        <tr>
+                            <th>Date</th>
+                            <th>Result</th>
+                            <th>Our Score</th>
+                            <th>Their Score</th>
+                            <th>Field</th>
+                        </tr>
+                    </table>
+                </div>
+                <!-- Canvas for Line Chart -->
+                <div id="line-chart-container" class="chart-container">
+                    <canvas id="game-stats-line-chart"></canvas>
+                </div>
+            </div>
 
-            <table id="games-data" border = '1'>
-                <tr>
-                    <th>Date</th>
-                    <th>Result</th>
-                    <th>Our Score</th>
-                    <th>Their Score</th>
-                    <th>Field</th>
-                </tr>
-            </table>
 
-
-            
                 <div id="season-filter-container"  class="list-filter">
                     <label for="season-filter">Filter by Season:</label>
                     <select id="season-filter">
