@@ -283,7 +283,9 @@ function updateGoalsPieChart(season) {
                     title: {
                         display: true,
                         text: 'Assists Distribution',
-                        size: 23
+                        font: {
+                            size: 23
+                        }, 
                     }
                 }
             },
