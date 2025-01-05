@@ -917,7 +917,7 @@ footer p {
     }
 
     #line-chart-container {
-        width: 75%;
+        width: 100%;
     }
 
     #games-container, #stats-and-first-chart, #assists-and-yellow-cards-chart {
