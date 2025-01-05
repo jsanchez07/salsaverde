@@ -242,8 +242,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Create a new chart instance
         window.playerStatsChart = new Chart(goalsCtx, config);
-        console.log("playerStatsCall! to handleResize");
-        handleResize(window.playerStatsChart);
+        //console.log("playerStatsCall! to handleResize");
+        //handleResize(window.playerStatsChart);
     }
     // Function to update the assists pie chart based on the selected season
     function updateAssistsPieChart(season) {
@@ -284,6 +284,7 @@ document.addEventListener('DOMContentLoaded', function() {
             options: {
                 responsive: true,
                 aspectRatio: 1,
+                maintainAspectRatio: false,
                 plugins: {
                     legend: {
                         position: 'top',
@@ -311,8 +312,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Create a new chart instance
         window.playerAssistsChart = new Chart(assistsCtx, config);
-        console.log("playerAssistsCall! to handleResize");
-        handleResize(window.playerAssistsChart);
+        //console.log("playerAssistsCall! to handleResize");
+        //handleResize(window.playerAssistsChart);
     }
 
     function updateYellowCardsPieChart(season) {
