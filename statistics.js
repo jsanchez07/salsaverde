@@ -242,7 +242,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Create a new chart instance
         window.playerStatsChart = new Chart(goalsCtx, config);
-        handleResize();
     }
     // Function to update the assists pie chart based on the selected season
     function updateAssistsPieChart(season) {
@@ -310,6 +309,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Create a new chart instance
         window.playerAssistsChart = new Chart(assistsCtx, config);
+        handleResize(window.playerAssistsChart);
     }
 
     function updateYellowCardsPieChart(season) {
@@ -501,6 +501,18 @@ document.addEventListener('DOMContentLoaded', function() {
             window.playerStatsChart.update();
             window.playerAssistsChart.options.aspectRatio = 0.7;
             window.playerAssistsChart.update();
+            // Add your code here to handle the screen resize
+        } else {
+            console.log("Screen width is 1024px or more");
+            // Add your code here to handle the screen resize
+        }
+    }
+
+    // Function to handle screen resize
+    function handleResize(chart) {
+        if (window.matchMedia("(max-width: 1024px)").matches) {
+            console.log("Screen width is under 1024px");
+            chart.options.aspectRatio = 0.6;
             // Add your code here to handle the screen resize
         } else {
             console.log("Screen width is 1024px or more");
