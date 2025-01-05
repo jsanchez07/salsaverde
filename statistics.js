@@ -474,6 +474,10 @@ document.addEventListener('DOMContentLoaded', function() {
             },
         };
 
+        if(window.matchMedia("(max-width: 1024px)").matches){
+            config.options.aspectRatio = 0.5;
+        }
+
         // Destroy the previous chart instance if it exists
         if (window.lineChart) {
             window.lineChart.destroy();
@@ -496,9 +500,9 @@ document.addEventListener('DOMContentLoaded', function() {
             console.log("Screen width is under 1024px");
             window.lineChart.options.aspectRatio = 1;
             window.playerStatsChart.options.aspectRatio = 0.5;
-            //window.playerStatsChart.update();
+            window.playerStatsChart.update();
             window.playerAssistsChart.options.aspectRatio = 0.7;
-            //window.playerAssistsChart.update();
+            window.playerAssistsChart.update();
             // Add your code here to handle the screen resize
         } else {
             console.log("Screen width is 1024px or more");
