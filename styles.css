@@ -224,11 +224,11 @@ main {
 }
 
 #player-total-stats tr:nth-child(even) {
-    background-color: #ddffdd;
+    background-color: white;
 }
 
 #player-total-stats tr:nth-child(odd) {
-    background-color: #d5dcd8;
+    background-color: #ddffdd /*#d5dcd8;*/
 }
 
 .big_container {
