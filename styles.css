@@ -916,6 +916,12 @@ footer p {
         width:95%;
     }
 
+    #games-container, #stats-and-first-chart, #assists-and-yellow-cards-chart {
+        flex-direction: column;
+    }
+
+
+
     .about-container {
         flex-direction: column; /* Stack items vertically on mobile */
     }
