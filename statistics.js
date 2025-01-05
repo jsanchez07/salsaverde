@@ -282,7 +282,6 @@ document.addEventListener('DOMContentLoaded', function() {
             options: {
                 responsive: true,
                 aspectRatio: 1,
-                maintainAspectRatio: false,
                 plugins: {
                     legend: {
                         position: 'top',
