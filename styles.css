@@ -916,6 +916,10 @@ footer p {
         width:95%;
     }
 
+    #line-chart-container {
+        width: 100%;
+    }
+
     #games-container, #stats-and-first-chart, #assists-and-yellow-cards-chart {
         flex-direction: column;
         width: 100%;
