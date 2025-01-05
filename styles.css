@@ -920,7 +920,9 @@ footer p {
         flex-direction: column;
     }
 
-
+    #games-data-table-container {
+        width: 90%;
+    }
 
     .about-container {
         flex-direction: column; /* Stack items vertically on mobile */
