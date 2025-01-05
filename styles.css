@@ -206,7 +206,9 @@ main {
     font-size: 1rem;
     width: 100%;
     border: 0;
+    border-spacing: 0;
 }
+
 #player-total-stats th {
     padding: 5px;
     text-align: center;

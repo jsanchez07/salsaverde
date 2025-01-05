@@ -164,7 +164,7 @@
                 <div id="all-stats-filter-container" class="big-container">
                     <div id="stats-and-first-chart">
                         <div id="player-total-stats-container">
-                            <table id="player-total-stats" cellspacing="0">
+                            <table id="player-total-stats">
                                 <tr cellspacing="1">
                                     <th>Player Name</th>
                                     <th>Goals</th>
