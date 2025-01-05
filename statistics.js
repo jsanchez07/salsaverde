@@ -409,7 +409,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     x: {
                         ticks: {
                           font: {
-                            size: 18, // Set the font size for x-axis labels
+                            size: 12, // Set the font size for x-axis labels
                           },
                         },
                       },
@@ -419,7 +419,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         ticks: {
                             stepSize: 1,
                             font: {
-                                size: 10, // Set the font size for y-axis labels
+                                size: 18, // Set the font size for y-axis labels
                             },
                         },
                     },
