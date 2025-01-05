@@ -453,6 +453,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     },
                 },
                 responsive: true,
+                maintainAspectRatio: false,
                 plugins: {
                     legend: {
                         position: 'top',
