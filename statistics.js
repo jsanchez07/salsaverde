@@ -453,7 +453,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     },
                 },
                 responsive: true,
-                aspectRatio: 2,
+                aspectRatio: 1,
                 plugins: {
                     legend: {
                         position: 'top',
@@ -489,6 +489,27 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     updateLineChart('all');
+
+    // Function to handle screen resize
+    function handleResize() {
+        if (window.matchMedia("(max-width: 1024px)").matches) {
+            console.log("Screen width is under 1024px");
+            window.lineChart.options.aspectRatio = 1.5;
+            window.playerStatsChart.options.aspectRatio = 0.5;
+            window.playersAssistsChart.options.aspectRatio = 0.7;
+            // Add your code here to handle the screen resize
+        } else {
+            console.log("Screen width is 1024px or more");
+            // Add your code here to handle the screen resize
+        }
+    }
+
+    // Add event listener for screen resize
+    window.addEventListener('resize', handleResize);
+
+    // Initial check
+    handleResize();
+
 });
 
  // Helper function to determine the season with year
