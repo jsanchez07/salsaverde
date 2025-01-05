@@ -388,7 +388,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 labels.push(new Date(gamesStats[gameID].date).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: '2-digit' }));
                 const result = gamesStats[gameID].result;
                 if (result === '3') {
-                    data.push(3);
+                    data.push(2);
                 } else if (result === '1') {
                     data.push(1);
                 } else if (result === '0') {
@@ -429,14 +429,14 @@ document.addEventListener('DOMContentLoaded', function() {
                                 size: 18, // Set the font size for y-axis labels
                             },
                             callback: function(value) {
-                                if (value === 3) return 'Win';
+                                if (value === 2) return 'Win';
                                 if (value === 1) return 'Tie';
                                 if (value === 0) return 'Loss';
                                 return '';
                             }
                         },
                         min: 0,
-                        max: 3.5,
+                        max: 2.5,
                         stepSize: 1
                     },
                 },
