@@ -451,7 +451,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     },
                 },
                 responsive: true,
-                maintainAspectRatio: false,
+                
                 aspectRatio: 1.5,
                 plugins: {
                     legend: {
