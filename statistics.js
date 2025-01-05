@@ -213,13 +213,16 @@ function updateGoalsPieChart(season) {
                     position: 'top',
                     labels: {
                         font: {
-                            size: 20,//change the size of the labels
+                            size: 17,//change the size of the labels
                         }
                     }
                 },
                 title: {
                     display: true,
-                    text: 'Goals Distribution'
+                    text: 'Goals Distribution',
+                    font: {
+                        size: 25
+                    }, 
                 }
             }
         },
@@ -276,7 +279,7 @@ function updateGoalsPieChart(season) {
                          position: 'top',
                         labels: {
                             font: {
-                                size: 20,//change the size of the labels
+                                size: 17,//change the size of the labels
                             }
                         }
                     },
@@ -284,7 +287,7 @@ function updateGoalsPieChart(season) {
                         display: true,
                         text: 'Assists Distribution',
                         font: {
-                            size: 23
+                            size: 25
                         }, 
                     }
                 }
