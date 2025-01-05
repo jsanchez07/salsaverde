@@ -146,7 +146,7 @@
                 </div>
                 <!-- Canvas for Line Chart -->
                 <div id="line-chart-container">
-                    <canvas id="game-stats-line-chart"></canvas>
+                    <canvas id="game-stats-line-chart" style="min-height: 500px"></canvas>
                 </div>
             </div>
                 <div id="season-filter-container"  class="list-filter">
