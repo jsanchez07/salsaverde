@@ -385,7 +385,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         for (const gameID in gamesStats) {
             if (season === 'all' || gamesStats[gameID].season === season) {
-                labels.push(formatDate(gamesStats[gameID].date));
+                labels.push(new Date(gamesStats[gameID].date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
                 data.push(gamesStats[gameID].result);
             }
         }
@@ -393,7 +393,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const chartData = {
             labels: labels,
             datasets: [{
-                label: 'Our Score',
+                label: 'Results',
                 data: data,
                 backgroundColor: 'RGBA(32, 133, 236, 0.7)',
                 borderColor: 'RGB(32, 133, 236)',
@@ -434,7 +434,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     },
                     title: {
                         display: true,
-                        text: 'Our Score Line Chart',
+                        text: 'Game Results',
                         font: {
                             size: 25
                         }, 
