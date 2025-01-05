@@ -202,6 +202,11 @@ main {
     flex-direction: column;
 }
 
+#season-filter-container select, #games-filter-container select {
+    margin: 15px 0 10px 0;
+    font-size: 1.5rem;
+}
+
 #player-total-stats {
     display: flex;
     margin: 20px 0 20px 0;
