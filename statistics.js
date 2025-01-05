@@ -403,7 +403,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const chartData = {
             labels: labels,
             datasets: [{
-                label: 'Points for Game',
+                label: 'Result',
                 data: data,
                 backgroundColor: 'RGBA(32, 133, 236, 0.7)',
                 borderColor: 'RGB(32, 133, 236)',
