@@ -511,18 +511,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Function to handle screen resize
-    function handleResize(chart) {
-        if (window.matchMedia("(max-width: 1024px)").matches) {
-            console.log("Screen width is under 1024px");
-            chart.options.aspectRatio = 0.6;
-            // Add your code here to handle the screen resize
-        } else {
-            console.log("Screen width is 1024px or more");
-            // Add your code here to handle the screen resize
-        }
-    }
-
     // Add event listener for screen resize
     window.addEventListener('resize', handleResize);
 
