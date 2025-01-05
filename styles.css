@@ -918,14 +918,11 @@ footer p {
 
     #games-container, #stats-and-first-chart, #assists-and-yellow-cards-chart {
         flex-direction: column;
-    }
-
-    #player-total-stats-container {
         width: 100%;
     }
-    
-    #games-data-table-container {
-        width: 90%;
+
+    #player-total-stats-container, #games-data-table-container {
+        width: 100%;
     }
 
     .about-container {
