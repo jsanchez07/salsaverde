@@ -117,7 +117,7 @@
             </div>
 
             <div id="games-filter-container"  class="list-filter">
-                <label for="games-filter">Filter Games by Season:</label>
+                <label for="games-filter">Games Results by Season:</label>
                 <select id="games-filter">
                     <option value="all">All Seasons</option>
                     <?php
@@ -152,7 +152,7 @@
 
 
                 <div id="season-filter-container"  class="list-filter">
-                    <label for="season-filter">Filter by Season:</label>
+                    <label for="season-filter">Player Stats by Season:</label>
                     <select id="season-filter">
                         <option value="all">All Seasons</option>
                         <?php

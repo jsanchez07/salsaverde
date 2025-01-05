@@ -198,6 +198,10 @@ main {
     align-items: center;
 }
 
+#season-filter-container, #games-filter-container{
+    flex-direction: column;
+}
+
 #player-total-stats {
     display: flex;
     margin: 20px 0 20px 0;
