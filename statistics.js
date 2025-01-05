@@ -281,6 +281,7 @@ document.addEventListener('DOMContentLoaded', function() {
             data: chartData,
             options: {
                 responsive: true,
+                aspectRatio: 0.75,
                 plugins: {
                     legend: {
                         position: 'top',
