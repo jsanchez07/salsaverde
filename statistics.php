@@ -134,7 +134,7 @@
             </div>
             <div id="games-container">
                 <div id="games-data-table-container">
-                    <table id="games-data" border = '1'>
+                    <table id="games-data">
                         <tr>
                             <th>Date</th>
                             <th>Result</th>
