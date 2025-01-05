@@ -214,7 +214,7 @@ main {
     text-align: center;
     background-color: #228B22;
     color: white;
-    border-spacing: 2px;
+    border: 2px solid white; /* Simulate cellspacing with border */
 }
 
 #player-total-stats td {
