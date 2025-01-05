@@ -386,7 +386,14 @@ document.addEventListener('DOMContentLoaded', function() {
         for (const gameID in gamesStats) {
             if (season === 'all' || gamesStats[gameID].season === season) {
                 labels.push(new Date(gamesStats[gameID].date).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: '2-digit' }));
-                data.push(gamesStats[gameID].result);
+                const result = gamesStats[gameID].result;
+                if (result === 3) {
+                    data.push('Win');
+                } else if (result === 1) {
+                    data.push('Tie');
+                } else if (result === 0) {
+                    data.push('Loss');
+                }
             }
         }
 
@@ -414,10 +421,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         },
                       },
                       y: {
-                        min: 0,
-                        max: 5,
                         ticks: {
-                            stepSize: 1,
                             font: {
                                 size: 18, // Set the font size for y-axis labels
                             },
