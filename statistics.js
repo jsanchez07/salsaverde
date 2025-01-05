@@ -495,7 +495,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (window.matchMedia("(max-width: 1024px)").matches) {
             console.log("Screen width is under 1024px");
             window.lineChart.options.aspectRatio = 1.5;
-            window.lineChart.labels.font.size = 12;
+            window.lineChart.labels.font.size = 8;
             window.playerStatsChart.options.aspectRatio = 0.5;
             window.playerAssistsChart.options.aspectRatio = 0.7;
             // Add your code here to handle the screen resize
