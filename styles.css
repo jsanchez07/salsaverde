@@ -323,14 +323,14 @@ main {
 }
 
 
-
 .list-filter {
     display: flex;
     margin: 20px 0 20px 0;
     align-items: center;
     justify-content: center;
     flex-direction: row;
-    font-size: 1.5rem;
+    font-size: 2rem;
+    color: #228B22;
 }
 
 .chart-container {
