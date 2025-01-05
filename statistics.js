@@ -242,6 +242,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Create a new chart instance
         window.playerStatsChart = new Chart(goalsCtx, config);
+        handleResize(window.playerStatsChart);
     }
     // Function to update the assists pie chart based on the selected season
     function updateAssistsPieChart(season) {
