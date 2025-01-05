@@ -350,9 +350,8 @@ function updateGoalsPieChart(season) {
                                 size: 18, // Set the font size for y-axis labels
                             },
                         },
-                      },
                     },
-                  },
+                },
                 responsive: true,
                 plugins: {
                     legend: {
@@ -362,7 +361,7 @@ function updateGoalsPieChart(season) {
                         display: true,
                         text: 'Yellow Cards Distribution',
                         font: {
-                            size: 25,
+                            size: 25
                         },
                     }
                 }
