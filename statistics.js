@@ -387,11 +387,11 @@ document.addEventListener('DOMContentLoaded', function() {
             if (season === 'all' || gamesStats[gameID].season === season) {
                 labels.push(new Date(gamesStats[gameID].date).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: '2-digit' }));
                 const result = gamesStats[gameID].result;
-                if (result === 3) {
+                if (result === '3') {
                     data.push(3);
-                } else if (result === 1) {
+                } else if (result === '1') {
                     data.push(1);
-                } else if (result === 0) {
+                } else if (result === '0') {
                     data.push(0);
                 }
             }
