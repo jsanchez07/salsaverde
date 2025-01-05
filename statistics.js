@@ -276,7 +276,7 @@ function updateGoalsPieChart(season) {
                 responsive: true,
                 plugins: {
                     legend: {
-                         position: 'top',
+                        position: 'top',
                         labels: {
                             font: {
                                 size: 17,//change the size of the labels
@@ -336,11 +336,22 @@ function updateGoalsPieChart(season) {
             data: chartData,
             options: {
                 scales: {
-                    y: {
-                      ticks: {
-                        stepSize: 1
-                      }
-                    }
+                    x: {
+                        ticks: {
+                          font: {
+                            size: 18, // Set the font size for x-axis labels
+                          },
+                        },
+                      },
+                      y: {
+                        ticks: {
+                            stepSize: 1,
+                            font: {
+                                size: 18, // Set the font size for y-axis labels
+                            },
+                        },
+                      },
+                    },
                   },
                 responsive: true,
                 plugins: {
@@ -351,7 +362,7 @@ function updateGoalsPieChart(season) {
                         display: true,
                         text: 'Yellow Cards Distribution',
                         font: {
-                            size: 25
+                            size: 25,
                         },
                     }
                 }
