@@ -201,6 +201,7 @@ main {
 #season-filter-container, #games-filter-container{
     flex-direction: column;
     margin-top: 100px;
+    color: #0c630c;
 }
 
 #season-filter-container select, #games-filter-container select {
@@ -222,7 +223,7 @@ main {
 #player-total-stats th {
     padding: 5px;
     text-align: center;
-    background-color: #146514;
+    background-color: #228B22;
     color: white;
     border: 2px solid white; /* Simulate cellspacing with border */
 }
@@ -322,7 +323,6 @@ main {
 #games-data tr:nth-child(odd) {
     background-color: #ddffdd /*#d5dcd8;*/
 }
-
 
 .list-filter {
     display: flex;
