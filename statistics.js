@@ -436,7 +436,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             }
                         },
                         min: 0,
-                        max: 3,
+                        max: 3.5,
                         stepSize: 1
                     },
                 },
