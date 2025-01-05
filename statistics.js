@@ -143,18 +143,28 @@ document.addEventListener('DOMContentLoaded', function() {
         `;
 
         playerNames.forEach(player => {
-            const row = statsTableStats.insertRow();
-            row.insertCell(0).textContent = player;
+            let goals, assists, yellowCards, redCards;
+    
             if (season === 'all') {
-                row.insertCell(1).textContent = playerStats[player].total_goals;
-                row.insertCell(2).textContent = playerStats[player].total_assists;
-                row.insertCell(3).textContent = playerStats[player].total_yellow_cards;
-                row.insertCell(4).textContent = playerStats[player].total_red_cards;
+                goals = playerStats[player].total_goals;
+                assists = playerStats[player].total_assists;
+                yellowCards = playerStats[player].total_yellow_cards;
+                redCards = playerStats[player].total_red_cards;
             } else {
-                row.insertCell(1).textContent = playerStats[player].seasons[season]?.goals || 0;
-                row.insertCell(2).textContent = playerStats[player].seasons[season]?.assists || 0;
-                row.insertCell(3).textContent = playerStats[player].seasons[season]?.yellow_cards || 0;
-                row.insertCell(4).textContent = playerStats[player].seasons[season]?.red_cards || 0;
+                goals = playerStats[player].seasons[season]?.goals || 0;
+                assists = playerStats[player].seasons[season]?.assists || 0;
+                yellowCards = playerStats[player].seasons[season]?.yellow_cards || 0;
+                redCards = playerStats[player].seasons[season]?.red_cards || 0;
+            }
+    
+            // Only insert the row if the player has any stats
+            if (goals > 0 || assists > 0 || yellowCards > 0 || redCards > 0) {
+                const row = statsTableStats.insertRow();
+                row.insertCell(0).textContent = player;
+                row.insertCell(1).textContent = goals;
+                row.insertCell(2).textContent = assists;
+                row.insertCell(3).textContent = yellowCards;
+                row.insertCell(4).textContent = redCards;
             }
         });
     }
@@ -468,6 +478,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Create a new chart instance
         window.lineChart = new Chart(lineChartCtx, config);
+
     }
 
     gamesFilter.addEventListener('change', function() {
