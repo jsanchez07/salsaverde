@@ -323,15 +323,8 @@ function updateGoalsPieChart(season) {
                 label: 'Yellow Cards',
                 data: data,
                 backgroundColor: [
-                    'RGB(255, 241, 118)',
-                    'RGB(255, 245, 157)',
-                    'RGB(255, 255, 0)',
-                    'RGB(255, 255, 141)',
-                    'RGB(255, 235, 59)',
-                    'RGB(251, 192, 45)',
-                    'RGB(249, 168, 37)',
-                    'RGB(245, 127, 23)',
-                    'RGB(253, 216, 53)'
+                    'RGB(255, 241, 118)','RGB(255, 245, 157)', 'RGB(255, 255, 0)', 'RGB(255, 255, 141)', 'RGB(255, 235, 59)',
+                    'RGB(251, 192, 45)', 'RGB(249, 168, 37)', 'RGB(245, 127, 23)', 'RGB(253, 216, 53)'
                 ],
                 borderColor: 'rgb(0, 0, 0)',
                 borderWidth: 2
@@ -356,7 +349,10 @@ function updateGoalsPieChart(season) {
                     },
                     title: {
                         display: true,
-                        text: 'Yellow Cards Distribution'
+                        text: 'Yellow Cards Distribution',
+                        font: {
+                            size: 25
+                        },
                     }
                 }
             },
