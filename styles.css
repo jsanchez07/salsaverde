@@ -920,6 +920,10 @@ footer p {
         flex-direction: column;
     }
 
+    #player-total-stats-container {
+        width: 100%;
+    }
+    
     #games-data-table-container {
         width: 90%;
     }
