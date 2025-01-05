@@ -200,6 +200,7 @@ main {
 
 #season-filter-container, #games-filter-container{
     flex-direction: column;
+    margin-top: 50px;
 }
 
 #season-filter-container select, #games-filter-container select {
