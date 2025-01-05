@@ -414,6 +414,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         },
                       },
                       y: {
+                        min: 0,
+                        max: 5,
                         ticks: {
                             stepSize: 1,
                             font: {
