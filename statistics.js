@@ -393,7 +393,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const chartData = {
             labels: labels,
             datasets: [{
-                label: 'Results',
+                label: 'Points for Game',
                 data: data,
                 backgroundColor: 'RGBA(32, 133, 236, 0.7)',
                 borderColor: 'RGB(32, 133, 236)',
@@ -419,7 +419,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         ticks: {
                             stepSize: 1,
                             font: {
-                                size: 18, // Set the font size for y-axis labels
+                                size: 10, // Set the font size for y-axis labels
                             },
                         },
                     },
@@ -430,7 +430,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         position: 'top',
                         labels: {
                             font: {
-                                size: 17,//change the size of the labels
+                                size: 25,//change the size of the labels
                             }
                         }
                     },
