@@ -165,7 +165,7 @@
                     <div id="stats-and-first-chart">
                         <div id="player-total-stats-container">
                             <table id="player-total-stats" cellspacing="0">
-                                <tr>
+                                <tr border="1">
                                     <th>Player Name</th>
                                     <th>Goals</th>
                                     <th>Assists</th>
