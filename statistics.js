@@ -582,7 +582,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const [seasonA, yearA] = a.split('-');
         const [seasonB, yearB] = b.split('-');
         if (yearA === yearB) {
-            return seasonA === 'fall' ? 1 : -1;
+            return seasonA === 'fall' ? -1 : 1;
         }
         return yearB - yearA;
     });
@@ -625,7 +625,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const [seasonA, yearA] = a.split('-');
         const [seasonB, yearB] = b.split('-');
         if (yearA === yearB) {
-            return seasonA === 'fall' ? 1 : -1;
+            return seasonA === 'fall' ? -1 : 1;
         }
         return yearB - yearA;
     });
