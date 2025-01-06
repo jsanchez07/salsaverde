@@ -145,7 +145,16 @@
                 <label for="games-filter">Games Results by Season:</label>
                 <select id="games-filter">
                     <option value="all">All Seasons</option>
-                   
+                    <?php
+                    foreach ($years as $year) {
+                        if (hasGamesInSeason($year, 'spring')) {
+                            echo "<option value='spring-$year'>Spring $year</option>";
+                        }
+                        if (hasGamesInSeason($year, 'fall')) {
+                            echo "<option value='fall-$year'>Fall $year</option>";
+                        }
+                    }
+                    ?>
                 </select>
             </div>
             <div id="games-container">
