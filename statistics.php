@@ -179,14 +179,14 @@
                     <select id="season-filter">
                         <option value="all">All Seasons</option>
                         <?php
-                        foreach ($years as $year) {
+                        /*foreach ($years as $year) {
                             if (hasGamesInSeason($year, 'spring')) {
                                 echo "<option value='spring-$year'>Spring $year</option>";
                             }
                             if (hasGamesInSeason($year, 'fall')) {
                                 echo "<option value='fall-$year'>Fall $year</option>";
                             }
-                        }
+                        }*/
                         ?>
                     </select>
                 </div>

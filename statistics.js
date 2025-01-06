@@ -64,6 +64,34 @@ document.addEventListener('DOMContentLoaded', function() {
     gamesFilter.addEventListener('change', function() {
         displayGames(this.value);
     });
+
+    // Populate the season filter based on the data in statsData
+    const seasons = new Set();
+
+    statsData.forEach(stat => {
+        const date = new Date(stat.date);
+        const year = date.getFullYear();
+        const month = date.getMonth() + 1; // getMonth() returns 0-11
+        let season = '';
+
+        if (month >= 3 && month <= 6) {
+            season = `spring-${year}`;
+        } else if (month >= 9 && month <= 12) {
+            season = `fall-${year}`;
+        }
+
+        if (season) {
+            seasons.add(season);
+        }
+    });
+
+    // Add options to the season filter
+    seasons.forEach(season => {
+        const option = document.createElement('option');
+        option.value = season;
+        option.textContent = season.charAt(0).toUpperCase() + season.slice(1).replace('-', ' ');
+        seasonFilter.appendChild(option);
+    });
     
     // Process the statsData object
     statsData.forEach(stat => {
