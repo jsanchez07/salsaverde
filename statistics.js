@@ -568,6 +568,12 @@ document.addEventListener('DOMContentLoaded', function() {
         const month = date.getMonth() + 1; // getMonth() returns 0-11
         let season = '';
 
+        console.log("debugStat: ", stat);
+        console.log("debugStatDate: ", stat.date);
+        console.log("debugDate: ", date);
+        console.log("debugYear: ", year);
+        console.log("debugMonth: ", month);
+
         if (month >= 1 && month <= 6) {
             season = `spring-${year}`;
             console.log("season spring selected: ", season);
