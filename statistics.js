@@ -65,27 +65,6 @@ document.addEventListener('DOMContentLoaded', function() {
         displayGames(this.value);
     });
 
-    // Populate the season filter based on the data in statsData
-    // to make sure that the season filter only contains the seasons that have stats
-    const seasons = new Set();
-
-    statsData.forEach(stat => {
-        const date = new Date(stat.date);
-        const year = date.getFullYear();
-        const month = date.getMonth() + 1; // getMonth() returns 0-11
-        let season = '';
-
-        if (month >= 1 && month <= 6) {
-            season = `spring-${year}`;
-        } else if (month >= 8 && month <= 12) {
-            season = `fall-${year}`;
-        }
-
-        if (season) {
-            seasons.add(season);
-        }
-    });
-
     // Process the statsData object
     statsData.forEach(stat => {
         const playerName = stat.player_name;
@@ -577,6 +556,27 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Initial check
     handleResize();
+
+    // Populate the season filter based on the data in statsData
+    // to make sure that the season filter only contains the seasons that have stats
+    const seasons = new Set();
+
+    statsData.forEach(stat => {
+        const date = new Date(stat.date);
+        const year = date.getFullYear();
+        const month = date.getMonth() + 1; // getMonth() returns 0-11
+        let season = '';
+
+        if (month >= 1 && month <= 6) {
+            season = `spring-${year}`;
+        } else if (month >= 8 && month <= 12) {
+            season = `fall-${year}`;
+        }
+
+        if (season) {
+            seasons.add(season);
+        }
+    });
 
     /* This is to set the filters to the latest season */
      // Convert seasons set to an array and sort it to find the latest season
