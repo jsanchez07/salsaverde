@@ -15,7 +15,7 @@ echo "</pre>";
 // Check if the form is submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Retrieve and sanitize form inputs
-    //$statId = mysqli_real_escape_string($con, $_POST['stat_id']);
+    $statId = mysqli_real_escape_string($con, $_POST['stat_id']);
     //$gameStat = mysqli_real_escape_string($con, $_POST['game_stat']);    
     //$playerStat = mysqli_real_escape_string($con, $_POST['player_stat']);
     //$stat = mysqli_real_escape_string($con, $_POST['stat']);
@@ -31,16 +31,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 
     // Update data in the database
-   /* if($stat === '1') {
-        $sql = "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '$assistedBy')";
-    } else {
-        $sql = "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '0')";
-    }
+   
+        $sql = "DELETE FROM stats WHERE stat_id ='$statId'";
+  
     if (mysqli_query($con, $sql)) {
         // Redirect back to the admin page after successful update
         echo "New record created successfully"; 
-        header("Location: admin.php");
-        exit();
+        //header("Location: admin.php");
+        //exit();
     } else {
         echo "<pre>";
         echo "Error: " . $sql . "<br>" . mysqli_error($con);
