@@ -579,7 +579,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     /* This is to set the filters to the latest season */
      // Convert seasons set to an array and sort it to find the latest season
-     const sortedSeasons = Array.from(seasons).sort((a, b) => {
+    const sortedSeasons = Array.from(seasons).sort((a, b) => {
         const [seasonA, yearA] = a.split('-');
         const [seasonB, yearB] = b.split('-');
         if (yearA === yearB) {
@@ -588,19 +588,28 @@ document.addEventListener('DOMContentLoaded', function() {
         return yearB - yearA;
     });
 
-    // Set the latest season as the selected option
-    const latestSeason = sortedSeasons[0];
-    seasonFilter.value = latestSeason;
-    gamesFilter.value = latestSeason;
+    // Add options to the season filter and games filter
+    sortedSeasons.forEach((season, index) => {
+        const option = document.createElement('option');
+        option.value = season;
+        option.textContent = season.charAt(0).toUpperCase() + season.slice(1).replace('-', ' ');
+        seasonFilter.appendChild(option);
+        gamesFilter.appendChild(option.cloneNode(true));
+
+        // Set the latest season as the selected option
+        if (index === 0) {
+            seasonFilter.value = season;
+            gamesFilter.value = season;
+        }
+    });
 
     // Trigger the filtering logic based on the initially set option
-    displayPlayerStats(latestSeason);
-    displayGames(latestSeason);
-    updateGoalsPieChart(latestSeason);
-    updateAssistsPieChart(latestSeason);
-    updateYellowCardsPieChart(latestSeason);
-    updateLineChart(latestSeason);
-    
+    displayPlayerStats(seasonFilter.value);
+    displayGames(gamesFilter.value);
+    updateGoalsPieChart(seasonFilter.value);
+    updateAssistsPieChart(seasonFilter.value);
+    updateYellowCardsPieChart(seasonFilter.value);
+    updateLineChart(seasonFilter.value);
 
 });
 
