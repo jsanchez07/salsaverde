@@ -216,6 +216,8 @@
                             <canvas id="player-yellow-cards-chart"></canvas>
                     </div>
                 </div>
+            <div id="best-connection-container">
+                <h2>Best Connection</h2>
         </section>
     </main>
 </body>

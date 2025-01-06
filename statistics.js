@@ -200,8 +200,12 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     console.log("Best Connection: ", bestConnection, "with", maxAssists, "assists");
-
-
+                        
+     // Example of how to display the best connection in the HTML
+     const parentForBestConnection = document.getElementById('best-connection-container');
+     const bestConnectionElement = document.createElement('div');
+     bestConnectionElement.textContent = `Best Connection: ${bestConnection} with ${maxAssists} assists`;
+     document.body.appendChild(bestConnectionElement);
 
     // Event listener for season filter
     seasonFilter.addEventListener('change', function() {
