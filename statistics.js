@@ -31,11 +31,10 @@ document.addEventListener('DOMContentLoaded', function() {
         };
     });
    
-    console.log("gamesStats: ", gamesStats);
+    //console.log("gamesStats: ", gamesStats);
    // Optionally, you can display the gamesStats data in the HTML table
    function displayGames(season) {
         // Clear the existing table rows
-        console.log("what season triggered", season);
         gamesTable.innerHTML = `
             <tr>
                 <th>Date</th>
@@ -122,7 +121,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    console.log("playerStats: ", playerStats);
+    //console.log("playerStats: ", playerStats);
     // Sort player names alphabetically, with "Own Goal" at the end
     const playerNames = Object.keys(playerStats).sort((a, b) => {
         if (a === "Own Goal") return 1;
@@ -200,7 +199,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    console.log("Best Connection: ", bestConnection, "with", maxAssists, "assists");
+    //console.log("Best Connection: ", bestConnection, "with", maxAssists, "assists");
                         
      // Example of how to display the best connection in the HTML
      const parentForBestConnection = document.getElementById('best-connection-container');
@@ -272,7 +271,6 @@ document.addEventListener('DOMContentLoaded', function() {
         };
 
         if(window.matchMedia("(max-width: 1024px)").matches){
-            ///console.log("Screen width is under 1024px in creation function");
             config.options.aspectRatio = 0.5;
         }
 

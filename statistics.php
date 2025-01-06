@@ -47,7 +47,6 @@
                                     FROM stats 
                                     LEFT OUTER JOIN players ON (players.player_id = stats.player_id) 
                                     LEFT OUTER JOIN games ON (stats.game_id = games.game_id)
-                                    WHERE players.status != '0'
                                     )
                                     AS g
                                 LEFT OUTER JOIN players AS t ON g.assisted_by_player_id = t.player_id
