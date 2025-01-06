@@ -925,6 +925,10 @@ footer p {
         width: 100%;
     }
 
+    #assists-and-yellow-cards-chart {  
+        margin: -60px 0 20px 0;
+    }
+
     #player-total-stats-container, #games-data-table-container {
         width: 100%;
     }
