@@ -594,7 +594,7 @@ document.addEventListener('DOMContentLoaded', function() {
         option.value = season;
         option.textContent = season.charAt(0).toUpperCase() + season.slice(1).replace('-', ' ');
         seasonFilter.appendChild(option);
-        gamesFilter.appendChild(option.cloneNode(true));
+        //gamesFilter.appendChild(option.cloneNode(true));
 
         // Set the latest season as the selected option
         if (index === 0) {
