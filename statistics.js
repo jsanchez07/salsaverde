@@ -172,6 +172,37 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initial display of all player stats
     displayPlayerStats('all');
 
+    //best connection
+    const assistCounts = {};
+
+    statsData.forEach(stat => {
+        const playerName = stat.player_name;
+        const assistPlayerName = stat.assist_player_name;
+
+        if (assistPlayerName) {
+            const key = `${assistPlayerName} -> ${playerName}`;
+            if (!assistCounts[key]) {
+                assistCounts[key] = 0;
+            }
+            assistCounts[key]++;
+        }
+    });
+
+    // Find the best connection
+    let bestConnection = null;
+    let maxAssists = 0;
+
+    for (const key in assistCounts) {
+        if (assistCounts[key] > maxAssists) {
+            maxAssists = assistCounts[key];
+            bestConnection = key;
+        }
+    }
+
+    console.log("Best Connection: ", bestConnection, "with", maxAssists, "assists");
+
+
+
     // Event listener for season filter
     seasonFilter.addEventListener('change', function() {
         displayPlayerStats(this.value);
