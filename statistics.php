@@ -54,31 +54,6 @@
                                 ORDER BY g.date";
     $statsAllResult = mysqli_query($con, $statsAllQuery);
 
-    //Query for Best Connection
-    $bestConnectionQuery = "SELECT 
-                                stats.player_id,
-                                player.player_name AS player_name,
-                                stats.assisted_by_player_id,
-                                assist_player.player_name AS assist_player_name,
-                                COUNT(*) AS assist_count
-                            FROM 
-                                stats
-                            LEFT JOIN 
-                                players AS player ON stats.player_id = player.player_id
-                            LEFT JOIN 
-                                players AS assist_player ON stats.assisted_by_player_id = assist_player.player_id
-                            WHERE 
-                                stats.type_of_stat = '1'
-                                AND stats.assisted_by_player_id != '0'
-                            GROUP BY 
-                                stats.player_id, 
-                                player.player_name,
-                                stats.assisted_by_player_id, 
-                                assist_player.player_name
-                            ORDER BY 
-                                assist_count DESC;";
-    $bestConnectionResult = mysqli_query($con, $bestConnectionQuery);
-
     //Put games data into an array
     $gamesData = array();
     while ($row = mysqli_fetch_assoc($gamesResult)) {
@@ -168,16 +143,6 @@
                     <label for="season-filter">Player Stats by Season:</label>
                     <select id="season-filter">
                         <option value="all">All Seasons</option>
-                        <?php
-                        /*foreach ($years as $year) {
-                            if (hasGamesInSeason($year, 'spring')) {
-                                echo "<option value='spring-$year'>Spring $year</option>";
-                            }
-                            if (hasGamesInSeason($year, 'fall')) {
-                                echo "<option value='fall-$year'>Fall $year</option>";
-                            }
-                        }*/
-                        ?>
                     </select>
                 </div>
                 <div id="all-stats-filter-container" class="big-container">
