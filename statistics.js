@@ -557,39 +557,28 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initial check
     handleResize();
 
-    
     // Populate the season filter based on the data in statsData
-    const seasons = new Set();
+    const seasonSeasons = new Set();
 
-    console.log("debugStatsData: ", statsData);
     statsData.forEach(stat => {
         const date = new Date(stat.date);
         const year = date.getFullYear();
         const month = date.getMonth() + 1; // getMonth() returns 0-11
         let season = '';
 
-        console.log("debugStat: ", stat);
-        console.log("debugStatDate: ", stat.date);
-        console.log("debugDate: ", date);
-        console.log("debugYear: ", year);
-        console.log("debugMonth: ", month);
-
         if (month >= 1 && month <= 6) {
             season = `spring-${year}`;
-            console.log("season spring selected: ", season);
         } else if (month >= 8 && month <= 12) {
             season = `fall-${year}`;
-            console.log("season fall selected: ", season);
         }
 
         if (season) {
-            seasons.add(season);
-            console.log("season added: ", season);
+            seasonSeasons.add(season);
         }
     });
 
-    // Convert seasons set to an array and sort it to find the latest season
-    const sortedSeasons = Array.from(seasons).sort((a, b) => {
+    // Convert seasonSeasons set to an array and sort it to find the latest season
+    const sortedSeasonSeasons = Array.from(seasonSeasons).sort((a, b) => {
         const [seasonA, yearA] = a.split('-');
         const [seasonB, yearB] = b.split('-');
         if (yearA === yearB) {
@@ -598,17 +587,58 @@ document.addEventListener('DOMContentLoaded', function() {
         return yearB - yearA;
     });
 
-    // Add options to the season filter and games filter
-    sortedSeasons.forEach((season, index) => {
+    // Add options to the season filter
+    sortedSeasonSeasons.forEach((season, index) => {
         const option = document.createElement('option');
         option.value = season;
         option.textContent = season.charAt(0).toUpperCase() + season.slice(1).replace('-', ' ');
         seasonFilter.appendChild(option);
-        gamesFilter.appendChild(option.cloneNode(true));
 
         // Set the latest season as the selected option
         if (index === 0) {
             seasonFilter.value = season;
+        }
+    });
+
+    // Populate the games filter based on the data in gamesData
+    const gameSeasons = new Set();
+
+    gamesData.forEach(game => {
+        const date = new Date(game.date);
+        const year = date.getFullYear();
+        const month = date.getMonth() + 1; // getMonth() returns 0-11
+        let season = '';
+
+        if (month >= 1 && month <= 6) {
+            season = `spring-${year}`;
+        } else if (month >= 8 && month <= 12) {
+            season = `fall-${year}`;
+        }
+
+        if (season) {
+            gameSeasons.add(season);
+        }
+    });
+
+    // Convert gameSeasons set to an array and sort it to find the latest season
+    const sortedGameSeasons = Array.from(gameSeasons).sort((a, b) => {
+        const [seasonA, yearA] = a.split('-');
+        const [seasonB, yearB] = b.split('-');
+        if (yearA === yearB) {
+            return seasonA === 'fall' ? 1 : -1;
+        }
+        return yearB - yearA;
+    });
+
+    // Add options to the games filter
+    sortedGameSeasons.forEach((season, index) => {
+        const option = document.createElement('option');
+        option.value = season;
+        option.textContent = season.charAt(0).toUpperCase() + season.slice(1).replace('-', ' ');
+        gamesFilter.appendChild(option);
+
+        // Set the latest season as the selected option
+        if (index === 0) {
             gamesFilter.value = season;
         }
     });
@@ -620,6 +650,7 @@ document.addEventListener('DOMContentLoaded', function() {
     updateAssistsPieChart(seasonFilter.value);
     updateYellowCardsPieChart(seasonFilter.value);
     updateLineChart(seasonFilter.value);
+
 
 });
 
