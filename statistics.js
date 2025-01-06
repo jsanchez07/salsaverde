@@ -171,7 +171,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Initial display of all player stats
-    displayPlayerStats('all');
+   // displayPlayerStats('all');
 
     //best connection
     const assistCounts = {};
@@ -535,7 +535,7 @@ document.addEventListener('DOMContentLoaded', function() {
         updateLineChart(this.value);
     });
 
-    updateLineChart('all');
+    //updateLineChart('all');
 
     // Function to handle screen resize
     function handleResize() {
