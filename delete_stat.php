@@ -1,0 +1,52 @@
+<?php
+error_reporting(E_ALL);
+ini_set('display_errors', 'on');
+
+require('dbConfig.php');
+
+$con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
+if (!$con) {
+    die("Failed to connect to the database: " . mysqli_connect_error());
+}
+echo "<pre>";
+print_r($_POST);
+echo "</pre>";
+
+// Check if the form is submitted
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    // Retrieve and sanitize form inputs
+    //$statId = mysqli_real_escape_string($con, $_POST['stat_id']);
+    //$gameStat = mysqli_real_escape_string($con, $_POST['game_stat']);    
+    //$playerStat = mysqli_real_escape_string($con, $_POST['player_stat']);
+    //$stat = mysqli_real_escape_string($con, $_POST['stat']);
+    //$assistedBy = mysqli_real_escape_string($con, $_POST['assisted_by']);
+
+    // Combine date and time into a single datetime value
+    //echo "statID: ".$statId."<br>";
+    //echo "gameStat: ".$gameStat."<br>";
+    //echo "playerStat: ".$playerStat."<br>";
+    //echo "stat: ".$stat."<br>";
+    //echo "assistedBy: ".$assistedBy."<br>";
+
+
+
+    // Update data in the database
+   /* if($stat === '1') {
+        $sql = "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '$assistedBy')";
+    } else {
+        $sql = "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '0')";
+    }
+    if (mysqli_query($con, $sql)) {
+        // Redirect back to the admin page after successful update
+        echo "New record created successfully"; 
+        header("Location: admin.php");
+        exit();
+    } else {
+        echo "<pre>";
+        echo "Error: " . $sql . "<br>" . mysqli_error($con);
+        echo "</pre>";
+    }*/
+}
+
+mysqli_close($con);
+?>
