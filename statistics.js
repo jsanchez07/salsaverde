@@ -650,7 +650,7 @@ document.addEventListener('DOMContentLoaded', function() {
     updateGoalsPieChart(seasonFilter.value);
     updateAssistsPieChart(seasonFilter.value);
     updateYellowCardsPieChart(seasonFilter.value);
-    updateLineChart(seasonFilter.value);
+    updateLineChart(gamesFilter.value);
 
 
 });
