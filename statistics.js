@@ -205,7 +205,7 @@ document.addEventListener('DOMContentLoaded', function() {
      const parentForBestConnection = document.getElementById('best-connection-container');
      const bestConnectionElement = document.createElement('div');
      bestConnectionElement.textContent = `Best Connection: ${bestConnection} with ${maxAssists} assists`;
-     document.body.appendChild(bestConnectionElement);
+     parentForBestConnection.appendChild(bestConnectionElement);
 
     // Event listener for season filter
     seasonFilter.addEventListener('change', function() {
