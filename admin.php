@@ -306,18 +306,19 @@ ini_set('display_errors', 1);
             </div>
         </div>
 
-        <div id="stats-list-header">
+        <div id="manage-stats-list-header">
             <h2>Manage Stats</h2>
         </div>
 
-        <div id="stats-list">
+        <div id="manage-stats-list">
             <table id="stats-table" border="1">
                 <tr>
                     <th>Stat ID</th>
                     <th>Player Name</th>
-                    <th>Date</th>
+                    <th>Date and Time</th>
                     <th>Stat</th>
                     <th>Assisted By</th>
+                    <th>Action</th>
                 </tr>
                 <?php 
                 $statsAllQuery =    "SELECT g.stat_id, g.player_name, g.date, g.type_of_stat, t.player_name AS assist_player_name
@@ -339,16 +340,22 @@ ini_set('display_errors', 1);
                     echo "<td>".$row['date']."</td>";
                     if($row['type_of_stat'] == 1){
                         echo "<td>Goal</td>";
-                    } elseif($row['type_of_stat'] == 2){
-                        echo "<td>Penalty Kick</td>";
-                    } elseif($row['type_of_stat'] == 3){
+                    } else if($row['type_of_stat'] == 3){
                         echo "<td>Yellow Card</td>";
-                    } else {
+                    } else if($row['type_of_stat'] == 4){
                         echo "<td>Red Card</td>";
+                    } else {
+                        echo "<td>Unknown</td>";
                     }
                     echo "<td>".$row['assist_player_name']."</td>";
+                    echo "<td>
+                            <form action='delete_stat.php' method='POST' style='display:inline;'>
+                                <input type='hidden' name='stat_id' value='".$row['stat_id']."'>
+                                <input type='submit' value='Delete'>
+                            </form>
+                          </td>";
                     echo "</tr>";
-                } 
+                }
                 ?>
             </table>
         </div>
