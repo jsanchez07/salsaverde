@@ -86,31 +86,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    /* This is to set the filters to the latest season */
-    // Convert seasons set to an array and sort it to find the latest season
-     // Convert seasons set to an array and sort it to find the latest season
-     const sortedSeasons = Array.from(seasons).sort((a, b) => {
-        const [seasonA, yearA] = a.split('-');
-        const [seasonB, yearB] = b.split('-');
-        if (yearA === yearB) {
-            return seasonA === 'fall' ? 1 : -1;
-        }
-        return yearB - yearA;
-    });
-
-    // Set the latest season as the selected option
-    const latestSeason = sortedSeasons[0];
-    seasonFilter.value = latestSeason;
-    gamesFilter.value = latestSeason;
-
-    // Trigger the filtering logic based on the initially set option
-    displayPlayerStats(latestSeason);
-    displayGames(latestSeason);
-    updateGoalsPieChart(latestSeason);
-    updateAssistsPieChart(latestSeason);
-    updateYellowCardsPieChart(latestSeason);
-    updateLineChart(latestSeason);
-    
     // Process the statsData object
     statsData.forEach(stat => {
         const playerName = stat.player_name;
@@ -601,6 +576,31 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Initial check
     handleResize();
+
+    /* This is to set the filters to the latest season */
+     // Convert seasons set to an array and sort it to find the latest season
+     const sortedSeasons = Array.from(seasons).sort((a, b) => {
+        const [seasonA, yearA] = a.split('-');
+        const [seasonB, yearB] = b.split('-');
+        if (yearA === yearB) {
+            return seasonA === 'fall' ? 1 : -1;
+        }
+        return yearB - yearA;
+    });
+
+    // Set the latest season as the selected option
+    const latestSeason = sortedSeasons[0];
+    seasonFilter.value = latestSeason;
+    gamesFilter.value = latestSeason;
+
+    // Trigger the filtering logic based on the initially set option
+    displayPlayerStats(latestSeason);
+    displayGames(latestSeason);
+    updateGoalsPieChart(latestSeason);
+    updateAssistsPieChart(latestSeason);
+    updateYellowCardsPieChart(latestSeason);
+    updateLineChart(latestSeason);
+    
 
 });
 
