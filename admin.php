@@ -306,6 +306,53 @@ ini_set('display_errors', 1);
             </div>
         </div>
 
+        <div id="stats-list-header">
+            <h2>Manage Stats</h2>
+        </div>
+
+        <div id="stats-list">
+            <table id="stats-table" border="1">
+                <tr>
+                    <th>Stat ID</th>
+                    <th>Player Name</th>
+                    <th>Date</th>
+                    <th>Stat</th>
+                    <th>Assisted By</th>
+                </tr>
+                <?php
+                $statsAllQuery =    "SELECT g.stat_id, g.player_name, g.date, g.type_of_stat, t.player_name AS assist_player_name
+                                    FROM (
+                                        SELECT stats.stat_id, players.player_name, games.date, stats.type_of_stat, stats.assisted_by_player_id
+                                        FROM stats 
+                                        LEFT OUTER JOIN players ON (players.player_id = stats.player_id) 
+                                        LEFT OUTER JOIN games ON (stats.game_id = games.game_id)
+                                        WHERE players.status != '0'
+                                        )
+                                        AS g
+                                    LEFT OUTER JOIN players AS t ON g.assisted_by_player_id = t.player_id
+                                    ORDER BY g.date";
+                $statsAllResult = mysqli_query($con, $statsAllQuery);
+                while($row = mysqli_fetch_assoc($statsAllResult)) {
+                    echo "<tr>";
+                    echo "<td>".$row['stat_id']."</td>";
+                    echo "<td>".$row['player_name']."</td>";
+                    echo "<td>".$row['date']."</td>";
+                    if($row['type_of_stat'] == 1){
+                        echo "<td>Goal</td>";
+                    } elseif($row['type_of_stat'] == 2){
+                        echo "<td>Penalty Kick</td>";
+                    } elseif($row['type_of_stat'] == 3){
+                        echo "<td>Yellow Card</td>";
+                    } else {
+                        echo "<td>Red Card</td>";
+                    }
+                    echo "<td>".$row['assist_player_name']."</td>";
+                    echo "</tr>";
+                }
+                ?>
+            </table>
+        </div>
+
         <!----------------------------- Modal ------------------------------------------>
         <div id="edit-modal" class="modal" style="display:none">
             <div class="modal-content">
