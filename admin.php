@@ -319,7 +319,7 @@ ini_set('display_errors', 1);
                     <th>Stat</th>
                     <th>Assisted By</th>
                 </tr>
-                <?php
+                <?php /*
                 $statsAllQuery =    "SELECT g.stat_id, g.player_name, g.date, g.type_of_stat, t.player_name AS assist_player_name
                                     FROM (
                                         SELECT stats.stat_id, players.player_name, games.date, stats.type_of_stat, stats.assisted_by_player_id
@@ -348,7 +348,7 @@ ini_set('display_errors', 1);
                     }
                     echo "<td>".$row['assist_player_name']."</td>";
                     echo "</tr>";
-                }
+                } */
                 ?>
             </table>
         </div>
