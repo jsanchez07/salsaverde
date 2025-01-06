@@ -25,7 +25,7 @@ ini_set('display_errors', 1);
     }
 
 
-    $gamesQuery = "SELECT game_id, date, result, our_score, their_score, field from games ORDER BY date";
+    $gamesQuery = "SELECT game_id, date, result, our_score, their_score, field from games ORDER BY date DESC";
     $gamesResult = mysqli_query($con, $gamesQuery);
     $numGames = mysqli_num_rows($gamesResult);
 
@@ -161,7 +161,7 @@ ini_set('display_errors', 1);
                             <option value="" selected disabled>Select a game</option>
                             <?php
                             // Fetch game dates from the database
-                            $gamesQuery = "SELECT game_id, date FROM games ORDER BY date ASC";
+                            $gamesQuery = "SELECT game_id, date FROM games ORDER BY date DESC";
                             $gamesResult = mysqli_query($con, $gamesQuery);
                             while ($gamesRow = mysqli_fetch_assoc($gamesResult)) {
                                 echo "<option value='".$gamesRow['game_id']."'>".$gamesRow['date']."</option>";
