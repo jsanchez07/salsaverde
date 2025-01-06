@@ -561,6 +561,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Populate the season filter based on the data in statsData
     const seasons = new Set();
 
+    console.log("debugStatsData: ", statsData);
     statsData.forEach(stat => {
         const date = new Date(stat.date);
         const year = date.getFullYear();
@@ -569,12 +570,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (month >= 1 && month <= 6) {
             season = `spring-${year}`;
+            console.log("season spring selected: ", season);
         } else if (month >= 8 && month <= 12) {
             season = `fall-${year}`;
+            console.log("season fall selected: ", season);
         }
 
         if (season) {
             seasons.add(season);
+            console.log("season added: ", season);
         }
     });
 
