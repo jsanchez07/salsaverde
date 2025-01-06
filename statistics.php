@@ -116,8 +116,8 @@
     <script>
         var gamesData = <?php echo $gamesJson; ?>;
         var statsData = <?php echo $statsJson; ?>;
-        console.log(gamesData);
-        console.log(statsData);
+        //console.log(gamesData);
+        //console.log(statsData);
     </script>
 
 <body>

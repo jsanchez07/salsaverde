@@ -101,8 +101,6 @@ ini_set('display_errors', 1);
                 <select id="filter-date-range">
                     <option value="all">All Dates</option>
                     <?php
-                    // TODO: Only have the latest season and not the two seasons of a new year
-                    // Fetch unique years from the games table
                     $yearsQuery = "SELECT DISTINCT YEAR(date) as game_year FROM games ORDER BY game_year";
                     $yearsResult = mysqli_query($con, $yearsQuery);
                     while ($yearRow = mysqli_fetch_assoc($yearsResult)) {

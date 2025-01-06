@@ -142,6 +142,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
+    console.log("playerStats: ", playerStats);
     // Sort player names alphabetically, with "Own Goal" at the end
     const playerNames = Object.keys(playerStats).sort((a, b) => {
         if (a === "Own Goal") return 1;
