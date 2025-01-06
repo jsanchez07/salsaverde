@@ -35,6 +35,7 @@ document.addEventListener('DOMContentLoaded', function() {
    // Optionally, you can display the gamesStats data in the HTML table
    function displayGames(season) {
         // Clear the existing table rows
+        console.log("what season triggered", season);
         gamesTable.innerHTML = `
             <tr>
                 <th>Date</th>
@@ -58,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Initial display of all games
-    displayGames('all');
+    //displayGames('all');
 
     // Event listener for games filter
     gamesFilter.addEventListener('change', function() {
