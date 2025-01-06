@@ -43,7 +43,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         echo "<pre>";
         echo "Error: " . $sql . "<br>" . mysqli_error($con);
         echo "</pre>";
-    }*/
+    }
 }
 
 mysqli_close($con);
