@@ -70,7 +70,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const playerName = stat.player_name;
         const assistedByName = stat.assist_player_name;
         const gameSeason = getSeason(gamesStats[stat.game_id].date);
-        console.log("gameSeason: ", gameSeason);
 
         if (!playerStats[playerName]) {
             playerStats[playerName] = {
@@ -343,7 +342,6 @@ document.addEventListener('DOMContentLoaded', function() {
         };
 
         if(window.matchMedia("(max-width: 1024px)").matches){
-            ///console.log("Screen width is under 1024px in creation function");
             config.options.aspectRatio = 0.7;
         }
 
@@ -454,8 +452,8 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
 
-        console.log("labels: ", labels);
-        console.log("data: ", data);    
+        //console.log("labels: ", labels);
+        //console.log("data: ", data);    
 
         const chartData = {
             labels: labels,
@@ -540,7 +538,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // Function to handle screen resize
     function handleResize() {
         if (window.matchMedia("(max-width: 1024px)").matches) {
-            console.log("Screen width is under 1024px");
             window.lineChart.options.aspectRatio = 1;
             window.lineChart.update();
             window.playerStatsChart.options.aspectRatio = 0.5;
@@ -549,8 +546,7 @@ document.addEventListener('DOMContentLoaded', function() {
             window.playerAssistsChart.update();
             // Add your code here to handle the screen resize
         } else {
-            console.log("Screen width is 1024px or more");
-            // Add your code here to handle the screen resize
+
         }
     }
 
