@@ -557,8 +557,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initial check
     handleResize();
 
+    
     // Populate the season filter based on the data in statsData
-    // to make sure that the season filter only contains the seasons that have stats
     const seasons = new Set();
 
     statsData.forEach(stat => {
@@ -578,8 +578,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    /* This is to set the filters to the latest season */
-     // Convert seasons set to an array and sort it to find the latest season
+    // Convert seasons set to an array and sort it to find the latest season
     const sortedSeasons = Array.from(seasons).sort((a, b) => {
         const [seasonA, yearA] = a.split('-');
         const [seasonB, yearB] = b.split('-');
@@ -595,7 +594,7 @@ document.addEventListener('DOMContentLoaded', function() {
         option.value = season;
         option.textContent = season.charAt(0).toUpperCase() + season.slice(1).replace('-', ' ');
         seasonFilter.appendChild(option);
-        //gamesFilter.appendChild(option.cloneNode(true));
+        gamesFilter.appendChild(option.cloneNode(true));
 
         // Set the latest season as the selected option
         if (index === 0) {
