@@ -11,6 +11,7 @@ ini_set('display_errors', 1);
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="others.css">
     <script src="scripts.js" defer></script>
+    <script src="admin.js" defer></script>
 
     <?php
     error_reporting(E_ALL);
@@ -33,7 +34,55 @@ ini_set('display_errors', 1);
     $playersResult = mysqli_query($con, $playersQuery);
     $numPlayers = mysqli_num_rows($playersResult);
 
+    $seasonsQuery = "
+    SELECT DISTINCT 
+        CASE 
+            WHEN MONTH(date) BETWEEN 1 AND 6 THEN CONCAT('spring-', YEAR(date))
+            WHEN MONTH(date) BETWEEN 8 AND 12 THEN CONCAT('fall-', YEAR(date))
+        END AS season
+    FROM games
+    WHERE MONTH(date) BETWEEN 1 AND 6 OR MONTH(date) BETWEEN 8 AND 12
+    ORDER BY season DESC";
+    $seasonsResult = mysqli_query($con, $seasonsQuery);
+
+    $statsAllQuery =    "SELECT g.stat_id, g.player_name, g.game_id, g.date, g.type_of_stat, t.player_name AS assist_player_name
+    FROM (
+        SELECT stats.stat_id, players.player_name, stats.game_id, games.date, stats.type_of_stat, stats.assisted_by_player_id
+        FROM stats 
+        LEFT OUTER JOIN players ON (players.player_id = stats.player_id) 
+        LEFT OUTER JOIN games ON (stats.game_id = games.game_id)
+        )
+        AS g
+    LEFT OUTER JOIN players AS t ON g.assisted_by_player_id = t.player_id
+    ORDER BY g.date DESC";
+
+    $statsAllResult = mysqli_query($con, $statsAllQuery);
+
+    //Put games data into an array
+    $gamesData = array();
+    while ($row = mysqli_fetch_assoc($gamesResult)) {
+        $gamesData[] = $row;
+    }
+
+    // Fetch the results into an array
+    $statsData = array();
+    while ($row = mysqli_fetch_assoc($statsAllResult)) {
+        $statsData[] = $row;
+    }
+
+    // Convert the results into a JSON object
+    $statsJson = json_encode($statsData);
+    $gamesJson = json_encode($gamesData);
+
     ?>
+<script>
+    // Pass the JSON object to JavaScript
+    const statsData = <?php echo $statsJson; ?>;
+    console.log('statsData: ', statsData);
+
+    const gamesData = <?php echo $gamesJson; ?>;
+    console.log('gamesData: ', gamesData);
+</script>
 </head>
 <body>
     <nav class="side-menu">
@@ -96,17 +145,14 @@ ini_set('display_errors', 1);
             <div id="games-list-header">
                 <h1>List of Games</h1>
             </div>
-            <div id="filter-date-range-container">
-                <label for="filter-date-range">Filter by Date:</label>
-                <select id="filter-date-range">
+            <div id="games-filter-date-range-container">
+                <label for="games-filter-date-range">Filter by Date:</label>
+                <select id="games-filter-date-range">
                     <option value="all">All Dates</option>
                     <?php
-                    $yearsQuery = "SELECT DISTINCT YEAR(date) as game_year FROM games ORDER BY game_year";
-                    $yearsResult = mysqli_query($con, $yearsQuery);
-                    while ($yearRow = mysqli_fetch_assoc($yearsResult)) {
-                        $year = $yearRow['game_year'];
-                        echo "<option value='spring-$year'>Spring $year</option>";
-                        echo "<option value='fall-$year'>Fall $year</option>";
+                    while ($seasonRow = mysqli_fetch_assoc($seasonsResult)) {
+                        $season = $seasonRow['season'];
+                        echo "<option value='$season'>" . ucfirst(str_replace('-', ' ', $season)) . "</option>";
                     }
                     ?>
                 </select>
@@ -123,27 +169,6 @@ ini_set('display_errors', 1);
                     <th>Field</th>
                     <th>Action</th>
                 </tr>
-            <?php 
-            while($row = mysqli_fetch_assoc($gamesResult)) {
-                echo "<tr>";
-                echo "<td>".$row['game_id']."</td>";
-                echo "<td>".$row['date']."</td>";
-                if($row['result'] == 3){
-                    echo "<td>Win</td>";
-                } elseif($row['result'] == 1){
-                    echo "<td>Draw</td>";
-                } else {
-                    echo "<td>Loss</td>";
-                }
-                echo "<td>".$row['our_score']."</td>";
-                echo "<td>".$row['their_score']."</td>";
-                echo "<td>".$row['field']."</td>";
-                echo "<td><button class='edit-button' data-game-id='".$row['game_id']."' data-date='".$row['date']."'
-                      data-our-score='".$row['our_score']."' data-their-score='".$row['their_score']."' data-field='".$row['field']."'>
-                      Edit</button></td>";
-                echo "</tr>";
-            }
-            ?>
             </table>
             </div>
             
@@ -216,36 +241,6 @@ ini_set('display_errors', 1);
                 </form>
             </div>
 
-            <?php 
-            $statsAllQuery =    "SELECT g.stat_id, g.player_name, g.date, g.type_of_stat, t.player_name AS assist_player_name
-                                FROM (
-                                    SELECT stats.stat_id, players.player_name, games.date, stats.type_of_stat, stats.assisted_by_player_id
-                                    FROM stats 
-                                    LEFT OUTER JOIN players ON (players.player_id = stats.player_id) 
-                                    LEFT OUTER JOIN games ON (stats.game_id = games.game_id)
-                                    WHERE players.status != '0'
-                                    )
-                                    AS g
-                                LEFT OUTER JOIN players AS t ON g.assisted_by_player_id = t.player_id
-                                ORDER BY g.date";
-            $statsAllResult = mysqli_query($con, $statsAllQuery);
-
-            // Fetch the results into an array
-            $statsData = array();
-            while ($row = mysqli_fetch_assoc($statsAllResult)) {
-                $statsData[] = $row;
-            }
-
-            // Convert the results into a JSON object
-            $statsJson = json_encode($statsData);
-
-            ?>
-            <script>
-                // Pass the JSON object to JavaScript
-                const statsData = <?php echo $statsJson; ?>;
-                console.log(statsData);
-            </script>
-
             <div id="stats-list-header">
                 <h1>Player Stats</h1>
             </div>
@@ -261,6 +256,37 @@ ini_set('display_errors', 1);
                 </table>
             </div>
 
+        <div id="manage-stats-big-container">
+            <div id="manage-stats-list-header">
+                <h2>Manage Stats</h2>
+            </div>
+
+            <div id="manage-stats-filter-game-container">
+                    <label for="manage-stats-filter-game">Filter by Game:</label>
+                    <select id="manage-stats-filter-game">
+                        <option value="all">All Games</option>
+                        <?php /*
+                        foreach ($gamesData as $game) {
+                            echo "<option value='{$game['game_id']}'>Date: {$game['date']}</option>";
+                        }*/
+                        ?>
+                    </select>
+            </div>
+            
+            <div id="manage-stats-list">
+                <table id="manage-stats-table" border="1">
+                    <tr>
+                        <th>Stat ID</th>
+                        <th>Player Name</th>
+                        <th>Date</th>
+                        <th>Stat</th>
+                        <th>Assisted By</th>
+                        <th>Action</th>
+                    </tr>
+                    
+                </table>
+            </div>
+        </div>
         <div id="manage-players">
             <h1>Manage Players</h1>
             <div id="add-player-form">
@@ -305,61 +331,6 @@ ini_set('display_errors', 1);
             
             </div>
         </div>
-
-        <div id="manage-stats-list-header">
-            <h2>Manage Stats</h2>
-        </div>
-
-        <div id="manage-stats-list">
-            <table id="stats-table" border="1">
-                <tr>
-                    <th>Stat ID</th>
-                    <th>Player Name</th>
-                    <th>Date and Time</th>
-                    <th>Stat</th>
-                    <th>Assisted By</th>
-                    <th>Action</th>
-                </tr>
-                <?php 
-                $statsAllQuery =    "SELECT g.stat_id, g.player_name, g.date, g.type_of_stat, t.player_name AS assist_player_name
-                                    FROM (
-                                        SELECT stats.stat_id, players.player_name, games.date, stats.type_of_stat, stats.assisted_by_player_id
-                                        FROM stats 
-                                        LEFT OUTER JOIN players ON (players.player_id = stats.player_id) 
-                                        LEFT OUTER JOIN games ON (stats.game_id = games.game_id)
-                                        WHERE players.status != '0'
-                                        )
-                                        AS g
-                                    LEFT OUTER JOIN players AS t ON g.assisted_by_player_id = t.player_id
-                                    ORDER BY g.date DESC";
-                $statsAllResult = mysqli_query($con, $statsAllQuery);
-                while($row = mysqli_fetch_assoc($statsAllResult)) {
-                    echo "<tr>";
-                    echo "<td>".$row['stat_id']."</td>";
-                    echo "<td>".$row['player_name']."</td>";
-                    echo "<td>".$row['date']."</td>";
-                    if($row['type_of_stat'] == 1){
-                        echo "<td>Goal</td>";
-                    } else if($row['type_of_stat'] == 3){
-                        echo "<td>Yellow Card</td>";
-                    } else if($row['type_of_stat'] == 4){
-                        echo "<td>Red Card</td>";
-                    } else {
-                        echo "<td>Unknown</td>";
-                    }
-                    echo "<td>".$row['assist_player_name']."</td>";
-                    echo "<td>
-                            <form action='delete_stat.php' method='POST' style='display:inline;'>
-                                <input type='hidden' name='stat_id' value='".$row['stat_id']."'>
-                                <input type='submit' value='Delete'>
-                            </form>
-                          </td>";
-                    echo "</tr>";
-                }
-                ?>
-            </table>
-        </div>
-
         <!----------------------------- Modal ------------------------------------------>
         <div id="edit-modal" class="modal" style="display:none">
             <div class="modal-content">

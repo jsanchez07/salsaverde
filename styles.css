@@ -97,12 +97,20 @@ main {
     z-index: -1; /* Ensure the background is behind other content */
 }
 
-#filter-date-range-container {
+#games-filter-date-range-container {
     display: flex;
     justify-content: center;
     margin: 20px 0 20px 0;
     gap: 20px;
     font-size: 1.5rem;
+}
+
+#manage-stats-big-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin: 20px 0 20px 0;
 }
 
 .modal {
