@@ -19,12 +19,20 @@
 
         // Delete the game entry from the database
         $sql = "DELETE FROM games WHERE game_id = '$game_id'";
+        $statsSql = "DELETE FROM stats WHERE game_id = '$game_id'";
 
         if (mysqli_query($con, $sql)) {
+            echo "Record deleted successfully";
+        } else {
+            echo "Error: " . $sql . "<br>" . mysqli_error($con);
+        }
+
+        if (mysqli_query($con, $statsSql)) {
+            echo "Record also delete from stats successfully";
             header("Location: admin.php");
             exit();
         } else {
-            echo "Error: " . $sql . "<br>" . mysqli_error($con);
+            echo "Error: " . $statsSql . "<br>" . mysqli_error($con);
         }
     }
 
