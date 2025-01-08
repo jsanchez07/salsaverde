@@ -147,15 +147,22 @@
                 <div id="all-stats-filter-container" class="big-container">
                     <div id="stats-and-first-chart">
                         <div id="player-total-stats-container">
-                            <table id="player-total-stats">
-                                <tr cellspacing="1">
-                                    <th>Player Name</th>
-                                    <th>Goals</th>
-                                    <th>Assists</th>
-                                    <th>Yellow Cards</th>
-                                    <th>Red Cards</th>
-                                </tr>
-                            </table>
+                            <div id = "just-player-total-stats">
+                                <table id="player-total-stats">
+                                    <thead>
+                                        <tr cellspacing="1">
+                                            <th data-sort="player_name">Player Name</th>
+                                            <th data-sort="goals">Goals</th>
+                                            <th data-sort="assists">Assists</th>
+                                            <th data-sort="yellow_cards">Yellow Cards</th>
+                                            <th data-sort="red_cards">Red Cards</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                    </tbody>
+                                </table>
+                            </div>    
                         </div>
                     <!-- Canvas for all charts Chart -->
                         <div id="goal-chart-container" class="chart-container">

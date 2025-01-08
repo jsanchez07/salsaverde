@@ -6,6 +6,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const gamesFilter = document.getElementById('games-filter-date-range');
     const manageStatsTable = document.getElementById('manage-stats-table');
     const gamesTable = document.getElementById('games_table');
+    const addGameForm = document.getElementById('add-game');
+    const errorMessage = document.getElementById('error-message');
+
 
      /*************************************** MANAGE STATS DATA  ************************************/
     //populate the filter options for the Manage Stats Table
@@ -26,10 +29,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     //Filter by game function for the Manage Stats Table
     function filterStatsByGame(gameId) {
-        console.log('gameId', gameId);
         // Clear the existing table rows
         const rows = manageStatsTable.getElementsByTagName('tr');
-        console.log('rows', rows);
         for (let i = rows.length - 1; i > 0; i--) {
             //if(rows[i].game_id !== gameId) {
             manageStatsTable.deleteRow(i);
@@ -74,8 +75,28 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+
+    // Function to get the latest game ID from statsData
+    function getLatestGameID() {
+        let latestDate = null;
+        let latestGameID = null;
+        statsData.forEach(stat => {
+            const gameDate = new Date(stat.date);
+            if (!latestDate || gameDate > latestDate) {
+                latestDate = gameDate;
+                latestGameID = stat.game_id;
+            }
+        });
+        return latestGameID;
+    }
+
+    // getting latest game id to populate the filter
+    const latestGameID = getLatestGameID();
+
+
     //Initial display of all stats
-    filterStatsByGame('all');
+    filterStatsByGame(latestGameID);
+    manageStatsFilterGame.value = latestGameID;
 
     /*************************************** GAME DATA  *************************************/
      //process the gameData object
@@ -97,7 +118,7 @@ document.addEventListener('DOMContentLoaded', function() {
             season: getSeason(gameDate)
         };
     });
-   
+    
    // Optionally, you can display the gamesStats data in the HTML table
    function displayGames(season) {
         // Clear the existing table rows
@@ -132,27 +153,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 editButton.setAttribute('data-their-score', gamesStats[gameID].their_score);
                 editButton.setAttribute('data-field', gamesStats[gameID].field);
                 actionCell.appendChild(editButton);
-
             }
         }
-    }
 
-    // Initial display of all games
-    displayGames('all');
-
-    // Event listener for games filter
-    gamesFilter.addEventListener('change', function() {
-        displayGames(this.value);
-    });
-
-    /************************************* EDIT GAME MODAL  *************************************/
+        /***************** EDIT GAME MODAL INSIDE DISPLAYGAMES()  *****************/
         const editButtons = document.querySelectorAll('.edit-button');
         const modal = document.getElementById('edit-modal');
         const closeModal = document.querySelector('.modal .close');
-    
+
         editButtons.forEach(button => {
             button.addEventListener('click', function() {
-
                 const gameId = this.getAttribute('data-game-id');
                 const gameDateTotal = this.getAttribute('data-date');
                 const gameDate = gameDateTotal.split(' ')[0];
@@ -187,22 +197,75 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('edit_our_score').value = gameOurScore;
                 document.getElementById('edit_their_score').value = gameTheirScore;
                 document.getElementById('edit_field').value = gameField;
-                      
+                    
                 modal.style.display = 'block';
             });
         });
-    
         closeModal.addEventListener('click', function() {
             modal.style.display = 'none';
         });
-    
+
         window.addEventListener('click', function(event) {
             if (event.target == modal) {
                 modal.style.display = 'none';
             }
         });
 
+    }
 
+    // Function to get the latest date from gamesStats
+    function getLatestSeasonForGamesFilter() {
+        let latestDate = null;
+        for (const gameID in gamesStats) {
+            const gameDate = new Date(gamesStats[gameID].date);
+            if (!latestDate || gameDate > latestDate) {
+                latestDate = gameDate;
+            }
+        }
+
+        const theSeason = getSeason(latestDate);
+        return theSeason;
+    }
+
+    const addGameSelect = document.getElementById('date');
+
+    addGameSelect.addEventListener('change', function() {
+        const dateInput = document.getElementById('date').value;
+        console.log('selectedDate: ', dateInput);
+        // Print out all the dates in gamesStats
+        console.log('All game dates in gamesStats:');
+        for (const gameID in gamesStats) {
+            console.log(gamesStats[gameID].date);
+    }
+    const duplicateGame = Object.values(gamesStats).find(game => game.date.split(' ')[0]  === dateInput);
+    console.log('Duplicate Game:', duplicateGame);
+    });
+    // Intercept form submission
+    addGameSelect.addEventListener('submit', function(event) {
+        const dateInput = document.getElementById('date').value;
+        const duplicateGame = Object.values(gamesStats).find(game => game.date.split(' ')[0] === dateInput);
+        console.log('Duplicate Game:', duplicateGame);
+
+        if (duplicateGame) {
+            event.preventDefault();
+            errorMessage.textContent = 'Error: A game with the same date already exists.';
+            errorMessage.style.display = 'block';
+        }
+    });
+
+    // Example usage of getLatestGameDate
+    const latestSeasonGames = getLatestSeasonForGamesFilter();
+    //console.log('Latest Season:', latestSeasonGames);
+
+    // Initial display of all games
+    displayGames(latestSeasonGames);
+    gamesFilter.value = latestSeasonGames;
+
+    // Event listener for games filter
+    gamesFilter.addEventListener('change', function() {
+        displayGames(this.value);
+    });
+        
 
     /************************************ ADD STATS AREA  *************************************/
     // Show and populate player names dropdown when "goal" is selected
