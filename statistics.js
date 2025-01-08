@@ -4,12 +4,20 @@ document.addEventListener('DOMContentLoaded', function() {
     const seasonFilter = document.getElementById('season-filter');
     const gamesFilter = document.getElementById('games-filter');
     const statsTableStats = document.getElementById('player-total-stats');
+    const playerTotalStatsTbody = statsTableStats.querySelector('tbody');
     const gamesTable = document.getElementById('games-data');
     const goalsCtx = document.getElementById('player-goals-chart').getContext('2d');
     const assistsCtx = document.getElementById('player-assists-chart').getContext('2d');
     const yellowCardsCtx = document.getElementById('player-yellow-cards-chart').getContext('2d');
     const lineChartCtx = document.getElementById('game-stats-line-chart').getContext('2d');
 
+    
+    let currentSortColumn = null;
+    let currentSortOrder = 'asc';
+
+   
+
+   
 
     //process the gameData object
     gamesData.forEach(game => {
@@ -130,21 +138,14 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Function to display player stats based on the selected season
-    function displayPlayerStats(season) {
+    function displayPlayerStats(season, sortColumn = 'player_name', sortOrder = 'asc') {
         // Clear the existing table rows
-        statsTableStats.innerHTML = `
-            <tr>
-                <th>Player Name</th>
-                <th>Goals</th>
-                <th>Assists</th>
-                <th>Yellow Cards</th>
-                <th>Red Cards</th>
-            </tr>
-        `;
+        playerTotalStatsTbody.innerHTML = '';
 
-        playerNames.forEach(player => {
+        // Get the player stats for the selected season
+        const playerStatsArray = playerNames.map(player => {
             let goals, assists, yellowCards, redCards;
-    
+
             if (season === 'all') {
                 goals = playerStats[player].total_goals;
                 assists = playerStats[player].total_assists;
@@ -156,18 +157,46 @@ document.addEventListener('DOMContentLoaded', function() {
                 yellowCards = playerStats[player].seasons[season]?.yellow_cards || 0;
                 redCards = playerStats[player].seasons[season]?.red_cards || 0;
             }
-    
-            // Only insert the row if the player has any stats
-            if (goals > 0 || assists > 0 || yellowCards > 0 || redCards > 0) {
-                const row = statsTableStats.insertRow();
-                row.insertCell(0).textContent = player;
-                row.insertCell(1).textContent = goals;
-                row.insertCell(2).textContent = assists;
-                row.insertCell(3).textContent = yellowCards;
-                row.insertCell(4).textContent = redCards;
+
+            return { player_name: player, goals, assists, yellow_cards: yellowCards, red_cards: redCards };
+        });
+
+        // Sort the player stats array
+        playerStatsArray.sort((a, b) => {
+            if (a[sortColumn] < b[sortColumn]) return sortOrder === 'asc' ? -1 : 1;
+            if (a[sortColumn] > b[sortColumn]) return sortOrder === 'asc' ? 1 : -1;
+            return 0;
+        });
+
+        // Populate the table with sorted player stats
+        playerStatsArray.forEach(player => {
+            if (player.goals > 0 || player.assists > 0 || player.yellow_cards > 0 || player.red_cards > 0) {
+                const row = playerTotalStatsTbody.insertRow();
+                row.insertCell(0).textContent = player.player_name;
+                row.insertCell(1).textContent = player.goals;
+                row.insertCell(2).textContent = player.assists;
+                row.insertCell(3).textContent = player.yellow_cards;
+                row.insertCell(4).textContent = player.red_cards;
             }
         });
     }
+
+    // Event listener for table headers
+    statsTableStats.querySelectorAll('th').forEach(th => {
+        th.addEventListener('click', function() {
+            const column = this.getAttribute('data-sort');
+            if (currentSortColumn === column) {
+                currentSortOrder = currentSortOrder === 'desc' ? 'asc' : 'desc';
+            } else {
+                currentSortColumn = column;
+                currentSortOrder = 'desc';
+            }
+            displayPlayerStats(document.getElementById('season-filter').value, currentSortColumn, currentSortOrder);
+        });
+    });
+
+    // Initial population of the player stats table
+    displayPlayerStats('all');
 
     // Initial display of all player stats
    // displayPlayerStats('all');

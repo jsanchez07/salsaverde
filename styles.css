@@ -228,17 +228,45 @@ main {
     border-spacing: 0;
 }
 
+
+#player-total-stats thead {
+    display: flex;
+    flex-direction: row;
+    overflow: auto;
+    width: 450px;
+}
+
+#player-total-stats tbody {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    width: 450px;
+}
+
+#player-total-stats tbody tr {
+    display: flex;
+    flex-direction: row;
+    width: 450px;
+}
+
 #player-total-stats th {
     padding: 5px;
     text-align: center;
     background-color: #228B22;
     color: white;
     border: 2px solid white; /* Simulate cellspacing with border */
+    width: 79px;
+    cursor: pointer;
 }
 
-#player-total-stats td {
+
+#player-total-stats tbody td{
+    display: flex;
     padding: 5px;
     text-align: center;
+    width: 79px;
+    justify-content: center;
+    flex-direction: column;
 }
 
 #player-total-stats td:nth-child(1) {
@@ -936,7 +964,17 @@ footer p {
     #assists-and-yellow-cards-chart {  
         margin: -60px 0 20px 0;
     }
+    #player-total-stats thead {
+        width: 388px;
+    }
 
+    #player-total-stats tbody {
+        width: 388px;
+    }
+
+    #player-total-stats tbody tr {
+        width: 388px;
+    }
     #player-total-stats-container, #games-data-table-container {
         width: 100%;
     }
