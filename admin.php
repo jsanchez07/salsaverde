@@ -141,6 +141,7 @@ ini_set('display_errors', 1);
                         <input id="add-game-submit" type="submit" value="Submit">
                     </div>
                 </form>
+                <div id="add-game-error-message" style="color: red; display: none;"></div>
             </div>
             <div id="games-list-header">
                 <h1>List of Games</h1>
