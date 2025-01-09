@@ -11,9 +11,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const yellowCardsCtx = document.getElementById('player-yellow-cards-chart').getContext('2d');
     const lineChartCtx = document.getElementById('game-stats-line-chart').getContext('2d');
 
-    
-
-
 
     //process the gameData object
     gamesData.forEach(game => {
@@ -244,7 +241,113 @@ document.addEventListener('DOMContentLoaded', function() {
         updateAssistsPieChart(this.value);
         updateYellowCardsPieChart(this.value);
     });
-    // Function to update the pie chart based on the selected season
+
+    const modal = document.getElementById('individualModal');
+    const closeModal = document.querySelector('.modal .close');
+
+    /**************** INDIVIDUAL MODAL ********************/
+    function showIndividualModal(label){
+    
+        // Get the selected season from the season-filter
+        const seasonFilter = document.getElementById('season-filter');
+        const selectedSeason = seasonFilter.value;
+
+        // Get the player's stats from playerStats for the selected season
+        let playerStatsData;
+
+        if (selectedSeason === 'all') {
+            playerStatsData = playerStats[label];
+        } else {
+            playerStatsData = playerStats[label].seasons[selectedSeason];
+        }
+
+        if (playerStatsData) {
+            
+            const modalContent = modal.querySelector('.modal-content');
+            
+            // Clear previous content
+            modalContent.innerHTML = '';
+
+            const closeBtn = document.createElement('span');
+            closeBtn.classList.add('close');
+            closeBtn.innerHTML = '&times;';
+            closeBtn.addEventListener('click', function() {
+                modal.style.display = 'none';
+            }
+            );
+            modalContent.appendChild(closeBtn);
+
+            // Add player stats to the modal content
+            const playerName = document.createElement('h2');
+            playerName.textContent = label;
+            modalContent.appendChild(playerName);
+
+            const infoContainer = document.createElement('div');
+            infoContainer.classList.add('modal-player-info');
+            modalContent.appendChild(infoContainer);
+
+            const image = document.createElement('img');
+            labelImg = label.replace(' ', '_');
+            image.src = `roster/${labelImg}.jpg`;
+            image.onerror = function() {
+                this.src = 'roster/Default.jpg';
+            };
+            infoContainer.appendChild(image);
+
+            const pContainer = document.createElement('div');
+            pContainer.classList.add('modal-player-stats');
+            infoContainer.appendChild(pContainer);
+
+            const indPContainerGoals = document.createElement('div');
+            indPContainerGoals.classList.add('individual-stats');
+            pContainer.appendChild(indPContainerGoals);
+
+            const goals = document.createElement('p');
+            goals.textContent = `Goals: ${playerStatsData.goals}`;
+            indPContainerGoals.appendChild(goals);
+
+            const indPContainerAssists = document.createElement('div');
+            indPContainerAssists.classList.add('individual-stats');
+            pContainer.appendChild(indPContainerAssists);
+
+            const assists = document.createElement('p');
+            assists.textContent = `Assists: ${playerStatsData.assists}`;
+            indPContainerAssists.appendChild(assists);
+
+            const indPContainerYellows = document.createElement('div');
+            indPContainerYellows.classList.add('individual-stats');
+            pContainer.appendChild(indPContainerYellows);
+
+            const yellowCards = document.createElement('p');
+            yellowCards.textContent = `Yellow Cards: ${playerStatsData.yellow_cards}`;
+            indPContainerYellows.appendChild(yellowCards);
+
+            const indPContainerReds = document.createElement('div');
+            indPContainerReds.classList.add('individual-stats');
+            pContainer.appendChild(indPContainerReds);
+
+            const redCards = document.createElement('p');
+            redCards.textContent = `Red Cards: ${playerStatsData.red_cards}`;
+            pContainer.appendChild(redCards);
+
+            if(selectedSeason === 'all'){
+                goals.textContent = `Total Goals: ${playerStatsData.total_goals}`;
+                assists.textContent = `Total Assists: ${playerStatsData.total_assists}`;
+                yellowCards.textContent = `Total Yellow Cards: ${playerStatsData.total_yellow_cards}`;
+                redCards.textContent = `Total Red Cards: ${playerStatsData.total_red_cards}`;
+            }
+            
+
+            // Show the modal
+            modal.style.display = 'flex';
+
+        } else {
+            console.log("No stats found for player: ", label);
+        }
+    
+    }
+
+// Function to update the pie chart based on the selected season
     function updateGoalsPieChart(season) {
         const labels = [];
         const data = [];
@@ -279,7 +382,10 @@ document.addEventListener('DOMContentLoaded', function() {
             data: chartData,
             options: {
                 responsive: true,
-                
+                'onClick' : function (evt, item) {
+                        var label = this.data.labels[item[0].index];
+                        showIndividualModal(label);
+                    },
                 plugins: {
                     legend: {
                         position: 'top',
@@ -287,6 +393,14 @@ document.addEventListener('DOMContentLoaded', function() {
                             font: {
                                 size: 17,//change the size of the labels
                             }
+                        },
+                        onClick: function(evt, legendItem, legend) {
+                            const index = legendItem.index;
+                            const label = legend.chart.data.labels[index];
+                            const value = legend.chart.data.datasets[0].data[index];
+        
+                            // Call a custom function with the label
+                            showIndividualModal(label);
                         }
                     },
                     title: {
@@ -311,6 +425,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Create a new chart instance
         window.playerStatsChart = new Chart(goalsCtx, config);
+
+        
     }
     // Function to update the assists pie chart based on the selected season
     function updateAssistsPieChart(season) {
@@ -350,6 +466,10 @@ document.addEventListener('DOMContentLoaded', function() {
             data: chartData,
             options: {
                 responsive: true,
+                'onClick' : function (evt, item) {
+                        var label = this.data.labels[item[0].index];
+                        showIndividualModal(label);
+                    },
                 aspectRatio: 1,
                 plugins: {
                     legend: {
@@ -358,6 +478,14 @@ document.addEventListener('DOMContentLoaded', function() {
                             font: {
                                 size: 17,//change the size of the labels
                             }
+                        },
+                        onClick: function(evt, legendItem, legend) {
+                            const index = legendItem.index;
+                            const label = legend.chart.data.labels[index];
+                            const value = legend.chart.data.datasets[0].data[index];
+        
+                            // Call a custom function with the label
+                            showIndividualModal(label);
                         }
                     },
                     title: {
@@ -434,6 +562,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     },
                 },
                 responsive: true,
+                'onClick' : function (evt, item) {
+                        var label = this.data.labels[item[0].index];
+                        showIndividualModal(label);
+                    },
                 plugins: {
                     legend: {
                         position: 'top',
@@ -459,9 +591,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Initial display of the pie charts
-    updateGoalsPieChart('all');
-    updateAssistsPieChart('all');
-    updateYellowCardsPieChart('all');
+    //updateGoalsPieChart('all');
+    //updateAssistsPieChart('all');
+    //updateYellowCardsPieChart('all');
 
     // Function to update the line chart based on the season
     function updateLineChart(season) {
@@ -570,10 +702,10 @@ document.addEventListener('DOMContentLoaded', function() {
         if (window.matchMedia("(max-width: 1024px)").matches) {
             //window.lineChart.options.aspectRatio = 1;
             //window.lineChart.update();
-            window.playerStatsChart.options.aspectRatio = 0.5;
-            window.playerStatsChart.update();
-            window.playerAssistsChart.options.aspectRatio = 0.7;
-            window.playerAssistsChart.update();
+            //window.playerStatsChart.options.aspectRatio = 0.5;
+            //window.playerStatsChart.update();
+            //window.playerAssistsChart.options.aspectRatio = 0.7;
+            //window.playerAssistsChart.update();
             // Add your code here to handle the screen resize
         } else {
 
@@ -679,8 +811,7 @@ document.addEventListener('DOMContentLoaded', function() {
     updateAssistsPieChart(seasonFilter.value);
     updateYellowCardsPieChart(seasonFilter.value);
     updateLineChart(gamesFilter.value);
-
-
+    
 });
 
  

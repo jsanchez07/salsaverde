@@ -180,6 +180,12 @@
             <div id="best-connection-container">
                 
         </section>
+        <div id="individualModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                
+            </div>
+        </div>
     </main>
 </body>
 </html>
