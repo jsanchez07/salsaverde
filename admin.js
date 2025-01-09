@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const manageStatsTable = document.getElementById('manage-stats-table');
     const gamesTable = document.getElementById('games_table');
     const addGameForm = document.getElementById('add-game');
-    const errorMessage = document.getElementById('error-message');
+    const errorMessage = document.getElementById('add-game-error-message');
 
 
      /*************************************** MANAGE STATS DATA  ************************************/
@@ -230,29 +230,22 @@ document.addEventListener('DOMContentLoaded', function() {
     const addGameSelect = document.getElementById('date');
 
     addGameSelect.addEventListener('change', function() {
-        const dateInput = document.getElementById('date').value;
-        console.log('selectedDate: ', dateInput);
-        // Print out all the dates in gamesStats
-        console.log('All game dates in gamesStats:');
-        for (const gameID in gamesStats) {
-            console.log(gamesStats[gameID].date);
-    }
-    const duplicateGame = Object.values(gamesStats).find(game => game.date.split(' ')[0]  === dateInput);
-    console.log('Duplicate Game:', duplicateGame);
+        errorMessage.style.display = 'none';
     });
+
     // Intercept form submission
-    addGameSelect.addEventListener('submit', function(event) {
+    addGameForm.addEventListener('submit', function(event) {
         const dateInput = document.getElementById('date').value;
         const duplicateGame = Object.values(gamesStats).find(game => game.date.split(' ')[0] === dateInput);
-        console.log('Duplicate Game:', duplicateGame);
 
         if (duplicateGame) {
             event.preventDefault();
             errorMessage.textContent = 'Error: A game with the same date already exists.';
-            errorMessage.style.display = 'block';
+            errorMessage.style.display = 'flex';
+            //const ms = 5000;
+            //const sleep = ms => new Promise(r => setTimeout(r, ms));
         }
     });
-
     // Example usage of getLatestGameDate
     const latestSeasonGames = getLatestSeasonForGamesFilter();
     //console.log('Latest Season:', latestSeasonGames);

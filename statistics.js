@@ -12,12 +12,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const lineChartCtx = document.getElementById('game-stats-line-chart').getContext('2d');
 
     
-    let currentSortColumn = null;
-    let currentSortOrder = 'asc';
 
-   
 
-   
 
     //process the gameData object
     gamesData.forEach(game => {
@@ -65,9 +61,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Initial display of all games
-    //displayGames('all');
-
     // Event listener for games filter
     gamesFilter.addEventListener('change', function() {
         displayGames(this.value);
@@ -97,6 +90,9 @@ document.addEventListener('DOMContentLoaded', function() {
             };
         }
         if (stat.type_of_stat == 1) {
+            playerStats[playerName].total_goals += 1;
+            playerStats[playerName].seasons[gameSeason].goals += 1;
+        } else if(stat.type_of_stat == 2) {
             playerStats[playerName].total_goals += 1;
             playerStats[playerName].seasons[gameSeason].goals += 1;
         } else if (stat.type_of_stat == 3) {
@@ -129,16 +125,12 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    //console.log("playerStats: ", playerStats);
-    // Sort player names alphabetically, with "Own Goal" at the end
-    const playerNames = Object.keys(playerStats).sort((a, b) => {
-        if (a === "Own Goal") return 1;
-        if (b === "Own Goal") return -1;
-        return a.localeCompare(b);
-    });
+    //instantiate the playerNames array
+    const playerNames = Object.keys(playerStats);
+    
 
     // Function to display player stats based on the selected season
-    function displayPlayerStats(season, sortColumn = 'player_name', sortOrder = 'asc') {
+    function displayPlayerStats(season, sortColumn = 'goals', sortOrder = 'desc') {
         // Clear the existing table rows
         playerTotalStatsTbody.innerHTML = '';
 
@@ -162,12 +154,24 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         // Sort the player stats array
-        playerStatsArray.sort((a, b) => {
-            if (a[sortColumn] < b[sortColumn]) return sortOrder === 'asc' ? -1 : 1;
-            if (a[sortColumn] > b[sortColumn]) return sortOrder === 'asc' ? 1 : -1;
-            return 0;
-        });
+        if (sortColumn === 'player_name') {
+            playerStatsArray.sort((a, b) => {
+                // Special case to handle "Own Goal"
+                if (a.player_name === "Own Goal") return 1;
+                if (b.player_name === "Own Goal") return -1;
 
+                if (a.player_name < b.player_name) return sortOrder === 'desc' ? -1 : 1;
+                if (a.player_name > b.player_name) return sortOrder === 'desc' ? 1 : -1;
+                return 0;
+            });
+        }
+        else {
+            playerStatsArray.sort((a, b) => {
+                if (a[sortColumn] < b[sortColumn]) return sortOrder === 'asc' ? -1 : 1;
+                if (a[sortColumn] > b[sortColumn]) return sortOrder === 'asc' ? 1 : -1;
+                return 0;
+            });
+        }
         // Populate the table with sorted player stats
         playerStatsArray.forEach(player => {
             if (player.goals > 0 || player.assists > 0 || player.yellow_cards > 0 || player.red_cards > 0) {
@@ -180,6 +184,9 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+
+    let currentSortColumn = null;
+    let currentSortOrder = 'asc';
 
     // Event listener for table headers
     statsTableStats.querySelectorAll('th').forEach(th => {
@@ -195,13 +202,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Initial population of the player stats table
-    displayPlayerStats('all');
-
-    // Initial display of all player stats
-   // displayPlayerStats('all');
-
-    //best connection
+    //Best connection
     const assistCounts = {};
 
     statsData.forEach(stat => {
