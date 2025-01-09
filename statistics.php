@@ -151,11 +151,11 @@
                                 <table id="player-total-stats">
                                     <thead>
                                         <tr cellspacing="1">
-                                            <th data-sort="player_name">Player Name</th>
-                                            <th data-sort="goals">Goals</th>
-                                            <th data-sort="assists">Assists</th>
-                                            <th data-sort="yellow_cards">Yellow Cards</th>
-                                            <th data-sort="red_cards">Red Cards</th>
+                                            <th data-sort="player_name">Player Name <img src='images/sort_filter.png'></img></th>
+                                            <th data-sort="goals">Goals<img src='images/sort_filter.png'></img></th>
+                                            <th data-sort="assists">Assists<img src='images/sort_filter.png'></img></th>
+                                            <th data-sort="yellow_cards">Yellow Cards<img src='images/sort_filter.png'></img></th>
+                                            <th data-sort="red_cards">Red Cards<img src='images/sort_filter.png'></img></th>
                                         </tr>
                                     </thead>
                                     <tbody>
