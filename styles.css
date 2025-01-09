@@ -155,6 +155,7 @@ main {
     justify-content: center;
     margin: 20px 0 20px 0;
     gap: 20px;
+    flex-direction: row-reverse;
 }
 
 #edit-game-submit {
@@ -233,30 +234,46 @@ main {
     display: flex;
     flex-direction: row;
     overflow: auto;
-    width: 450px;
+    width: 480px;
 }
 
 #player-total-stats tbody {
     display: flex;
     flex-direction: column;
     overflow: auto;
-    width: 450px;
+    width: 480px;
 }
 
 #player-total-stats tbody tr {
     display: flex;
     flex-direction: row;
-    width: 450px;
+    width: 480px;
+}
+
+#player-total-stats thead tr {
+    display: flex;
+    flex-direction: row;
+    width: 480px;
 }
 
 #player-total-stats th {
+    display: flex; /* Use flexbox to arrange text and image */
+    justify-content: space-evenly; /* Space between text and image */
+    align-items: center; /* Center items vertically */
     padding: 5px;
     text-align: center;
     background-color: #228B22;
     color: white;
     border: 2px solid white; /* Simulate cellspacing with border */
-    width: 79px;
+    width: 96px;
     cursor: pointer;
+    vertical-align: middle;
+}
+
+#player-total-stats th img{
+    vertical-align: middle;
+    width: 20px;
+    height: 20px;
 }
 
 
@@ -264,7 +281,7 @@ main {
     display: flex;
     padding: 5px;
     text-align: center;
-    width: 79px;
+    width: 86px;
     justify-content: center;
     flex-direction: column;
 }
@@ -814,9 +831,11 @@ footer p {
 
 #add-game-form {
     display: flex;
-    flex-direction: row;
-    justify-content: center;
+    flex-direction: column;
     margin: 0 0 50px 0;
+    align-items: center;
+    align-content: center;
+    flex-wrap: wrap;
 }
 
 #add-game-submit, #add-player-stats-submit {
@@ -944,6 +963,14 @@ footer p {
        flex-direction: column;
     }
 
+    #add-game-error-message {
+        display: flex;
+        justify-content: center;
+        font-size: 1.5rem;
+        width: 75%;
+
+    }
+
     #all-chart-container {
        flex-direction: column;
     }
@@ -966,6 +993,16 @@ footer p {
     }
     #player-total-stats thead {
         width: 388px;
+    }
+    
+    #player-total-stats th {
+        flex-direction: column;
+        width: 20%;
+        justify-content: flex-end;
+    }
+
+    #player-total-stats th img {
+        margin-top: 5px;
     }
 
     #player-total-stats tbody {
