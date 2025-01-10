@@ -121,65 +121,98 @@
                     <option value="all">All Seasons</option>
                 </select>
             </div>
-            <div id="games-container">
-                <div id="games-data-table-container">
-                    <table id="games-data">
-                        <tr>
-                            <th>Date</th>
-                            <th>Result</th>
-                            <th>Our Score</th>
-                            <th>Their Score</th>
-                            <th>Field</th>
-                        </tr>
-                    </table>
+            <div id="games-and-line-graph-container">
+                <div id="games-and-totals-container">
+                    <div id="games-container">
+                        <div id="games-data-table-container">
+                            <table id="games-data">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Result</th>
+                                    <th>Our Score</th>
+                                    <th>Their Score</th>
+                                    <th>Field</th>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="wins-losses-container">
+                        <table id="wins-losses">
+                            <tr>
+                                <td id="record">Record (W-D-L): </td>
+                                <td id="total-wins">0</td>
+                                <td id="total-ties">-0-</td>
+                                <td id="total-losses">0</td>
+                            </tr>
+                        </table>
+                    </div>
                 </div>
                 <!-- Canvas for Line Chart -->
                 <div id="line-chart-container">
                     <canvas id="game-stats-line-chart" style="min-height: 400px; min-width: 300px;"></canvas>
                 </div>
             </div>
-                <div id="season-filter-container"  class="list-filter">
-                    <label for="season-filter">Player Stats by Season:</label>
-                    <select id="season-filter">
-                        <option value="all">All Seasons</option>
-                    </select>
-                </div>
-                <div id="all-stats-filter-container" class="big-container">
-                    <div id="stats-and-first-chart">
-                        <div id="player-total-stats-container">
-                            <div id = "just-player-total-stats">
-                                <table id="player-total-stats">
-                                    <thead>
-                                        <tr cellspacing="1">
-                                            <th data-sort="player_name">Player Name <img src='images/sort_filter.png'></img></th>
-                                            <th data-sort="goals">Goals<img src='images/sort_filter.png'></img></th>
-                                            <th data-sort="assists">Assists<img src='images/sort_filter.png'></img></th>
-                                            <th data-sort="yellow_cards">Yellow Cards<img src='images/sort_filter.png'></img></th>
-                                            <th data-sort="red_cards">Red Cards<img src='images/sort_filter.png'></img></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
+            <div id="season-filter-container"  class="list-filter">
+                <label for="season-filter">Player Stats by Season:</label>
+                <select id="season-filter">
+                    <option value="all">All Seasons</option>
+                </select>
+            </div>
+            <div id="all-stats-filter-container" class="big-container">
+                <div id="stats-and-first-chart">
+                    <div id="player-total-stats-container">
+                        <div id = "just-player-total-stats">
+                            <table id="player-total-stats">
+                                <thead>
+                                    <tr cellspacing="1">
+                                        <th data-sort="player_name">Player Name <img src='images/sort_filter.png'></img></th>
+                                        <th data-sort="goals">Goals<img src='images/sort_filter.png'></img></th>
+                                        <th data-sort="assists">Assists<img src='images/sort_filter.png'></img></th>
+                                        <th data-sort="yellow_cards">Yellow Cards<img src='images/sort_filter.png'></img></th>
+                                        <th data-sort="red_cards">Red Cards<img src='images/sort_filter.png'></img></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
 
-                                    </tbody>
-                                </table>
-                            </div>    
-                        </div>
-                    <!-- Canvas for all charts Chart -->
-                        <div id="goal-chart-container" class="chart-container">
-                            <canvas id="player-goals-chart"></canvas>
-                        </div>
-                    </div>
-                    <div id="assists-and-yellow-cards-chart">
-                        <div id="assist-chart-container" class="chart-container">
-                            <canvas id="player-assists-chart"></canvas>
-                        </div>
-                        <div id="yellow-card-chart-container" class="chart-container">
-                            <canvas id="player-yellow-cards-chart"></canvas>
+                                </tbody>
+                            </table>
+                        </div>  
+                        <div id="team-totals-container">
+                            <table id="team-totals">
+                                <tr>
+                                    <td id="label">Totals:</td>
+                                    <td id="total-goals">0</td>
+                                    <td id="total-assists">0</td>
+                                    <td id="total-yellow-cards">0</td>
+                                    <td id="total-red-cards">0</td>
+                                </tr>
+                            </table>
+                    </div>  
+                </div>
+                <!-- Canvas for all charts Chart -->
+                    <div id="goal-chart-container" class="chart-container">
+                        <canvas id="player-goals-chart"></canvas>
                     </div>
                 </div>
-            <div id="best-connection-container">
-                
-        </section>
+                <div id="assists-and-yellow-cards-chart">
+                    <div id="assist-chart-container" class="chart-container">
+                        <canvas id="player-assists-chart"></canvas>
+                    </div>
+                    <div id="yellow-card-chart-container" class="chart-container">
+                        <canvas id="player-yellow-cards-chart"></canvas>
+                </div>
+            </div>
+        <div id="best-connection-container">
+        </div>
+        
+            
+    </section>
+    <div id="individualModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            
+        </div>
+        </div>
     </main>
 </body>
 </html>

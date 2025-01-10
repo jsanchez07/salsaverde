@@ -34,37 +34,40 @@
                         fetch('list_roster_files.php')
                             .then(response => response.json())
                             .then(files => {
-                                console.log('Fetched files:', files); // Debugging line
+                               //console.log('Fetched files:', files); // Debugging line
                                 const rosterContainer = document.querySelector('.roster-grid');
                                 files.forEach(file => {
                                     let playerName = file.split('.')[0]; // Assuming file names are in the format "Name.jpg"
-                                    const rosterItem = document.createElement('div');
-                                    rosterItem.className = 'roster-item';
-            
-                                    const img = document.createElement('img');
-                                    img.src = `roster/${file}`;
-                                    img.alt = `Player ${playerName}`;
-            
-                                    const p = document.createElement('p');
-                                    playerName = playerName.replace(/_/g, ' '); // Replace underscores with spaces
-                                    p.textContent = playerName;
                                     
-                                    const sunflowerContainer = document.createElement('div');
-                                    sunflowerContainer.className = 'sunflower-name';
-                                    const sunflower = document.createElement('img');
-                                    sunflower.src = 'images/sunflower.png';
-                                    
-                                    if (playerName === 'Marisol') {
-                                        sunflowerContainer.appendChild(sunflower);
-                                        sunflowerContainer.appendChild(p);
-                                        rosterItem.appendChild(img);
-                                        rosterItem.appendChild(sunflowerContainer);
-                                        rosterContainer.appendChild(rosterItem);
-                                    }
-                                    else {
-                                        rosterItem.appendChild(img);
-                                        rosterItem.appendChild(p);
-                                        rosterContainer.appendChild(rosterItem);
+                                    if(playerName != 'Default') {
+                                        const rosterItem = document.createElement('div');
+                                        rosterItem.className = 'roster-item';
+                
+                                        const img = document.createElement('img');
+                                        img.src = `roster/${file}`;
+                                        img.alt = `Player ${playerName}`;
+                
+                                        const p = document.createElement('p');
+                                        playerName = playerName.replace(/_/g, ' '); // Replace underscores with spaces
+                                        p.textContent = playerName;
+                                        
+                                        const sunflowerContainer = document.createElement('div');
+                                        sunflowerContainer.className = 'sunflower-name';
+                                        const sunflower = document.createElement('img');
+                                        sunflower.src = 'images/sunflower.png';
+                                        
+                                        if (playerName === 'Marisol') {
+                                            sunflowerContainer.appendChild(sunflower);
+                                            sunflowerContainer.appendChild(p);
+                                            rosterItem.appendChild(img);
+                                            rosterItem.appendChild(sunflowerContainer);
+                                            rosterContainer.appendChild(rosterItem);
+                                        }
+                                        else {
+                                            rosterItem.appendChild(img);
+                                            rosterItem.appendChild(p);
+                                            rosterContainer.appendChild(rosterItem);
+                                        }
                                     }
                                 });
                             })
