@@ -178,9 +178,9 @@ main {
 
 .close {
     position: absolute;
-    top: 10px;
+    top: 0px;
     right: 10px;
-    font-size: 30px;
+    font-size: 50px;
     color: #228B22; /* Forest Green */
     cursor: pointer;
 }
@@ -218,7 +218,7 @@ main {
     font-size: 1.5rem;
 }
 
-#player-total-stats {
+#player-total-stats, #team-totals {
     display: flex;
     margin: 20px 0 20px 0;
     align-items: center;
@@ -229,7 +229,6 @@ main {
     border-spacing: 0;
 }
 
-
 #player-total-stats thead {
     display: flex;
     flex-direction: row;
@@ -237,14 +236,14 @@ main {
     width: 480px;
 }
 
-#player-total-stats tbody {
+#player-total-stats tbody, #team-totals tbody {
     display: flex;
     flex-direction: column;
     overflow: auto;
     width: 480px;
 }
 
-#player-total-stats tbody tr {
+#player-total-stats tbody tr, #team-totals tbody tr {
     display: flex;
     flex-direction: row;
     width: 480px;
@@ -277,7 +276,8 @@ main {
 }
 
 
-#player-total-stats tbody td{
+#player-total-stats tbody td, 
+#team-totals tbody td {
     display: flex;
     padding: 5px;
     text-align: center;
@@ -286,7 +286,8 @@ main {
     flex-direction: column;
 }
 
-#player-total-stats td:nth-child(1) {
+#player-total-stats td:nth-child(1),
+#team-totals td:nth-child(1) {
     text-align: left;
 }
 
@@ -296,6 +297,15 @@ main {
 
 .big_container {
     display: flex;
+}
+
+#team-totals {
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
+#team-totals tr {
+    background-color: #87de87
 }
 
 #player-total-stats-container {
@@ -385,31 +395,29 @@ main {
     cursor: pointer;
 }
 
+#games-and-line-graph-container {
+    display: flex;
+    flex-direction: row;
+    margin: 20px 0 20px 0;
+    align-items: center;
+    font-size: 1.5rem;
+    flex-grow: 1;
+}
+
+#games-and-totals-container {
+    width: 40%;
+}
+
 #games-container {
     display: flex;
     flex-direction: row;
     margin: 20px 0 20px 0;
     align-items: center;
-    font-size: 1.25rem;
-    justify-content: space-evenly;
+    width: 100%;
 }
+
 
 #games-data-table-container {
-    display: flex;
-    margin: 20px 0 20px 0;
-    align-items: center;
-    flex-direction: column;
-    font-size: 1rem;
-    width: 40%;
-    border: 0;
-    border-spacing: 0;
-}
-
-#line-chart-container {
-    width: 60%;
-}
-
-#games-data {
     display: flex;
     margin: 20px 0 20px 0;
     align-items: center;
@@ -418,6 +426,32 @@ main {
     width: 100%;
     border: 0;
     border-spacing: 0;
+}
+
+#wins-losses-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+    margin: 20px 0 20px 0;
+    font-size: 1.5rem;
+}
+
+
+#games-data, #wins-losses {
+    display: flex;
+    margin: 20px 0 20px 0;
+    align-items: center;
+    flex-direction: column;
+    font-size: 1rem;
+    width: 100%;
+    border: 0;
+    border-spacing: 0;
+}
+
+#wins-losses {
+    font-size: 2rem;
+    font-weight: bold;
+    color: green;
 }
 
 #games-data th {
@@ -439,6 +473,10 @@ main {
 
 #games-data tr:nth-child(odd) {
     background-color: #ddffdd /*#d5dcd8;*/
+}
+
+#line-chart-container {
+    width: 60%;
 }
 
 .list-filter {
@@ -1051,6 +1089,25 @@ footer p {
         width: 100%;
     }
 
+    #games-and-line-graph-container {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    #games-and-totals-container {
+        width: 100%;
+    }
+
+    #wins-losses-container {
+        margin-top: -35px;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    #wins-losses {
+        font-size: 1.25rem;
+    }
+
     #assists-and-yellow-cards-chart {  
         margin: -60px 0 20px 0;
     }
@@ -1068,14 +1125,15 @@ footer p {
         margin-top: 5px;
     }
 
-    #player-total-stats tbody {
+    #player-total-stats tbody, #team-totals tbody {
         width: 388px;
     }
 
-    #player-total-stats tbody tr {
+    #player-total-stats tbody tr, #team-totals tbody tr {
         width: 388px;
     }
-    #player-total-stats-container, #games-data-table-container {
+    #player-total-stats-container, #games-data-table-container
+ {
         width: 100%;
     }
 

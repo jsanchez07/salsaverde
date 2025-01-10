@@ -10,6 +10,17 @@ document.addEventListener('DOMContentLoaded', function() {
     const assistsCtx = document.getElementById('player-assists-chart').getContext('2d');
     const yellowCardsCtx = document.getElementById('player-yellow-cards-chart').getContext('2d');
     const lineChartCtx = document.getElementById('game-stats-line-chart').getContext('2d');
+    
+    //for totals under the stats table
+    const totalGoalsElement = document.getElementById('total-goals');
+    const totalAssistsElement = document.getElementById('total-assists');
+    const totalYellowCardsElement = document.getElementById('total-yellow-cards');
+    const totalRedCardsElement = document.getElementById('total-red-cards');
+
+    //for season results
+    const totalWinsElement = document.getElementById('total-wins');
+    const totalLossesElement = document.getElementById('total-losses');
+    const totalTiesElement = document.getElementById('total-ties');
 
 
     //process the gameData object
@@ -61,6 +72,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Event listener for games filter
     gamesFilter.addEventListener('change', function() {
         displayGames(this.value);
+        displaySeasonResults(this.value);
     });
 
     // Process the statsData object
@@ -131,6 +143,12 @@ document.addEventListener('DOMContentLoaded', function() {
         // Clear the existing table rows
         playerTotalStatsTbody.innerHTML = '';
 
+         // Initialize team totals
+         let totalGoals = 0;
+         let totalAssists = 0;
+         let totalYellowCards = 0;
+         let totalRedCards = 0;
+
         // Get the player stats for the selected season
         const playerStatsArray = playerNames.map(player => {
             let goals, assists, yellowCards, redCards;
@@ -146,6 +164,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 yellowCards = playerStats[player].seasons[season]?.yellow_cards || 0;
                 redCards = playerStats[player].seasons[season]?.red_cards || 0;
             }
+
+             // Update team totals
+             totalGoals += goals;
+             totalAssists += assists;
+             totalYellowCards += yellowCards;
+             totalRedCards += redCards;
 
             return { player_name: player, goals, assists, yellow_cards: yellowCards, red_cards: redCards };
         });
@@ -180,7 +204,44 @@ document.addEventListener('DOMContentLoaded', function() {
                 row.insertCell(4).textContent = player.red_cards;
             }
         });
+
+         // Update team totals in the DOM
+         totalGoalsElement.textContent = totalGoals;
+         totalAssistsElement.textContent = totalAssists;
+         totalYellowCardsElement.textContent = totalYellowCards;
+         totalRedCardsElement.textContent = totalRedCards;
     }
+
+    // Function to display season results based on the selected season
+    function displaySeasonResults(season) {
+        let totalWins = 0;
+        let totalLosses = 0;
+        let totalTies = 0;
+
+        gamesData.forEach(game => {
+            const gameSeason = getSeason(game.date);
+            if (season === 'all' || gameSeason === season) {
+                if (game.result === '3') {
+                    totalWins++;
+                } else if (game.result === '0') {
+                    totalLosses++;
+                } else if (game.result === '1') {
+                    totalTies++;
+                }
+            }
+        });
+
+        console.log("Total Wins: ", totalWins);
+        console.log("Total Losses: ", totalLosses);
+        console.log("Total Ties: ", totalTies);
+
+        // Update season results in the DOM
+        totalWinsElement.textContent = totalWins;
+        totalLossesElement.textContent = totalLosses;
+        totalTiesElement.textContent = "-"+totalTies+"-";
+    }
+
+    
 
     let currentSortColumn = null;
     let currentSortOrder = 'asc';
@@ -807,6 +868,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Trigger the filtering logic based on the initially set option
     displayPlayerStats(seasonFilter.value);
     displayGames(gamesFilter.value);
+    displaySeasonResults(gamesFilter.value);
     updateGoalsPieChart(seasonFilter.value);
     updateAssistsPieChart(seasonFilter.value);
     updateYellowCardsPieChart(seasonFilter.value);
