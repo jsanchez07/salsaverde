@@ -803,8 +803,8 @@ footer p {
 }
 
 .roster-item {
-    flex: 1 1 120px; /* Flex-grow, flex-shrink, and flex-basis */
-    max-width: 120px; /* Optional: Set a max-width for each item */
+    flex: 1 1 150px; /* Flex-grow, flex-shrink, and flex-basis */
+    max-width: 150px; /* Optional: Set a max-width for each item */
     text-align: center;
     display: flex;
     flex-direction: column;
