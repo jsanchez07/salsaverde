@@ -231,9 +231,9 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 
-        console.log("Total Wins: ", totalWins);
-        console.log("Total Losses: ", totalLosses);
-        console.log("Total Ties: ", totalTies);
+        //console.log("Total Wins: ", totalWins);
+        //console.log("Total Losses: ", totalLosses);
+        //console.log("Total Ties: ", totalTies);
 
         // Update season results in the DOM
         totalWinsElement.textContent = totalWins;

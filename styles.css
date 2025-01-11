@@ -477,6 +477,7 @@ main {
 
 #line-chart-container {
     width: 60%;
+    margin-right: 4%;
 }
 
 .list-filter {
@@ -1082,6 +1083,7 @@ footer p {
 
     #line-chart-container {
         width: 95%;
+        margin-right: 0;
     }
 
     #games-container, #stats-and-first-chart, #assists-and-yellow-cards-chart {
