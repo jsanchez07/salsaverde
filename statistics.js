@@ -349,9 +349,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const image = document.createElement('img');
             labelImg = label.replace(' ', '_');
-            image.src = `roster/${labelImg}.jpg`;
+            image.src = `all_time_roster/${labelImg}.jpg`;
             image.onerror = function() {
-                this.src = 'roster/Default.jpg';
+                this.src = 'all_time_roster/Default.jpg';
             };
             infoContainer.appendChild(image);
 

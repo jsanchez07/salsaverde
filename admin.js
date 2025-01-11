@@ -40,23 +40,23 @@ document.addEventListener('DOMContentLoaded', function() {
         statsData.forEach(stat => {
             if(gameId === 'all' || stat.game_id === gameId) {
                 const row = manageStatsTable.insertRow();
-                row.insertCell(0).textContent = stat.stat_id;
-                row.insertCell(1).textContent = stat.player_name;
-                row.insertCell(2).textContent = formatDate(stat.date);
+                //row.insertCell(0).textContent = stat.stat_id;
+                row.insertCell(0).textContent = stat.player_name;
+                row.insertCell(1).textContent = formatDate(stat.date);
                 if(stat.type_of_stat === '1') {
-                    row.insertCell(3).textContent = 'Goal';
+                    row.insertCell(2).textContent = 'Goal';
                 }
                 else if(stat.type_of_stat === '2') {
-                    row.insertCell(3).textContent = 'Penalty Kick';
+                    row.insertCell(2).textContent = 'Penalty Kick';
                 }
                 else if(stat.type_of_stat === '3') {
-                    row.insertCell(3).textContent = 'Yellow Card';
+                    row.insertCell(2).textContent = 'Yellow Card';
                 }
                 else if(stat.type_of_stat === '4') {
-                    row.insertCell(3).textContent = 'Red Card';
+                    row.insertCell(2).textContent = 'Red Card';
                 }
-                row.insertCell(4).textContent = stat.assist_player_name;
-                const actionCell = row.insertCell(5);
+                row.insertCell(3).textContent = stat.assist_player_name;
+                const actionCell = row.insertCell(4);
                 const deleteForm = document.createElement('form');
                 deleteForm.action = 'delete_stat.php';
                 deleteForm.method = 'POST';
@@ -124,7 +124,6 @@ document.addEventListener('DOMContentLoaded', function() {
         // Clear the existing table rows
         gamesTable.innerHTML = `
             <tr>
-                <th>Game ID</th>
                 <th>Date</th>
                 <th>Result</th>
                 <th>Our Score</th>
@@ -137,13 +136,13 @@ document.addEventListener('DOMContentLoaded', function() {
         for (const gameID in gamesStats) {
             if (season === 'all' || gamesStats[gameID].season === season) {
                 const row = gamesTable.insertRow();
-                row.insertCell(0).textContent = gameID;
-                row.insertCell(1).textContent = formatDate(gamesStats[gameID].date);
-                row.insertCell(2).textContent = formatResult(gamesStats[gameID].result);
-                row.insertCell(3).textContent = gamesStats[gameID].our_score;
-                row.insertCell(4).textContent = gamesStats[gameID].their_score;
-                row.insertCell(5).textContent = formatField(gamesStats[gameID].field);
-                const actionCell = row.insertCell(6);
+                //row.insertCell(0).textContent = gameID;
+                row.insertCell(0).textContent = formatDate(gamesStats[gameID].date);
+                row.insertCell(1).textContent = formatResult(gamesStats[gameID].result);
+                row.insertCell(2).textContent = gamesStats[gameID].our_score;
+                row.insertCell(3).textContent = gamesStats[gameID].their_score;
+                row.insertCell(4).textContent = formatField(gamesStats[gameID].field);
+                const actionCell = row.insertCell(5);
                 const editButton = document.createElement('button');
                 editButton.textContent = 'Edit';
                 editButton.classList.add('edit-button');
