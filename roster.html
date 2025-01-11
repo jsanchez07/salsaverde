@@ -39,7 +39,8 @@
                                 files.forEach(file => {
                                     let playerName = file.split('.')[0]; // Assuming file names are in the format "Name.jpg"
                                     
-                                    if(playerName != 'Default') {
+                                    if(!file.includes( '.DS_Store')){ 
+                                        console.log("Player Name: ", playerName);
                                         const rosterItem = document.createElement('div');
                                         rosterItem.className = 'roster-item';
                 
