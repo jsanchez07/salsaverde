@@ -95,7 +95,7 @@ ini_set('display_errors', 1);
             <a href="index.html#gallery">Gallery</a>
             <a href="standings.html">Standings</a>
             <a href="roster.html">Roster</a>
-            <a href="statistics.html">Statistics</a>
+            <a href="statistics.php">Statistics</a>
             <a href="contact.html">Resources</a>
         </div>
     </nav>
