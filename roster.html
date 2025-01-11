@@ -34,13 +34,11 @@
                         fetch('list_roster_files.php')
                             .then(response => response.json())
                             .then(files => {
-                               //console.log('Fetched files:', files); // Debugging line
                                 const rosterContainer = document.querySelector('.roster-grid');
                                 files.forEach(file => {
                                     let playerName = file.split('.')[0]; // Assuming file names are in the format "Name.jpg"
                                     
                                     if(!file.includes( '.DS_Store')){ 
-                                        console.log("Player Name: ", playerName);
                                         const rosterItem = document.createElement('div');
                                         rosterItem.className = 'roster-item';
                 
