@@ -628,6 +628,11 @@ main {
     z-index: 4;
 }
 
+#carousel-gallery {
+    margin-bottom: 100px;
+    margin: 0 5px;
+}
+
 .carousel {
     position: relative;
     max-width: 900px;
@@ -674,9 +679,54 @@ main {
     right: 10px;
 }
 
+.photo-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 30px 0 0 0;
+    padding: 0;
+    font-size: 2rem;
+    color: #228B22;
+}
+
+#switching-images-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(375px, 1fr)); /* Adjust the minmax value as needed */
+    grid-auto-rows: auto; /* Ensure consistent row height */
+    grid-auto-flow: dense;
+    gap: 50px;
+    margin: 0 20px 50px 0;
+}
+
+.switching-images {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: auto;
+    text-align: center;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+}
+
+.switching-images img {
+    width: auto;
+    height: 315px;
+    display: none; /* Hide all images initially */
+    object-fit: cover;
+    position: relative;
+    left: 0;
+    top: 0;
+    border-radius: 10px;
+}
+
+.switching-images img.active {
+    display: block; /* Show the active image */
+}
+
 #schedule {
-    padding: 30px 0;
-    background-color: #9EF0BF;
+    padding: 50px 0;
+    background-color: white;
 }
 
 #standings, #roster, #statistics, #contact {
@@ -761,7 +811,7 @@ footer p {
 
 #schedule-iframe-container, #standings-iframe-container {
     border: 10px solid #006400; /* Dark Green Border */
-    margin: 0px auto;
+    margin: 40px auto;
     padding: 10px;
     max-width: 900px;
     text-align: center;
@@ -1197,11 +1247,31 @@ footer p {
 
     .section-header h1{
         display: flex;
-        font-size: 2rem;
+        font-size: 1.75rem;
     }
 
     #about .section-header {
         margin-top: 0;
+    }
+
+    .photo-header h1 {
+        font-size: 1.5rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #switching-images-container {
+      width: 95vw;
+    }
+
+    .switching-images img {
+        width: 95vw;
+        height: auto;
+    }
+
+    .switching-images h2 {
+        font-size: 1rem;
     }
 
     #gallery{
@@ -1209,8 +1279,23 @@ footer p {
         background-color: #fff;
     }
 
+    #carousel-gallery {
+        width: 97vw; /* Set the width to 100% of the viewport width */
+        margin: 0 6px; /* Remove any margin */
+        height: 100%;
+    }
+
     .carousel {
-        height: auto;
+        max-width: 97vw; /* Set the max-width to 100% of the viewport width */
+        height: auto; /* Adjust the height to auto */
+    }
+
+    .carousel-item {
+        height: auto; /* Adjust the height to auto */
+    }
+
+    .carousel-item img {
+        object-fit: cover; /* Ensure the image covers the container */
     }
 
     #schedule {

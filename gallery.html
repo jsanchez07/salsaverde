@@ -13,40 +13,89 @@
         <img src="images/logo.png" alt="Salsa Verde Soccer Team Logo" class="logo">
         <div class="hamburger" onclick="toggleMenu()">&#9776;</div>
         <div class="menu-items">
-        <a href="index.html#home">Home</a>
-        <a href="index.html#about">About</a>
-        <a href="index.html#schedule">Schedule</a>
-        <a href="index.html#gallery">Gallery</a>
-        <a href="standings.html">Standings</a>
-        <a href="roster.html">Roster</a>
-        <a href="statistics.php">Statistics</a>
-        <a href="contact.html">Resources</a>
+            <a href="index.html#home">Home</a>
+            <a href="index.html#about">About</a>
+            <a href="index.html#schedule">Schedule</a>
+            <a href="gallery.html">Gallery</a>
+            <a href="standings.html">Standings</a>
+            <a href="roster.html">Roster</a>
+            <a href="statistics.php">Statistics</a>
+            <a href="contact.html">Resources</a>
     </nav>
     <main>
+        <div class="section-header">
+            <h1>Team Photos</h1>
+        </div>
+       <!-- <div class="photo-header">
+            <h1>Out on the Field</h2>
+        </div> --> 
         <section id="gallery-standalone">
-            <div class="carousel">
-                <div class="carousel-inner">
-                    <img src="images/team_full_3-2.jpg" alt="Gallery Image 1" class="carousel-item active">
-                    <img src="images/ian_field.jpg" alt="Gallery Image 2" class="carousel-item">
-                    <img src="images/marty_shawn_3-2.jpg" alt="Gallery Image 3" class="carousel-item">
-                    <img src="images/collen_field.jpg" alt="Gallery Image 4" class="carousel-item">
-                    <img src="images/team_full_2_3-2.jpg" alt="Gallery Image 5" class="carousel-item">
-                    <img src="images/ai_field.jpg" alt="Gallery Image 6" class="carousel-item">
-                    <img src="images/kendall_3-2.jpg" alt="Gallery Image 7" class="carousel-item">
-                    <img src="images/sam_santi_field.jpg" alt="Gallery Image 8" class="carousel-item">
-                    <img src="images/cookout_4-3.jpg" alt="Gallery Image 9" class="carousel-item">
-                    <img src="images/ana_2_field.jpg" alt="Gallery Image 10" class="carousel-item">
-                    <img src="images/jesse_berto_3-2.jpg" alt="Gallery Image 11" class="carousel-item">
-                    <img src="images/santi_field.jpg" alt="Gallery Image 12" class="carousel-item">
-                    <img src="images/salsa_1_field.jpg" alt="Gallery Image 13" class="carousel-item">
-                    <img src="images/miguel_field.jpg" alt="Gallery Image 14" class="carousel-item">
-                    <img src="images/santi_2_field.jpg" alt="Gallery Image 15" class="carousel-item">
-                    <img src="images/shot_field.jpg" alt="Gallery Image 16" class="carousel-item">
-                    <img src="images/salsa_2017_3-2.jpg" alt="Gallery Image 17" class="carousel-item">
+            <div id="carousel-gallery">
+                <div class="carousel">
+                    <div class="carousel-inner">
+                        <img src="images/team_full_3-2.jpg" alt="Gallery Image 1" class="carousel-item active">
+                        <img src="images/ian_field.jpg" alt="Gallery Image 2" class="carousel-item">
+                        <img src="images/marty_shawn_3-2.jpg" alt="Gallery Image 3" class="carousel-item">
+                        <img src="images/collen_field.jpg" alt="Gallery Image 4" class="carousel-item">
+                        <img src="images/team_full_2_3-2.jpg" alt="Gallery Image 5" class="carousel-item">
+                        <img src="images/ai_field.jpg" alt="Gallery Image 6" class="carousel-item">
+                        <img src="images/kendall_3-2.jpg" alt="Gallery Image 7" class="carousel-item">
+                        <img src="images/sam_santi_field.jpg" alt="Gallery Image 8" class="carousel-item">
+                        <img src="images/cookout_4-3.jpg" alt="Gallery Image 9" class="carousel-item">
+                        <img src="images/ana_2_field.jpg" alt="Gallery Image 10" class="carousel-item">
+                        <img src="images/jesse_berto_3-2.jpg" alt="Gallery Image 11" class="carousel-item">
+                        <img src="images/santi_field.jpg" alt="Gallery Image 12" class="carousel-item">
+                        <img src="images/salsa_1_field.jpg" alt="Gallery Image 13" class="carousel-item">
+                        <img src="images/miguel_field.jpg" alt="Gallery Image 14" class="carousel-item">
+                        <img src="images/santi_2_field.jpg" alt="Gallery Image 15" class="carousel-item">
+                        <img src="images/shot_field.jpg" alt="Gallery Image 16" class="carousel-item">
+                        <img src="images/salsa_2017_3-2.jpg" alt="Gallery Image 17" class="carousel-item">
 
+                    </div>
+                    <button class="carousel-control-prev" onclick="prevSlide()">&#10094;</button>
+                    <button class="carousel-control-next" onclick="nextSlide()">&#10095;</button>
                 </div>
-                <button class="carousel-control-prev" onclick="prevSlide()">&#10094;</button>
-                <button class="carousel-control-next" onclick="nextSlide()">&#10095;</button>
+            </div>
+            <div class="photo-header">
+                <h1>Salsa Verde Then and Now</h2>
+            </div>
+            <div id="switching-images-container">
+                <div class="switching-images">
+                    <h2 class="switching-images-name">Salsa Verde</h2>
+                    <img src="images/salsa_verde_then.jpg" alt="Switching Image 1" class="switching-image">
+                    <img src="images/team_full_2_3-2.jpg" alt="Switching Image 3" class="switching-image">
+                </div>
+
+                <div class="switching-images">
+                    <h2 class="switching-images-name">Martin</h2>
+                    <img src="images/Martin_then_bw.jpg" alt="Switching Image 1" class="switching-image">
+                    <img src="images/Martin_now_bw.jpg" alt="Switching Image 2" class="switching-image">
+                </div>
+
+                <div class="switching-images">
+                    <h2 class="switching-images-name">Carlos</h2>
+                    <img src="images/Carlos_then_bw.jpg" alt="Switching Image 1" class="switching-image">
+                    <img src="images/Carlos_now_bw.jpg" alt="Switching Image 2" class="switching-image">
+                </div>
+
+                <div class="switching-images">
+                    <h2 class="switching-images-name">Frank</h2>
+                    <img src="images/Frank_then.jpg" alt="Switching Image 1" class="switching-image">
+                    <img src="images/Frank_now.jpg" alt="Switching Image 2" class="switching-image">
+                </div>
+
+                <div class="switching-images">
+                    <h2 class="switching-images-name">Collen</h2>
+                    <img src="images/Colleen_then.jpg" alt="Switching Image 1" class="switching-image">
+                    <img src="images/Colleen_now.jpg" alt="Switching Image 2" class="switching-image">
+                </div>
+
+                <div class="switching-images">
+                    <h2 class="switching-images-name">Jessica</h2>
+                    <img src="images/Jessica_then.jpg" alt="Switching Image 1" class="switching-image">
+                    <img src="images/Jessica_now.jpg" alt="Switching Image 2" class="switching-image">
+                </div>
+
             </div>
         </section>
     </main>
