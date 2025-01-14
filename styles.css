@@ -1263,6 +1263,7 @@ footer p {
 
     #switching-images-container {
       width: 100vw;
+      margin: 0;
     }
 
     .switching-images img {
