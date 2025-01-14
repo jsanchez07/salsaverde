@@ -1,5 +1,7 @@
 body {
     font-family: Arial, sans-serif;
+    font-weight: 500;
+    font-style: normal;
     margin: 0;
     padding: 0;
     background-color: #fff; /*#d6f5df;*/
@@ -449,7 +451,7 @@ main {
 }
 
 #wins-losses {
-    font-size: 2rem;
+    font-size: 1.5rem;
     font-weight: bold;
     color: green;
 }
@@ -1419,5 +1421,11 @@ footer p {
         align-items: flex-end;
         justify-content: center;
         height: 90px;
+    }
+}
+
+@media (max-width: 560px) {
+    .carousel-item {
+        height: 252.2px;
     }
 }
