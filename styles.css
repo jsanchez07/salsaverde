@@ -89,13 +89,15 @@ main {
 
 .home-section {
     background: url('images/sunrise_blurred_with_text.png') no-repeat center center;
+    background-position: center center;
     background-size: cover;
+    background-attachment: fixed;
     padding: 50px 20px;
     position: fixed; /* Make the section fixed */
     top: 0;
     left: 0;
     width: 100%;
-    height: 100vh; /* Full viewport height */
+    height: 100%; /* Full viewport height */
     z-index: -1; /* Ensure the background is behind other content */
 }
 
@@ -160,7 +162,7 @@ main {
     flex-direction: row-reverse;
 }
 
-#edit-game-submit {
+#edit-game-submit, #delete-game-submit {
     margin: 10px 0 10px 0;
     font-size: 20px;
     color: white;
@@ -170,12 +172,7 @@ main {
 }
 
 #delete-game-submit {
-    margin: 10px 0 10px 0;
-    font-size: 20px;
-    color: white;
     background-color:red;
-    border-radius: 15px;
-    padding: 10px 30px;
 }
 
 .close {
@@ -187,7 +184,7 @@ main {
     cursor: pointer;
 }
 
-#manage-players {
+#manage-players, #manage-players-form {
     display: flex;
     margin: 20px 0 20px 0;
     align-items: center;
@@ -195,10 +192,7 @@ main {
 }
 
 #manage-players-form {
-    display: flex;
-    margin: 20px 0 20px 0;
     align-items: flex-start;
-    flex-direction: column;
 }
 
 .manage-players-fields {
