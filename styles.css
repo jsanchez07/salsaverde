@@ -808,7 +808,7 @@ main {
 }
 
 footer {
-    background: url('images/panoramic.jpg') no-repeat center center;
+    background: url('images/panoramic.webp') no-repeat center center;
     background-size: cover;
     color: #fff;
     text-align: center;
