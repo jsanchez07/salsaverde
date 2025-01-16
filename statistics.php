@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Salsa Verde F.C. Statistics">
     <title>Salsa Verde Statistics</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="others.css">
@@ -96,7 +97,7 @@
 
 <body>
     <nav class="side-menu">
-        <img src="images/logo.png" alt="Salsa Verde Soccer Team Logo" class="logo">
+        <img src="images/logo_tiny.webp" alt="Salsa Verde Soccer Team Logo" class="logo">
         <div class="hamburger" onclick="toggleMenu()">&#9776;</div>
         <div class="menu-items">
             <a href="index.html#home">Home</a>
@@ -165,11 +166,11 @@
                             <table id="player-total-stats">
                                 <thead>
                                     <tr cellspacing="1">
-                                        <th data-sort="player_name">Player Name <img src='images/sort_filter.png'></img></th>
-                                        <th data-sort="goals">Goals<img src='images/sort_filter.png'></img></th>
-                                        <th data-sort="assists">Assists<img src='images/sort_filter.png'></img></th>
-                                        <th data-sort="yellow_cards">Yellow Cards<img src='images/sort_filter.png'></img></th>
-                                        <th data-sort="red_cards">Red Cards<img src='images/sort_filter.png'></img></th>
+                                        <th data-sort="player_name">Player Name <img src='images/sort_filter.png' alt='sort-filter'></img></th>
+                                        <th data-sort="goals">Goals<img src='images/sort_filter.png' alt='sort-filter'></img></th>
+                                        <th data-sort="assists">Assists<img src='images/sort_filter.png' alt='sort-filter'></img></th>
+                                        <th data-sort="yellow_cards">Yellow Cards<img src='images/sort_filter.png' alt='sort-filter'></img></th>
+                                        <th data-sort="red_cards">Red Cards<img src='images/sort_filter.png' alt='sort-filter'></img></th>
                                     </tr>
                                 </thead>
                                 <tbody>

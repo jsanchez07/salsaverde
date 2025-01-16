@@ -343,7 +343,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const image = document.createElement('img');
             labelImg = label.replace(' ', '_');
-            image.src = `all_time_roster/${labelImg}.jpg`;
+            image.src = `all_time_roster/${labelImg}.webp`;
             image.onerror = function() {
                 this.src = 'all_time_roster/Default.jpg';
             };

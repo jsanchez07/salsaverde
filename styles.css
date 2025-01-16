@@ -675,6 +675,32 @@ main {
     right: 10px;
 }
 
+#carousel-previews {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    margin: 20px auto;
+    overflow-x: auto; /* Allow horizontal scrolling */
+    max-width: 900px; /* Ensure it fits within the carousel container */
+    padding: 0 10px;
+    scrollbar-width: none; /* Hide scrollbar */
+}
+
+#carousel-previews img {
+    width: 100px; /* Adjust the width as needed */
+    height: 60px; /* Adjust the height as needed */
+    object-fit: cover;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+}
+
+#carousel-previews img.active {
+    opacity: 1;
+    border: 2px solid #228B22; /* Highlight the active thumbnail */
+}
+
 .photo-header {
     display: flex;
     justify-content: center;
@@ -899,7 +925,7 @@ footer p {
 .roster-item p {
     margin-top: 10px;
     font-size: 1.2rem;
-    color: #228B22; /* Forest Green */
+    color: #066e06; /* Forest Green */
     z-index: 0;
 }
 
@@ -1293,6 +1319,11 @@ footer p {
 
     .carousel-item img {
         object-fit: cover; /* Ensure the image covers the container */
+    }
+
+    #carousel-previews {
+        gap: 5px; /* Adjust gap for smaller screens */
+        max-width: 375px;
     }
 
     #schedule {

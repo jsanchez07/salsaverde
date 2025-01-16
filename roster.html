@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A list of the players on the Salsa Verde Roster"
+    <meta name="description" content="A list of the players on the Salsa Verde Roster">
     <title>Salsa Verde Roster</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="others.css">
@@ -11,7 +11,7 @@
 </head>
 <body>
     <nav class="side-menu">
-        <img src="images/logo.png" alt="Salsa Verde Soccer Team Logo" class="logo">
+        <img src="images/logo_tiny.webp" alt="Salsa Verde Soccer Team Logo" class="logo">
         <div class="hamburger" onclick="toggleMenu()">&#9776;</div>
         <div class="menu-items">
             <a href="index.html#home">Home</a>
@@ -54,7 +54,8 @@
                                         const sunflowerContainer = document.createElement('div');
                                         sunflowerContainer.className = 'sunflower-name';
                                         const sunflower = document.createElement('img');
-                                        sunflower.src = 'images/sunflower.png';
+                                        sunflower.src = 'images/sunflower.webp';
+                                        sunflower.alt = 'Sunflower';
                                         
                                         if (playerName === 'Marisol') {
                                             sunflowerContainer.appendChild(sunflower);
