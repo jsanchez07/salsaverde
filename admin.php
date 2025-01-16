@@ -89,7 +89,7 @@ ini_set('display_errors', 1);
         <img src="images/logo.png" alt="Salsa Verde Soccer Team Logo" class="logo">
         <div class="hamburger" onclick="toggleMenu()">&#9776;</div>
         <div class="menu-items">
-            <a href="index.html#home">Home</a>
+            <a href="index.html">Home</a>
             <a href="index.html#about">About</a>
             <a href="index.html#schedule">Schedule</a>
             <a href="gallery.html">Gallery</a>
