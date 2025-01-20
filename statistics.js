@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const totalAssistsElement = document.getElementById('total-assists');
     const totalYellowCardsElement = document.getElementById('total-yellow-cards');
     const totalRedCardsElement = document.getElementById('total-red-cards');
+    const totalGoalContributionsElement = document.getElementById('total-goal-contributions');
 
     //for season results
     const totalWinsElement = document.getElementById('total-wins');
@@ -87,6 +88,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 total_assists: 0,
                 total_yellow_cards: 0,
                 total_red_cards: 0,
+                total_goal_contributions: 0,
                 seasons: {}
             };
         }
@@ -95,15 +97,22 @@ document.addEventListener('DOMContentLoaded', function() {
                 goals: 0,
                 assists: 0,
                 yellow_cards: 0,
-                red_cards: 0
+                red_cards: 0,
+                goal_contributions: 0
             };
         }
         if (stat.type_of_stat == 1) {
             playerStats[playerName].total_goals += 1;
             playerStats[playerName].seasons[gameSeason].goals += 1;
+            //goal contributions
+            playerStats[playerName].total_goal_contributions += 1;
+            playerStats[playerName].seasons[gameSeason].goal_contributions += 1;
         } else if(stat.type_of_stat == 2) {
             playerStats[playerName].total_goals += 1;
             playerStats[playerName].seasons[gameSeason].goals += 1;
+            //goal contributions
+            playerStats[playerName].total_goal_contributions += 1;
+            playerStats[playerName].seasons[gameSeason].goal_contributions += 1;
         } else if (stat.type_of_stat == 3) {
             playerStats[playerName].total_yellow_cards += 1;
             playerStats[playerName].seasons[gameSeason].yellow_cards += 1;
@@ -118,6 +127,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     total_assists: 0,
                     total_yellow_cards: 0,
                     total_red_cards: 0,
+                    total_goal_contributions: 0,
                     seasons: {}
                 };
             }
@@ -126,7 +136,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     goals: 0,
                     assists: 0,
                     yellow_cards: 0,
-                    red_cards: 0
+                    red_cards: 0,
+                    goal_contributions: 0
                 };
             }
             playerStats[assistedByName].total_assists += 1;
@@ -148,21 +159,24 @@ document.addEventListener('DOMContentLoaded', function() {
          let totalAssists = 0;
          let totalYellowCards = 0;
          let totalRedCards = 0;
+         let totalGoalContributions = 0;
 
         // Get the player stats for the selected season
         const playerStatsArray = playerNames.map(player => {
-            let goals, assists, yellowCards, redCards;
+            let goals, assists, yellowCards, redCards, goalContributions;
 
             if (season === 'all') {
                 goals = playerStats[player].total_goals;
                 assists = playerStats[player].total_assists;
                 yellowCards = playerStats[player].total_yellow_cards;
                 redCards = playerStats[player].total_red_cards;
+                goalContributions = playerStats[player].total_goals + playerStats[player].total_assists;
             } else {
                 goals = playerStats[player].seasons[season]?.goals || 0;
                 assists = playerStats[player].seasons[season]?.assists || 0;
                 yellowCards = playerStats[player].seasons[season]?.yellow_cards || 0;
                 redCards = playerStats[player].seasons[season]?.red_cards || 0;
+                goalContributions = playerStats[player].seasons[season]?.goals + playerStats[player].seasons[season]?.assists || 0;
             }
 
              // Update team totals
@@ -170,8 +184,9 @@ document.addEventListener('DOMContentLoaded', function() {
              totalAssists += assists;
              totalYellowCards += yellowCards;
              totalRedCards += redCards;
+             totalGoalContributions += goalContributions;
 
-            return { player_name: player, goals, assists, yellow_cards: yellowCards, red_cards: redCards };
+            return { player_name: player, goals, assists, yellow_cards: yellowCards, red_cards: redCards, goal_contributions: goalContributions };
         });
 
         // Sort the player stats array
@@ -200,8 +215,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 row.insertCell(0).textContent = player.player_name;
                 row.insertCell(1).textContent = player.goals;
                 row.insertCell(2).textContent = player.assists;
-                row.insertCell(3).textContent = player.yellow_cards;
-                row.insertCell(4).textContent = player.red_cards;
+                row.insertCell(3).textContent = player.goal_contributions;
+                row.insertCell(4).textContent = player.yellow_cards;
             }
         });
 
@@ -209,7 +224,8 @@ document.addEventListener('DOMContentLoaded', function() {
          totalGoalsElement.textContent = totalGoals;
          totalAssistsElement.textContent = totalAssists;
          totalYellowCardsElement.textContent = totalYellowCards;
-         totalRedCardsElement.textContent = totalRedCards;
+         //totalRedCardsElement.textContent = totalRedCards;
+         totalGoalContributionsElement.textContent = totalGoalContributions;
     }
 
     // Function to display season results based on the selected season
@@ -369,6 +385,14 @@ document.addEventListener('DOMContentLoaded', function() {
             assists.textContent = `Assists: ${playerStatsData.assists}`;
             indPContainerAssists.appendChild(assists);
 
+            const indPContainerGoalContributions = document.createElement('div');
+            indPContainerGoalContributions.classList.add('individual-stats');
+            pContainer.appendChild(indPContainerGoalContributions);
+
+            const goalContributions = document.createElement('p');
+            goalContributions.textContent = `Goal Contributions: ${playerStatsData.goals + playerStatsData.assists}`;
+            indPContainerGoalContributions.appendChild(goalContributions);
+
             const indPContainerYellows = document.createElement('div');
             indPContainerYellows.classList.add('individual-stats');
             pContainer.appendChild(indPContainerYellows);
@@ -383,11 +407,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const redCards = document.createElement('p');
             redCards.textContent = `Red Cards: ${playerStatsData.red_cards}`;
-            pContainer.appendChild(redCards);
+            indPContainerReds.appendChild(redCards);
 
+            
             if(selectedSeason === 'all'){
                 goals.textContent = `Total Goals: ${playerStatsData.total_goals}`;
                 assists.textContent = `Total Assists: ${playerStatsData.total_assists}`;
+                goalContributions.textContent = `Total Goal Contributions: ${playerStatsData.total_goals + playerStatsData.total_assists}`;
                 yellowCards.textContent = `Total Yellow Cards: ${playerStatsData.total_yellow_cards}`;
                 redCards.textContent = `Total Red Cards: ${playerStatsData.total_red_cards}`;
             }
@@ -645,10 +671,6 @@ document.addEventListener('DOMContentLoaded', function() {
         window.playerYellowCardsChart = new Chart(yellowCardsCtx, config);
     }
 
-    // Initial display of the pie charts
-    //updateGoalsPieChart('all');
-    //updateAssistsPieChart('all');
-    //updateYellowCardsPieChart('all');
 
     // Function to update the line chart based on the season
     function updateLineChart(season) {
