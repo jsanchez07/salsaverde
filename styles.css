@@ -1240,6 +1240,10 @@ footer p {
         flex-direction: column-reverse; /* Reverse the order of image and text for the second about-item */
     }
 
+    .about-item:not(.reverse) > img{
+        content: url('images/team_full_mobile.webp');
+    }
+
     .about-item img {
         width: 100%; /* Full width for the image on mobile */
         margin-right: 0; /* Remove right margin */
