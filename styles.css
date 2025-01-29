@@ -398,10 +398,21 @@ main {
     align-items: center;
     font-size: 1.5rem;
     flex-grow: 1;
+    align-items: flex-start;
 }
 
 #games-and-totals-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
     width: 40%;
+    height: 100%;
+}
+
+#games-and-totals-container table {
+    width: auto;
+    margin: 10px auto 40px auto;
 }
 
 #games-container {
@@ -471,8 +482,29 @@ main {
     background-color: #ddffdd /*#d5dcd8;*/
 }
 
+#additional-filters-and-line-chart {
+    display: flex;
+    flex-direction: column;
+    margin: 100px 0 20px 0;
+    align-items: center;
+    font-size: 1.5rem;
+    flex-grow: 1;
+
+}
+
+#additional-filters {
+    display:flex;
+    flex-direction: column;
+    margin-bottom: 75px;
+}
+
+#additional-filters select {
+    margin: 15px 0 40px 0;
+    font-size: 1.5rem;
+}
+
 #line-chart-container {
-    width: 60%;
+    width: 80%;
     margin-right: 4%;
 }
 
@@ -1153,6 +1185,15 @@ footer p {
         width:95%;
     }
 
+    #additional-filters-and-line-chart {
+        width: 100%;
+        margin: 10px 0;
+    }
+
+    #additional-filters {
+        margin-bottom: 15px;
+    }
+   
     #line-chart-container {
         width: 95%;
         margin-right: 0;

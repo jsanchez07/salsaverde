@@ -32,7 +32,7 @@
     }
 
     //games Query
-    $gamesQuery = "SELECT game_id, date, result, our_score, their_score, field from games ORDER BY date";
+    $gamesQuery = "SELECT game_id, date, result, our_score, their_score, field, opponent from games ORDER BY date";
     $gamesResult = mysqli_query($con, $gamesQuery);
     $numGames = mysqli_num_rows($gamesResult);
 
@@ -148,9 +148,28 @@
                         </table>
                     </div>
                 </div>
-                <!-- Canvas for Line Chart -->
-                <div id="line-chart-container">
-                    <canvas id="game-stats-line-chart" style="min-height: 400px; min-width: 300px;"></canvas>
+                <div id = "additional-filters-and-line-chart">
+                    <div id="additional-filters" style="display: none;">
+                        <label for="opponent-filter">Filter by Opponent:</label>
+                        <select id="opponent-filter">
+                            <option value="all">All Opponents</option>
+                            <!-- Add options dynamically based on opponents in gamesData -->
+                        </select>
+
+                        <label for="time-slot-filter">Filter by Time Slot:</label>
+                        <select id="time-slot-filter">
+                            <option value="all">All Times</option>
+                            <option value="8am">8 AM</option>
+                            <option value="10am">10 AM</option>
+                            <option value="12pm">12 PM</option>
+                            <option value="2pm">2 PM</option>
+                            <option value="4pm">4 PM</option>
+                        </select>
+                    </div>
+                    <!-- Canvas for Line Chart -->
+                    <div id="line-chart-container">
+                        <canvas id="game-stats-line-chart" style="min-height: 400px; min-width: 300px;"></canvas>
+                    </div>
                 </div>
             </div>
             <div id="season-filter-container"  class="list-filter">
@@ -190,6 +209,7 @@
                             </table>
                     </div>  
                 </div>
+               
                 <!-- Canvas for all charts Chart -->
                     <div id="goal-chart-container" class="chart-container">
                         <canvas id="player-goals-chart"></canvas>

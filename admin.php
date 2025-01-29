@@ -26,7 +26,7 @@ ini_set('display_errors', 1);
     }
 
 
-    $gamesQuery = "SELECT game_id, date, result, our_score, their_score, field from games ORDER BY date DESC";
+    $gamesQuery = "SELECT game_id, date, result, our_score, their_score, field, opponent from games ORDER BY date DESC";
     $gamesResult = mysqli_query($con, $gamesQuery);
     $numGames = mysqli_num_rows($gamesResult);
 
@@ -136,6 +136,22 @@ ini_set('display_errors', 1);
                         <option value="2">North East Metropolitan Park</option>
                         <option value="3">East Metropolitan Park</option>
                     </select>
+
+                    <label for="opponent">Opponent:</label>
+                    <input list="opponent" name="opponent" required>
+                        <datalist id="opponent">
+                            <script>
+                                const opponentDatalist = document.getElementById('opponent');
+                                const opponents = [...new Set(gamesData.map(game => game.opponent))];
+
+                                opponents.forEach(opponent => {
+                                    const option = document.createElement('option');
+                                    option.value = opponent;
+                                    opponentDatalist.appendChild(option);
+                                });
+                                
+                            </script>
+                        </datalist>
 
                     <div id="add-game-submit-container">
                         <input id="add-game-submit" type="submit" value="Submit">

@@ -40,7 +40,7 @@ function formatResult(result) {
 
  // Helper function to format the date
  function formatDate(dateString) {
-    const options = { year: 'numeric', month: 'short', day: 'numeric' };
+    const options = { year: 'numeric', month: 'numeric', day: '2-digit' };
     return new Date(dateString).toLocaleDateString(undefined, options);
 }
 

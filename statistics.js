@@ -1,8 +1,13 @@
 document.addEventListener('DOMContentLoaded', function() {
     const playerStats = {};
     const gamesStats = {};
-    const seasonFilter = document.getElementById('season-filter');
+    
     const gamesFilter = document.getElementById('games-filter');
+    const additionalFiltersContainer = document.getElementById('additional-filters');
+    const opponentFilter = document.getElementById('opponent-filter');
+    const timeSlotFilter = document.getElementById('time-slot-filter');
+    
+    const seasonFilter = document.getElementById('season-filter');
     const statsTableStats = document.getElementById('player-total-stats');
     const playerTotalStatsTbody = statsTableStats.querySelector('tbody');
     const gamesTable = document.getElementById('games-data');
@@ -23,6 +28,37 @@ document.addEventListener('DOMContentLoaded', function() {
     const totalLossesElement = document.getElementById('total-losses');
     const totalTiesElement = document.getElementById('total-ties');
 
+    // Show or hide additional filters based on season filter selection
+    gamesFilter.addEventListener('change', function() {
+        opponentFilter.value = 'all';
+        timeSlotFilter.value = 'all';
+        if (gamesFilter.value === 'all') {
+            additionalFiltersContainer.style.display = 'flex';
+        } else {
+            additionalFiltersContainer.style.display = 'none';
+        }
+        displayGames();
+        displaySeasonResults();
+    });
+
+
+    opponentFilter.addEventListener('change', function() {
+        timeSlotFilter.value = 'all';
+        displayGames();
+        displaySeasonResults();
+        //gamesFilter.focus();
+        gamesFilter.scrollIntoView();
+    });
+
+    timeSlotFilter.addEventListener('change', function() {
+        opponentFilter.value = 'all';
+        displayGames();
+        displaySeasonResults();
+        //gamesFilter.focus();
+        gamesFilter.scrollIntoView();
+    });
+
+
 
     //process the gameData object
     gamesData.forEach(game => {
@@ -32,6 +68,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const gameResult = game.result;
         const gameOurScore = game.our_score;
         const gameTheirScore = game.their_score;
+        const gameOpponent = game.opponent;
 
        //populate the gamesStats object
         gamesStats[gameID] = {
@@ -40,13 +77,96 @@ document.addEventListener('DOMContentLoaded', function() {
             result: gameResult,
             our_score: gameOurScore,
             their_score: gameTheirScore,
+            opponent: gameOpponent,
             season: getSeason(gameDate)
         };
     });
+
+     // Populate opponent filter options dynamically
+     const opponents = [...new Set(gamesData.map(game => game.opponent))];
+     opponents.forEach(opponent => {
+         const option = document.createElement('option');
+         option.value = opponent;
+         option.textContent = opponent;
+         opponentFilter.appendChild(option);
+     });
+ 
    
-    //console.log("gamesStats: ", gamesStats);
-   // Optionally, you can display the gamesStats data in the HTML table
-   function displayGames(season) {
+    console.log("gamesStats: ", gamesStats);
+
+    function filterGames() {
+        const selectedSeason = gamesFilter.value;
+        const selectedOpponent = opponentFilter.value;
+        const selectedTimeSlot = timeSlotFilter.value;
+       //let filteredGames = gamesData;
+
+       console.log('gamesData: ', gamesData);
+       console.log('gamesStats: ', gamesStats);
+        let filteredGames = [];
+
+        console.log('filteredgames before filter', filteredGames);
+
+        // Filter by season
+        if (selectedSeason !== 'all') {
+            filteredGames = [];
+            //timeSlotFilter.value = 'all';
+            //opponentFilter.value = 'all';
+            console.log('selectedSeason: ', selectedSeason);
+            for (const gameID in gamesStats) {
+                if (gamesStats[gameID].season === selectedSeason) {
+                    filteredGames.push(gamesStats[gameID]);
+                    console.log('gamesStats[gameID].season inside selectedSeason', gamesStats[gameID].season);
+                }
+            }
+            console.log('filteredgames inside selectedSeason', filteredGames);
+        } else {
+            filteredGames = gamesData;
+        }
+
+        // Filter by opponent
+        if (selectedOpponent !== 'all') {
+            filteredGames = [];
+            //timeSlotFilter.value = 'all';
+            console.log('selectedOpponent: ', selectedOpponent);
+
+            for (const gameID in gamesStats) {
+                if (gamesStats[gameID].opponent === selectedOpponent) {
+                    filteredGames.push(gamesStats[gameID]);
+                    console.log('gamesStats[gameID].opponent inside selectedOpponent', gamesStats[gameID].opponent);
+                }
+            }
+            
+            console.log('filteredgames inside selectedOpponent', filteredGames);
+        }
+
+        // Filter by time slot
+        if (selectedTimeSlot !== 'all') {
+            //opponentFilter.value = 'all';
+            filteredGames = [];
+            console.log('selectedTimeSlot: ', selectedTimeSlot);
+            filteredGames = gamesData.filter(game => {
+                const gameTime = new Date(game.date).getHours();
+                console.log('gameTime: ', gameTime);
+                if (selectedTimeSlot === '8am') return gameTime === 8;
+                if (selectedTimeSlot === '10am') return gameTime === 10;
+                if (selectedTimeSlot === '12pm') return gameTime === 12;
+                if (selectedTimeSlot === '2pm') return gameTime === 14;
+                if (selectedTimeSlot === '4pm') return gameTime === 16;
+            });
+            filteredGames.forEach(game => {
+                console.log('game.date inside selectedTimeSlot', game.date);
+            });
+            console.log('filteredgames inside selectedTimeSlot', filteredGames);
+        }
+        // Display filtered games (implement your display logic here)
+        console.log('filteredgames inside filterGames', filteredGames);
+        return filteredGames;
+    }
+
+
+   function displayGames() {
+        const filteredGames = filterGames();
+        console.log('filteredgames inside displayGames: ', filteredGames);
         // Clear the existing table rows
         gamesTable.innerHTML = `
             <tr>
@@ -54,27 +174,24 @@ document.addEventListener('DOMContentLoaded', function() {
                 <th>Result</th>
                 <th>Our Score</th>
                 <th>Their Score</th>
-                <th>Field</th>
+                <th>Opponent</th>
             </tr>
         `;
 
-        for (const gameID in gamesStats) {
-            if (season === 'all' || gamesStats[gameID].season === season) {
+        //for (const gameID in gamesStats) {
+        filteredGames.forEach(game => {
                 const row = gamesTable.insertRow();
-                row.insertCell(0).textContent = formatDate(gamesStats[gameID].date);
-                row.insertCell(1).textContent = formatResult(gamesStats[gameID].result);
-                row.insertCell(2).textContent = gamesStats[gameID].our_score;
-                row.insertCell(3).textContent = gamesStats[gameID].their_score;
-                row.insertCell(4).textContent = formatField(gamesStats[gameID].field);
-            }
-        }
-    }
+                row.insertCell(0).textContent = formatDate(game.date);
+                row.insertCell(1).textContent = formatResult(game.result);
+                row.insertCell(2).textContent = game.our_score;
+                row.insertCell(3).textContent = game.their_score;
+                //row.insertCell(4).textContent = formatField(game.field);
+                row.insertCell(4).textContent = game.opponent;
+            
+        });
 
-    // Event listener for games filter
-    gamesFilter.addEventListener('change', function() {
-        displayGames(this.value);
-        displaySeasonResults(this.value);
-    });
+        updateLineChart(filteredGames);
+    }
 
     // Process the statsData object
     statsData.forEach(stat => {
@@ -229,14 +346,16 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Function to display season results based on the selected season
-    function displaySeasonResults(season) {
+    function displaySeasonResults() {
         let totalWins = 0;
         let totalLosses = 0;
         let totalTies = 0;
 
-        gamesData.forEach(game => {
-            const gameSeason = getSeason(game.date);
-            if (season === 'all' || gameSeason === season) {
+        filteredGames = filterGames();
+
+        filteredGames.forEach(game => {
+            //const gameSeason = getSeason(game.date);
+            //if (season === 'all' || gameSeason === season) {
                 if (game.result === '3') {
                     totalWins++;
                 } else if (game.result === '0') {
@@ -244,7 +363,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 } else if (game.result === '1') {
                     totalTies++;
                 }
-            }
+           // }
         });
 
         // Update season results in the DOM
@@ -297,7 +416,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    //console.log("Best Connection: ", bestConnection, "with", maxAssists, "assists");
+    
                         
      // Example of how to display the best connection in the HTML
      const parentForBestConnection = document.getElementById('best-connection-container');
@@ -673,11 +792,27 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
     // Function to update the line chart based on the season
-    function updateLineChart(season) {
+    function updateLineChart(filteredGames) {
         const labels = [];
         const data = [];
 
-        for (const gameID in gamesStats) {
+        console.log('filteredGames inside updateLineChart', filteredGames);
+
+        filteredGames.forEach(game => {
+            labels.push(new Date(game.date).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: '2-digit' }));
+            const result = game.result;
+                if (result === '3') {
+                    data.push(2);
+                } else if (result === '1') {
+                    data.push(1);
+                } else if (result === '0') {
+                    data.push(0);
+                }
+        });
+            /*
+            row.insertCell(0).textContent = formatDate(game.date);
+            row.insertCell(1).textContent = formatResult(game.result);
+        foreach (const gameID in gamesStats) {
             if (season === 'all' || gamesStats[gameID].season === season) {
                 labels.push(new Date(gamesStats[gameID].date).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: '2-digit' }));
                 const result = gamesStats[gameID].result;
@@ -689,10 +824,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     data.push(0);
                 }
             }
-        }
-
-        //console.log("labels: ", labels);
-        //console.log("data: ", data);    
+        } */
 
         const chartData = {
             labels: labels,
@@ -769,7 +901,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     gamesFilter.addEventListener('change', function() {
-        updateLineChart(this.value);
+       // updateLineChart(this.value);
     });
 
     //updateLineChart('all');
@@ -883,12 +1015,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Trigger the filtering logic based on the initially set option
     displayPlayerStats(seasonFilter.value);
-    displayGames(gamesFilter.value);
-    displaySeasonResults(gamesFilter.value);
+    displayGames();
+    displaySeasonResults();
     updateGoalsPieChart(seasonFilter.value);
     updateAssistsPieChart(seasonFilter.value);
     updateYellowCardsPieChart(seasonFilter.value);
-    updateLineChart(gamesFilter.value);
+    //updateLineChart(gamesFilter.value);
     
 });
 

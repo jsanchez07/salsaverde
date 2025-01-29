@@ -16,6 +16,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $game_id = mysqli_real_escape_string($con, $_POST['game_id']);
     $date = mysqli_real_escape_string($con, $_POST['date']);
     $time = mysqli_real_escape_string($con, $_POST['time']);
+    $opponent = mysqli_real_escape_string($con, $_POST['opponent']);
     //$result = mysqli_real_escape_string($con, $_POST['result']);
     $our_score = mysqli_real_escape_string($con, $_POST['our_score']);
     $their_score = mysqli_real_escape_string($con, $_POST['their_score']);
@@ -33,7 +34,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
   
     // Insert data into the database
-    $sql = "INSERT INTO games (game_id, date, result, our_score, their_score, field) VALUES ('$game_id', '$datetime', '$result', '$our_score', '$their_score', '$field')";
+    $sql = "INSERT INTO games (game_id, date, result, our_score, their_score, field, opponent) 
+            VALUES ('$game_id', '$datetime', '$result', '$our_score', '$their_score', '$field', '$opponent')";
 
     if (mysqli_query($con, $sql)) {
         header("Location: admin.php");
