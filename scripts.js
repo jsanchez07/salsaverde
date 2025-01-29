@@ -32,7 +32,7 @@ function formatResult(result) {
         case "0":
             return "Loss";
         case "1":
-            return "Tie";
+            return "Draw";
         default:
             return "Unknown";
     }
