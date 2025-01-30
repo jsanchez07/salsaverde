@@ -142,7 +142,7 @@ ini_set('display_errors', 1);
                         <datalist id="opponent">
                             <script>
                                 const opponentDatalist = document.getElementById('opponent');
-                                const opponents = [...new Set(gamesData.map(game => game.opponent))];
+                                const opponents = [...new Set(gamesData.map(game => game.opponent))].sort();
 
                                 opponents.forEach(opponent => {
                                     const option = document.createElement('option');

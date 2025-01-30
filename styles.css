@@ -398,7 +398,6 @@ main {
     align-items: center;
     font-size: 1.5rem;
     flex-grow: 1;
-    align-items: flex-start;
 }
 
 #games-and-totals-container {

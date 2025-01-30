@@ -1,7 +1,8 @@
 document.addEventListener('DOMContentLoaded', function() {
     const playerStats = {};
     const gamesStats = {};
-    
+
+    const gamesFilterContainer = document.getElementById('games-filter-container');    
     const gamesFilter = document.getElementById('games-filter');
     const additionalFiltersContainer = document.getElementById('additional-filters');
     const opponentFilter = document.getElementById('opponent-filter');
@@ -47,7 +48,7 @@ document.addEventListener('DOMContentLoaded', function() {
         displayGames();
         displaySeasonResults();
         //gamesFilter.focus();
-        gamesFilter.scrollIntoView();
+        gamesFilterContainer.scrollIntoView();
     });
 
     timeSlotFilter.addEventListener('change', function() {
@@ -55,7 +56,7 @@ document.addEventListener('DOMContentLoaded', function() {
         displayGames();
         displaySeasonResults();
         //gamesFilter.focus();
-        gamesFilter.scrollIntoView();
+        gamesFilterContainer.scrollIntoView();
     });
 
 
@@ -83,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
      // Populate opponent filter options dynamically
-     const opponents = [...new Set(gamesData.map(game => game.opponent))];
+     const opponents = [...new Set(gamesData.map(game => game.opponent))].sort();
      opponents.forEach(opponent => {
          const option = document.createElement('option');
          option.value = opponent;
