@@ -184,9 +184,9 @@
                                 <thead>
                                     <tr cellspacing="1">
                                         <th data-sort="player_name">Player Name <img src='images/sort_filter.png' alt='sort-filter'></img></th>
+                                        <th data-sort="goal_contributions">Goal Contr.<img src='images/sort_filter.png' alt='sort-filter'></img></th>
                                         <th data-sort="goals">Goals<img src='images/sort_filter.png' alt='sort-filter'></img></th>
                                         <th data-sort="assists">Assists<img src='images/sort_filter.png' alt='sort-filter'></img></th>
-                                        <th data-sort="goal_contributions">Goal Contr.<img src='images/sort_filter.png' alt='sort-filter'></img></th>
                                         <th data-sort="yellow_cards">Yellow Cards<img src='images/sort_filter.png' alt='sort-filter'></img></th>
                                     </tr>
                                 </thead>

@@ -268,7 +268,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
 
     // Function to display player stats based on the selected season
-    function displayPlayerStats(season, sortColumn = 'goals', sortOrder = 'desc') {
+    function displayPlayerStats(season, sortColumn = 'goal_contributions', sortOrder = 'desc') {
         // Clear the existing table rows
         playerTotalStatsTbody.innerHTML = '';
 
@@ -331,9 +331,9 @@ document.addEventListener('DOMContentLoaded', function() {
             if (player.goals > 0 || player.assists > 0 || player.yellow_cards > 0 || player.red_cards > 0) {
                 const row = playerTotalStatsTbody.insertRow();
                 row.insertCell(0).textContent = player.player_name;
-                row.insertCell(1).textContent = player.goals;
-                row.insertCell(2).textContent = player.assists;
-                row.insertCell(3).textContent = player.goal_contributions;
+                row.insertCell(1).textContent = player.goal_contributions;
+                row.insertCell(2).textContent = player.goals;
+                row.insertCell(3).textContent = player.assists;
                 row.insertCell(4).textContent = player.yellow_cards;
             }
         });
@@ -810,22 +810,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     data.push(0);
                 }
         });
-            /*
-            row.insertCell(0).textContent = formatDate(game.date);
-            row.insertCell(1).textContent = formatResult(game.result);
-        foreach (const gameID in gamesStats) {
-            if (season === 'all' || gamesStats[gameID].season === season) {
-                labels.push(new Date(gamesStats[gameID].date).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: '2-digit' }));
-                const result = gamesStats[gameID].result;
-                if (result === '3') {
-                    data.push(2);
-                } else if (result === '1') {
-                    data.push(1);
-                } else if (result === '0') {
-                    data.push(0);
-                }
-            }
-        } */
 
         const chartData = {
             labels: labels,
