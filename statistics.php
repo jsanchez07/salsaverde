@@ -122,6 +122,23 @@
                     <option value="all">All Seasons</option>
                 </select>
             </div>
+            <div id="additional-filters" style="display: none;">
+                <label for="opponent-filter">Filter by Opponent:</label>
+                <select id="opponent-filter">
+                    <option value="all">All Opponents</option>
+                    <!-- Add options dynamically based on opponents in gamesData -->
+                </select>
+
+                <label for="time-slot-filter">Filter by Time Slot:</label>
+                <select id="time-slot-filter">
+                    <option value="all">All Times</option>
+                    <option value="8am">8 AM</option>
+                    <option value="10am">10 AM</option>
+                    <option value="12pm">12 PM</option>
+                    <option value="2pm">2 PM</option>
+                    <option value="4pm">4 PM</option>
+                </select>
+            </div>
             <div id="games-and-line-graph-container">
                 <div id="games-and-totals-container">
                     <div id="games-container">
@@ -148,28 +165,9 @@
                         </table>
                     </div>
                 </div>
-                <div id = "additional-filters-and-line-chart">
-                    <div id="additional-filters" style="display: none;">
-                        <label for="opponent-filter">Filter by Opponent:</label>
-                        <select id="opponent-filter">
-                            <option value="all">All Opponents</option>
-                            <!-- Add options dynamically based on opponents in gamesData -->
-                        </select>
-
-                        <label for="time-slot-filter">Filter by Time Slot:</label>
-                        <select id="time-slot-filter">
-                            <option value="all">All Times</option>
-                            <option value="8am">8 AM</option>
-                            <option value="10am">10 AM</option>
-                            <option value="12pm">12 PM</option>
-                            <option value="2pm">2 PM</option>
-                            <option value="4pm">4 PM</option>
-                        </select>
-                    </div>
-                    <!-- Canvas for Line Chart -->
-                    <div id="line-chart-container">
-                        <canvas id="game-stats-line-chart" style="min-height: 400px; min-width: 300px;"></canvas>
-                    </div>
+                <!-- Canvas for Line Chart -->
+                <div id="line-chart-container">
+                    <canvas id="game-stats-line-chart" style="min-height: 400px; min-width: 300px;"></canvas>
                 </div>
             </div>
             <div id="season-filter-container"  class="list-filter">

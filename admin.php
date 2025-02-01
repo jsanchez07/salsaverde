@@ -140,17 +140,7 @@ ini_set('display_errors', 1);
                     <label for="opponent">Opponent:</label>
                     <input list="opponent" name="opponent" required>
                         <datalist id="opponent">
-                            <script>
-                                const opponentDatalist = document.getElementById('opponent');
-                                const opponents = [...new Set(gamesData.map(game => game.opponent))].sort();
-
-                                opponents.forEach(opponent => {
-                                    const option = document.createElement('option');
-                                    option.value = opponent;
-                                    opponentDatalist.appendChild(option);
-                                });
-                                
-                            </script>
+                           
                         </datalist>
 
                     <div id="add-game-submit-container">

@@ -394,8 +394,8 @@ main {
 #games-and-line-graph-container {
     display: flex;
     flex-direction: row;
-    margin: 20px 0 20px 0;
-    align-items: center;
+    margin: 0 0 20px 0;
+    align-items: flex-start;
     font-size: 1.5rem;
     flex-grow: 1;
 }
@@ -491,11 +491,20 @@ main {
 
 }
 
+
 #additional-filters {
-    display:flex;
-    flex-direction: column;
-    margin-bottom: 40px;
+    display: flex;
+    flex-direction: row;
+    align-content: center;
+    align-items: baseline;
+    justify-content: center;
 }
+
+#additional-filters label {
+    margin: 0 10px 0 20px;
+    font-size: 1.5rem;
+}
+
 
 #additional-filters select {
     margin: 15px 0 40px 0;
@@ -503,13 +512,12 @@ main {
 }
 
 #line-chart-container {
-    width: 80%;
-    margin-right: 4%;
+    width: 60%;
 }
 
 .list-filter {
     display: flex;
-    margin: 20px 0 20px 0;
+    margin: 20px 0 0 0;
     align-items: center;
     justify-content: center;
     flex-direction: row;
@@ -1184,13 +1192,26 @@ footer p {
         width:95%;
     }
 
+    #games-filter-container {
+        margin-top: 25px;
+    }
+
     #additional-filters-and-line-chart {
         width: 100%;
         margin: 10px 0;
     }
 
     #additional-filters {
-        margin-bottom: 15px;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    #additional-filters select {
+        margin: 0;
+    }
+
+    #additional-filters label {
+        margin: 15px 0 7px 0;
     }
    
     #line-chart-container {
@@ -1201,6 +1222,7 @@ footer p {
     #games-container, #stats-and-first-chart, #assists-and-yellow-cards-chart {
         flex-direction: column;
         width: 100%;
+        margin: 0;
     }
 
     #games-and-line-graph-container {
@@ -1214,6 +1236,7 @@ footer p {
 
     #wins-losses-container {
         margin-top: 0;
+        margin-bottom: 0;
         flex-direction: column;
         width: 100%;
     }

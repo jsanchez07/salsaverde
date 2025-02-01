@@ -99,7 +99,19 @@ document.addEventListener('DOMContentLoaded', function() {
     manageStatsFilterGame.value = latestGameID;
 
     /*************************************** GAME DATA  *************************************/
-     //process the gameData object
+    
+    //populate the opponent datalist
+    const opponentDatalist = document.getElementById('opponent');
+    const opponents = [...new Set(gamesData.map(game => game.opponent))].sort();
+
+    opponents.forEach(opponent => {
+        const option = document.createElement('option');
+        option.value = opponent;
+        opponentDatalist.appendChild(option);
+    });
+    
+    
+    //process the gameData object
      gamesData.forEach(game => {
         const gameID = game.game_id;
         const gameDate = game.date;
