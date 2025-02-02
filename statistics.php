@@ -199,9 +199,9 @@
                             <table id="team-totals">
                                 <tr>
                                     <td id="label">Totals:</td>
+                                    <td id="total-goal-contributions">0</td>
                                     <td id="total-goals">0</td>
                                     <td id="total-assists">0</td>
-                                    <td id="total-goal-contributions">0</td>
                                     <td id="total-yellow-cards">0</td>
                                 </tr>
                             </table>
