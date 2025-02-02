@@ -19,6 +19,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $our_score = mysqli_real_escape_string($con, $_POST['our_score']);
     $their_score = mysqli_real_escape_string($con, $_POST['their_score']);
     $field = mysqli_real_escape_string($con, $_POST['field']);
+    $opponent = mysqli_real_escape_string($con, $_POST['opponent']);
 
     // Combine date and time into a single datetime value
     $datetime = $date . ' ' . $time;
@@ -32,7 +33,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     // Update data in the database
-    $sql = "UPDATE games SET date='$datetime', result='$result', our_score='$our_score', their_score='$their_score', field='$field' WHERE game_id='$game_id'";
+    $sql = "UPDATE games SET date='$datetime', result='$result', our_score='$our_score', their_score='$their_score', field='$field', opponent='$opponent' WHERE game_id='$game_id'";
 
     if (mysqli_query($con, $sql)) {
         // Redirect back to the admin page after successful update

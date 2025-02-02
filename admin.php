@@ -173,7 +173,7 @@ ini_set('display_errors', 1);
                     <th>Result</th>
                     <th>Our Score</th>
                     <th>Their Score</th>
-                    <th>Field</th>
+                    <th>Opponent</th>
                     <th>Action</th>
                 </tr>
             </table>
@@ -248,22 +248,7 @@ ini_set('display_errors', 1);
                 </form>
             </div>
 
-            <div id="stats-list-header">
-                <h1>Player Stats</h1>
-            </div>
-            <div class='players_table_container'>
-                <table id='stats_table' border='1'>
-                    <tr>
-                        <th>Player Name</th>
-                        <th>Total Goals</th>
-                        <th>Total Assists</th>
-                        <th>Total Yellow Cards</th>
-                        <th>Total Red Cards</th>
-                    </tr>
-                </table>
-            </div>
-
-        <div id="manage-stats-big-container">
+            <div id="manage-stats-big-container">
             <div id="manage-stats-list-header">
                 <h2>Manage Stats</h2>
             </div>
@@ -294,6 +279,23 @@ ini_set('display_errors', 1);
                 </table>
             </div>
         </div>
+
+            <div id="stats-list-header">
+                <h1>Player Stats</h1>
+            </div>
+            <div class='players_table_container'>
+                <table id='stats_table' border='1'>
+                    <tr>
+                        <th>Player Name</th>
+                        <th>Total Goals</th>
+                        <th>Total Assists</th>
+                        <th>Total Yellow Cards</th>
+                        <th>Total Red Cards</th>
+                    </tr>
+                </table>
+            </div>
+
+        
         <div id="manage-players">
             <h1>Manage Players</h1>
             <div id="add-player-form">
@@ -380,6 +382,22 @@ ini_set('display_errors', 1);
                             <option value="3">East Metropolitan Park</option>
                         </select>
                     </div>
+                    <div class = "edit-modal-fields">
+                        <label for="edit_opponent">Opponent:</label>
+                        <input list="edit_opponent" id="edit_opponent_input" name="opponent">
+                            <datalist id="edit_opponent">
+                                <script>
+                                    const opponentDatalist = document.getElementById('edit_opponent');
+                                    const opponents = [...new Set(gamesData.map(game => game.opponent))].sort();
+
+                                    opponents.forEach(opponent => {
+                                        const option = document.createElement('option');
+                                        option.value = opponent;
+                                        opponentDatalist.appendChild(option);
+                                    });
+                                </script>
+                                
+                            </datalist>
 
                     
                     <div id="edit-game-submit-container">

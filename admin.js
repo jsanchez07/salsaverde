@@ -119,6 +119,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const gameResult = game.result;
         const gameOurScore = game.our_score;
         const gameTheirScore = game.their_score;
+        const gameOpponent = game.opponent;
 
        //populate the gamesStats object
         gamesStats[gameID] = {
@@ -127,6 +128,7 @@ document.addEventListener('DOMContentLoaded', function() {
             result: gameResult,
             our_score: gameOurScore,
             their_score: gameTheirScore,
+            opponent: gameOpponent,
             season: getSeason(gameDate)
         };
     });
@@ -140,7 +142,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <th>Result</th>
                 <th>Our Score</th>
                 <th>Their Score</th>
-                <th>Field</th>
+                <th>Opponent</th>
                 <th>Action</th>
             </tr>
         `;
@@ -153,7 +155,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 row.insertCell(1).textContent = formatResult(gamesStats[gameID].result);
                 row.insertCell(2).textContent = gamesStats[gameID].our_score;
                 row.insertCell(3).textContent = gamesStats[gameID].their_score;
-                row.insertCell(4).textContent = formatField(gamesStats[gameID].field);
+                row.insertCell(4).textContent = gamesStats[gameID].opponent;
                 const actionCell = row.insertCell(5);
                 const editButton = document.createElement('button');
                 editButton.textContent = 'Edit';
@@ -163,6 +165,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 editButton.setAttribute('data-our-score', gamesStats[gameID].our_score);
                 editButton.setAttribute('data-their-score', gamesStats[gameID].their_score);
                 editButton.setAttribute('data-field', gamesStats[gameID].field);
+                editButton.setAttribute('data-opponent', gamesStats[gameID].opponent);
                 actionCell.appendChild(editButton);
             }
         }
@@ -181,6 +184,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 const gameOurScore = this.getAttribute('data-our-score');
                 const gameTheirScore = this.getAttribute('data-their-score');
                 const gameField = this.getAttribute('data-field');
+                const gameOpponent = this.getAttribute('data-opponent');
+                console.log('gameOpponent: ', gameOpponent);
                 
                 document.getElementById('edit_game_id').value = gameId;
                 document.getElementById('edit_date').value = gameDate;
@@ -208,6 +213,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('edit_our_score').value = gameOurScore;
                 document.getElementById('edit_their_score').value = gameTheirScore;
                 document.getElementById('edit_field').value = gameField;
+                document.getElementById('edit_opponent_input').value = gameOpponent;
                     
                 modal.style.display = 'block';
             });
