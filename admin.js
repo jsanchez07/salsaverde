@@ -30,6 +30,7 @@ document.addEventListener('DOMContentLoaded', function() {
     //Filter by game function for the Manage Stats Table
     function filterStatsByGame(gameId) {
         // Clear the existing table rows
+        console.log('gameId inside filterStatsByGame: ', gameId);
         const rows = manageStatsTable.getElementsByTagName('tr');
         for (let i = rows.length - 1; i > 0; i--) {
             //if(rows[i].game_id !== gameId) {
@@ -80,11 +81,11 @@ document.addEventListener('DOMContentLoaded', function() {
     function getLatestGameID() {
         let latestDate = null;
         let latestGameID = null;
-        statsData.forEach(stat => {
-            const gameDate = new Date(stat.date);
+        gamesData.forEach(game => {
+            const gameDate = new Date(game.date);
             if (!latestDate || gameDate > latestDate) {
                 latestDate = gameDate;
-                latestGameID = stat.game_id;
+                latestGameID = game.game_id;
             }
         });
         return latestGameID;
