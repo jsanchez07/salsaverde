@@ -291,6 +291,10 @@ main {
     background-color: #ddffdd /*#d5dcd8;*/
 }
 
+#player-total-stats > tbody > tr > td:first-of-type {
+    cursor: pointer;
+}
+
 .big_container {
     display: flex;
 }

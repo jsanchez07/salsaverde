@@ -319,7 +319,12 @@ document.addEventListener('DOMContentLoaded', function() {
         playerStatsArray.forEach(player => {
             if (player.goals > 0 || player.assists > 0 || player.yellow_cards > 0 || player.red_cards > 0) {
                 const row = playerTotalStatsTbody.insertRow();
-                row.insertCell(0).textContent = player.player_name;
+                const nameCell = row.insertCell(0);
+                nameCell.textContent = player.player_name;
+                nameCell.addEventListener('click', function() {
+                    showIndividualModal(player.player_name);
+                });
+                
                 row.insertCell(1).textContent = player.goal_contributions;
                 row.insertCell(2).textContent = player.goals;
                 row.insertCell(3).textContent = player.assists;
@@ -574,6 +579,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 responsive: true,
                 'onClick' : function (evt, item) {
                         var label = this.data.labels[item[0].index];
+                        console.log('label inside piechart: ', label);
                         showIndividualModal(label);
                     },
                 plugins: {
