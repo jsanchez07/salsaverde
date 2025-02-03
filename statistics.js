@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', function() {
      });
  
    
-    console.log("gamesStats: ", gamesStats);
+   
 
     function filterGames() {
         const selectedSeason = gamesFilter.value;
@@ -112,15 +112,12 @@ document.addEventListener('DOMContentLoaded', function() {
             filteredGames = [];
             //timeSlotFilter.value = 'all';
             //opponentFilter.value = 'all';
-            console.log('selectedSeason: ', selectedSeason);
             for (const gameID in gamesStats) {
                 if (gamesStats[gameID].season === selectedSeason) {
                     filteredGames.push(gamesStats[gameID]);
-                    console.log('gamesStats[gameID].season inside selectedSeason', gamesStats[gameID].season);
-                }
+                    }
             }
-            console.log('filteredgames inside selectedSeason', filteredGames);
-        } else {
+              } else {
             filteredGames = gamesData;
         }
 
@@ -128,26 +125,21 @@ document.addEventListener('DOMContentLoaded', function() {
         if (selectedOpponent !== 'all') {
             filteredGames = [];
             //timeSlotFilter.value = 'all';
-            console.log('selectedOpponent: ', selectedOpponent);
-
+           
             for (const gameID in gamesStats) {
                 if (gamesStats[gameID].opponent === selectedOpponent) {
                     filteredGames.push(gamesStats[gameID]);
-                    console.log('gamesStats[gameID].opponent inside selectedOpponent', gamesStats[gameID].opponent);
-                }
+                     }
             }
             
-            console.log('filteredgames inside selectedOpponent', filteredGames);
-        }
+            }
 
         // Filter by time slot
         if (selectedTimeSlot !== 'all') {
             //opponentFilter.value = 'all';
             filteredGames = [];
-            console.log('selectedTimeSlot: ', selectedTimeSlot);
             filteredGames = gamesData.filter(game => {
                 const gameTime = new Date(game.date).getHours();
-                console.log('gameTime: ', gameTime);
                 if (selectedTimeSlot === '8am') return gameTime === 8;
                 if (selectedTimeSlot === '10am') return gameTime === 10;
                 if (selectedTimeSlot === '12pm') return gameTime === 12;
@@ -155,12 +147,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (selectedTimeSlot === '4pm') return gameTime === 16;
             });
             filteredGames.forEach(game => {
-                console.log('game.date inside selectedTimeSlot', game.date);
-            });
-            console.log('filteredgames inside selectedTimeSlot', filteredGames);
-        }
+                });
+            }
         // Display filtered games (implement your display logic here)
-        console.log('filteredgames inside filterGames', filteredGames);
         return filteredGames;
     }
 
@@ -799,17 +788,18 @@ document.addEventListener('DOMContentLoaded', function() {
 
         console.log('filteredGames inside updateLineChart', filteredGames);
 
-        filteredGames.forEach(game => {
+        for (let i = filteredGames.length - 1; i >= 0; i--) {
+            const game = filteredGames[i];
             labels.push(new Date(game.date).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: '2-digit' }));
             const result = game.result;
-                if (result === '3') {
-                    data.push(2);
-                } else if (result === '1') {
-                    data.push(1);
-                } else if (result === '0') {
-                    data.push(0);
-                }
-        });
+            if (result === '3') {
+                data.push(2);
+            } else if (result === '1') {
+                data.push(1);
+            } else if (result === '0') {
+                data.push(0);
+            }
+        }
 
         const chartData = {
             labels: labels,
