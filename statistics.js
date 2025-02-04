@@ -101,8 +101,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const selectedTimeSlot = timeSlotFilter.value;
        //let filteredGames = gamesData;
 
-       console.log('gamesData: ', gamesData);
-       console.log('gamesStats: ', gamesStats);
+       //console.log('gamesData: ', gamesData);
+       //console.log('gamesStats: ', gamesStats);
         let filteredGames = [];
 
         // Filter by season
@@ -384,29 +384,30 @@ document.addEventListener('DOMContentLoaded', function() {
     //Best connection
     const assistCounts = {};
 
-    statsData.forEach(stat => {
-        const playerName = stat.player_name;
-        const assistPlayerName = stat.assist_player_name;
+statsData.forEach(stat => {
+    const playerName = stat.player_name;
+    const assistPlayerName = stat.assist_player_name;
 
-        if (assistPlayerName) {
-            const key = `${assistPlayerName} -> ${playerName}`;
-            if (!assistCounts[key]) {
-                assistCounts[key] = 0;
-            }
-            assistCounts[key]++;
+    if (assistPlayerName) {
+        // Create a consistent key for both directions
+        const key = [playerName, assistPlayerName].sort().join(' -> ');
+        if (!assistCounts[key]) {
+            assistCounts[key] = 0;
         }
-    });
-
-    // Find the best connection
-    let bestConnection = null;
-    let maxAssists = 0;
-
-    for (const key in assistCounts) {
-        if (assistCounts[key] > maxAssists) {
-            maxAssists = assistCounts[key];
-            bestConnection = key;
-        }
+        assistCounts[key]++;
     }
+});
+
+// Find the best connection
+let bestConnection = null;
+let maxAssists = 0;
+
+for (const key in assistCounts) {
+    if (assistCounts[key] > maxAssists) {
+        maxAssists = assistCounts[key];
+        bestConnection = key;
+    }
+}
 
     console.log("Best Connection: ", bestConnection, " with ", maxAssists, " assists");
 
