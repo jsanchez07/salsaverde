@@ -409,7 +409,7 @@ for (const key in assistCounts) {
     }
 }
 
-    console.log("Best Connection: ", bestConnection, " with ", maxAssists, " assists");
+    console.log("Best Connection: ", bestConnection, " with ", maxAssists, " connections");
 
     
                         
