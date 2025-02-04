@@ -128,7 +128,7 @@
                     <option value="all">All Opponents</option>
                     <!-- Add options dynamically based on opponents in gamesData -->
                 </select>
-                <label> or </label>
+                <label id="or"> or </label>
                 <label for="time-slot-filter">Filter by Time Slot:</label>
                 <select id="time-slot-filter">
                     <option value="all">All Times</option>
