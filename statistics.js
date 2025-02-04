@@ -105,8 +105,6 @@ document.addEventListener('DOMContentLoaded', function() {
        console.log('gamesStats: ', gamesStats);
         let filteredGames = [];
 
-        console.log('filteredgames before filter', filteredGames);
-
         // Filter by season
         if (selectedSeason !== 'all') {
             filteredGames = [];
@@ -156,7 +154,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
    function displayGames() {
         const filteredGames = filterGames();
-        console.log('filteredgames inside displayGames: ', filteredGames);
         // Clear the existing table rows
         gamesTable.innerHTML = `
             <tr>
@@ -411,6 +408,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    console.log("Best Connection: ", bestConnection, " with ", maxAssists, " assists");
+
     
                         
      // Example of how to display the best connection in the HTML
@@ -579,7 +578,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 responsive: true,
                 'onClick' : function (evt, item) {
                         var label = this.data.labels[item[0].index];
-                        console.log('label inside piechart: ', label);
                         showIndividualModal(label);
                     },
                 plugins: {
@@ -791,8 +789,6 @@ document.addEventListener('DOMContentLoaded', function() {
     function updateLineChart(filteredGames) {
         const labels = [];
         const data = [];
-
-        console.log('filteredGames inside updateLineChart', filteredGames);
 
         for (let i = filteredGames.length - 1; i >= 0; i--) {
             const game = filteredGames[i];
