@@ -390,7 +390,7 @@ statsData.forEach(stat => {
 
     if (assistPlayerName) {
         // Create a consistent key for both directions
-        const key = [playerName, assistPlayerName].sort().join(' -> ');
+        const key = [playerName, assistPlayerName].sort().join(' <--> ');
         if (!assistCounts[key]) {
             assistCounts[key] = 0;
         }
