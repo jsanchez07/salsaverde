@@ -209,10 +209,10 @@
                 </div>
                
                 <!-- Canvas for all charts Chart -->
-                    <div id="goal-chart-container" class="chart-container">
-                        <canvas id="player-goals-chart"></canvas>
-                    </div>
+                <div id="goal-chart-container" class="chart-container">
+                    <canvas id="player-goals-chart"></canvas>
                 </div>
+            </div>
                 <div id="assists-and-yellow-cards-chart">
                     <div id="assist-chart-container" class="chart-container">
                         <canvas id="player-assists-chart"></canvas>
@@ -221,16 +221,28 @@
                         <canvas id="player-yellow-cards-chart"></canvas>
                 </div>
             </div>
+            <div id="chemistry-filter-container"  class="list-filter">
+                <label for="chemistry-filter">Team Chemistry</label>
+                <select id="chemistry-filter">
+                </select>
+            </div>
         <div id="best-connection-container">
+        </div>
+        <div id="graph-container"></div>
+            <script src="https://d3js.org/d3.v6.min.js"></script>
         </div>
         
             
-    </section>
-    <div id="individualModal" class="modal">
-        <div class="modal-content">
-            <span class="close">&times;</span>
-            
+        </section>
+        <div id="chemistryModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+            </div>
         </div>
+        <div id="individualModal" class="modal">
+            <div class="modal-content">
+                
+            </div>
         </div>
     </main>
 </body>

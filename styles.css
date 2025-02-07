@@ -203,13 +203,14 @@ main {
     align-items: center;
 }
 
-#season-filter-container, #games-filter-container{
+#season-filter-container, #games-filter-container, #chemistry-filter-container {
     flex-direction: column;
     margin-top: 100px;
     color: #0c630c;
 }
 
-#season-filter-container select, #games-filter-container select {
+#season-filter-container select, #games-filter-container select,
+#chemistry-filter-container select {
     margin: 15px 0 10px 0;
     font-size: 1.5rem;
 }
@@ -316,6 +317,95 @@ main {
     cursor: pointer;
 }
 
+#chemistryModal {
+    position: fixed;
+    top: 55%;
+    left: 30%;
+    width: 45%;
+    height: 40%; 
+    display: none; /* Hidden by default */
+    z-index: 1000; /* Ensure it is above other elements */
+}
+
+#chemistryModal .modal-content {
+    position: relative;
+    margin: 2% auto;
+    padding: 0;
+    background-color: white;
+    border-radius: 10px;
+    width: 80%;
+    max-width: 600px;
+    overflow: auto;
+}
+
+#chemistryModal .close {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+#chemistryModal h2 {
+    display: flex;
+    justify-content: center;
+    color: #228B22;
+    font-size: 2rem;
+    margin: 5px 0 5px 0;
+}
+
+#connections-table {
+    display:flex;
+    flex-direction: column;
+}
+
+#connections-table tr:nth-child(even) {
+    width: 100%;
+   background-color: #ddffdd
+}
+
+#connections-table thead {
+    display: flex;
+    flex-direction: row;
+    overflow: auto;
+    width: 480px;
+}
+
+#connections-table th {
+    display: flex; /* Use flexbox to arrange text and image */
+    justify-content: space-evenly; /* Space between text and image */
+    align-items: center; /* Center items vertically */
+    padding: 5px;
+    text-align: center;
+    background-color: #228B22;
+    color: white;
+    border: 2px solid white; /* Simulate cellspacing with border */
+    width: 107px;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+#connections-table tbody {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    width: 480px;
+}
+
+#connections-table tr {
+    display: flex;
+    flex-direction: row;
+}
+
+#connections-table tbody td {
+    display: flex;
+    padding: 5px;
+    text-align: center;
+    width: 110px;
+    justify-content: center;
+    flex-direction: column;
+}   
+
 #individualModal h2 {
     display: flex;
     justify-content: center;
@@ -353,7 +443,7 @@ main {
 #individualModal p {
     display: flex;
     text-align: center;
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     margin: 0;
     padding: 8px 0 0 5px;
 }
@@ -541,6 +631,34 @@ main {
 #player-yellow-cards-chart {
     height: 100%;
     width: 100%;
+}
+#graph-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 20px 0 20px 0;
+    border-top: 10px solid #228B22;
+}
+
+#graph-container svg {
+   height: 600px;
+   border-radius: 10px;
+}
+
+#graph-container image {
+    border-radius: 10px;
+}
+.node {
+    cursor: pointer;
+    stroke: #fff;
+    stroke-width: 1.5px;
+    border-radius: 10px;
+}
+
+.link {
+    fill: none;
+    stroke: #999;
+    stroke-opacity: 0.6;
 }
 
 #about {
@@ -1178,8 +1296,46 @@ footer p {
         right: 10%;
     }
 
-    #edit-game-submit-container {
-       flex-direction: column;
+    #chemistryModal {
+        top: 50%;
+        left: 1%; /* Center the modal horizontally */
+        right: 2%;
+        width: 95%;
+        height: 45%;
+    }
+
+    #chemistryModal h2 {
+        font-size: 1.8rem;
+        margin: 5px 0 10px 0;
+
+    }
+    #chemistryModal .modal-content {
+        width: 99%;
+    }
+
+    #chemistryModal table {
+        display: flex;  
+    }
+
+    #chemistryModal thead, #chemistryModal tbody {
+        display: flex;
+        width: 100%;
+    }
+
+
+    #chemistryModal tbody td {
+        width: 100%;
+    }
+
+    #chemistryModal th, #chemistryModal td {
+        display: block;
+        width: 26%;
+    }
+
+    #chemistryModal tr {
+        display: flex;
+        margin-bottom: 10px;
+        justify-content: flex-end;
     }
 
     #add-game-error-message {

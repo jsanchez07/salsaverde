@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const opponentFilter = document.getElementById('opponent-filter');
     const timeSlotFilter = document.getElementById('time-slot-filter');
     
+    const chemistryFilter = document.getElementById('chemistry-filter');
     const seasonFilter = document.getElementById('season-filter');
     const statsTableStats = document.getElementById('player-total-stats');
     const playerTotalStatsTbody = statsTableStats.querySelector('tbody');
@@ -99,10 +100,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const selectedSeason = gamesFilter.value;
         const selectedOpponent = opponentFilter.value;
         const selectedTimeSlot = timeSlotFilter.value;
-       //let filteredGames = gamesData;
-
-       //console.log('gamesData: ', gamesData);
-       //console.log('gamesStats: ', gamesStats);
         let filteredGames = [];
 
         // Filter by season
@@ -248,6 +245,9 @@ document.addEventListener('DOMContentLoaded', function() {
             playerStats[assistedByName].seasons[gameSeason].assists += 1;
         }
     });
+
+    console.log('playerStats: ', playerStats);
+    console.log('statsData: ', statsData);
 
     //instantiate the playerNames array
     const playerNames = Object.keys(playerStats);
@@ -942,9 +942,12 @@ for (const key in assistCounts) {
         option.textContent = season.charAt(0).toUpperCase() + season.slice(1).replace('-', ' ');
         seasonFilter.appendChild(option);
 
+        //chemistryFilter.appendChild(option);
+
         // Set the latest season as the selected option
         if (index === 0) {
             seasonFilter.value = season;
+            //chemistryFilter.value = season;
         }
     });
 
@@ -999,6 +1002,364 @@ for (const key in assistCounts) {
     updateAssistsPieChart(seasonFilter.value);
     updateYellowCardsPieChart(seasonFilter.value);
     //updateLineChart(gamesFilter.value);
+
+
+/**************************** Start of Spidergram **********************************************/    
+// Function to populate the chemistryFilter with options
+function populateChemistryFilter() {
+    const chemistryFilter = document.getElementById('chemistry-filter');
+    const seasons = Array.from(new Set(statsData.map(stat => getSeason(stat.date))));
+
+    // Add an option for 'all'
+    const allOption = document.createElement('option');
+    allOption.value = 'all';
+    allOption.textContent = 'All Seasons';
+    chemistryFilter.appendChild(allOption);
+
+    // Add options for each unique season
+    sortedSeasonSeasons.forEach((season, index) => {
+        const option = document.createElement('option');
+        option.value = season;
+        option.textContent = season.charAt(0).toUpperCase() + season.slice(1).replace('-', ' ');
+        chemistryFilter.appendChild(option);
+
+        if (index === 0) {
+            chemistryFilter.value = season;
+        }   
+    });
+}
+   
+// Function to update the graph based on the selected season
+function updateGraphForSeason(season) {
+    const connections = {};
+
+    // Filter statsData based on the selected season
+    const filteredStatsData = season === 'all' ? statsData : statsData.filter(stat => getSeason(stat.date) === season);
+
+     // Process the filteredStatsData object to build connections
+    filteredStatsData.forEach(stat => {
+        const playerName = stat.player_name;
+        const assistPlayerName = stat.assist_player_name;
+
+         // Exclude connections where assistPlayerName is null
+         if (!assistPlayerName) return;
+
+        if (!connections[playerName]) {
+            connections[playerName] = {};
+        }
+        if (!connections[assistPlayerName]) {
+            connections[assistPlayerName] = {};
+        }
+
+        if (!connections[playerName][assistPlayerName]) {
+            connections[playerName][assistPlayerName] = { assists: 0, assistedBy: 0, count: 0 };
+        }
+        if (!connections[assistPlayerName][playerName]) {
+            connections[assistPlayerName][playerName] = { assists: 0, assistedBy: 0, count: 0 };
+        }
+
+        connections[playerName][assistPlayerName].assists++;
+        connections[assistPlayerName][playerName].assistedBy++;
+        connections[playerName][assistPlayerName].count++;
+        connections[assistPlayerName][playerName].count++;
+
+
+    });
+
+    // Create nodes and links for the graph
+    const nodes = Array.from(new Set(Object.keys(connections).flatMap(player => [player, ...Object.keys(connections[player])])))
+        .map(id => ({ id }));
+    const links = [];
+
+    Object.keys(connections).forEach(player => {
+        Object.keys(connections[player]).forEach(connection => {
+            links.push({
+                source: player,
+                target: connection,
+                assists: connections[player][connection].assists,
+                assistedBy: connections[player][connection].assistedBy,
+                count: connections[player][connection].count
+            });
+        });
+    });
+
+    console.log('connections: ', connections);
+    console.log('links: ', links);
+    //Create the graph
+    //const containerWidth = 100%;
+    const containerHeight = 600;
+
+    const svg = d3.select("#graph-container")
+        .append("svg")
+        .attr("width", "100%")
+        .attr("height", containerHeight)
+        .call(d3.zoom().on("zoom", function(event) {
+            svg.attr("transform", event.transform);
+        }))
+        .append("g");
+
+    const zoom = d3.zoom()
+        .scaleExtent([0.5, 5]) // Set the zoom scale limits
+        .on("zoom", function(event) {
+            svg.attr("transform", event.transform);
+        });
+    
+    d3.select("svg").call(zoom);
+
+    let shouldCenterAndFit = true;
+    const simulation = d3.forceSimulation()
+        .force("link", d3.forceLink().id(d => d.id).distance(200))
+        .force("charge", d3.forceManyBody().strength(-300))
+        .force("center", d3.forceCenter(window.innerWidth / 1.8, window.innerHeight/ 2))
+        .force("x", d3.forceX(window.innerWidth / 2).strength(0.1))
+        .force("y", d3.forceY(window.innerHeight / 2).strength(0.1))
+        .force("collide", d3.forceCollide().radius(90));
+
+    const link = svg.append("g")
+        .attr("class", "links")
+        .selectAll("line")
+        .data(links)
+        .enter().append("line")
+        .attr("class", "link")
+        .attr("stroke-width", d => d.count);
+        console.log("link: ", link);
+
+        const node = svg.append("g")
+        .attr("class", "nodes")
+        .selectAll("g")
+        .data(nodes)
+        .enter().append("g");
+    
+    // Append foreignObject with images inside
+    node.append("foreignObject")
+        .attr("width", 50)
+        .attr("height", 50)
+        .attr("x", -25)
+        .attr("y", -25)
+        .append("xhtml:div")
+        .style("width", "50px")
+        .style("height", "50px")
+        .style("border-radius", "50%")
+        .style("overflow", "hidden")
+        .style("cursor", "pointer")
+        .on("click", function(event, d) {
+            focusOnNode(d);
+            //showConnections(d.id);
+        })
+        .append("img")
+        .attr("src", d => d.id ? `all_time_roster/${d.id.replace(' ', '_')}.webp` : 'all_time_roster/Default.webp')
+        .style("width", "100%")
+        .style("height", "100%");
+
+    // Add a drag behavior.
+    node.call(d3.drag()
+        .on("start", dragstarted)
+        .on("drag", dragged)
+        .on("end", dragended));
+
+    const labels = svg.append("g")
+        .attr("class", "labels")
+        .selectAll("text")
+        .data(nodes)
+        .enter().append("text")
+        .attr("class", "label")
+        .attr("dy", 40)
+        .text(d => d.id)
+        .attr("dx", function(d) {
+            const textLength = this.getComputedTextLength();
+            return -textLength / 2; // Center the label
+        });
+
+    simulation
+        .nodes(nodes)
+        .on("tick", ticked);
+
+    simulation.force("link")
+        .links(links);
+
+    // Reheat the simulation when drag starts, and fix the subject position.
+    function dragstarted(event) {
+        shouldCenterAndFit = false;
+        if (!event.active) simulation.alphaTarget(0.3).restart();
+        event.subject.fx = event.subject.x;
+        event.subject.fy = event.subject.y;
+    }
+
+    // Update the subject (dragged node) position during drag.
+    function dragged(event) {
+        event.subject.fx = event.x;
+        event.subject.fy = event.y;
+    }
+
+    // Restore the target alpha so the simulation cools after dragging ends.
+    // Unfix the subject position now that it’s no longer being dragged.
+    function dragended(event) {
+        if (!event.active) simulation.alphaTarget(0);
+        event.subject.fx = null;
+        event.subject.fy = null;
+    }
+
+    function ticked() {
+        link
+            .attr("x1", d => d.source.x)
+            .attr("y1", d => d.source.y)
+            .attr("x2", d => d.target.x)
+            .attr("y2", d => d.target.y);
+
+        node
+            //.attr("x", d => d.x - 25)
+            //.attr("y", d => d.y - 25);
+            .attr("transform", d => `translate(${d.x},${d.y})`);
+
+        labels
+            .attr("x", d => d.x)
+            .attr("y", d => d.y);
+    }
+
+    let isTransitioning = false;
+
+    function focusOnNode(node) {
+        if (isTransitioning) return;
+
+        isTransitioning = true;
+        shouldCenterAndFit = false; // Disable centering and fitting
+
+        const scale = 2;
+        const x = window.innerWidth / 2 - node.x * scale;
+        const y = window.innerHeight / 6 - node.y * scale;
+        svg.transition()
+            .duration(750)
+            .call(zoom.transform, d3.zoomIdentity.translate(x, y).scale(scale))
+            .on("end", () => {
+                isTransitioning = false;
+                showConnections(node.id);
+            });
+            //.attr("transform", `translate(${x}, ${y}) scale(${scale})`);
+    }
+
+    // Center the graph on first load and fit nodes within the container
+    function centerAndFitGraph() {
+        if(!shouldCenterAndFit) return;
+
+        const bounds = svg.node().getBBox();
+        const fullWidth = window.innerWidth;
+        const fullHeight = window.innerHeight;
+        const width = bounds.width;
+        const height = bounds.height;
+        const midX = bounds.x + width / 2 + 20;
+        const midY = bounds.y + height / 2 + 200;
+        const scale = Math.min(fullWidth / width, fullHeight / height) * 0.9; // Calculate scale to fit all nodes
+
+        const x = fullWidth / 2 - midX * scale;
+        const y = fullHeight / 2 - midY * scale;
+
+        svg.transition()
+            .duration(750)
+            .call(zoom.transform, d3.zoomIdentity.translate(x, y).scale(scale));
+    }
+
+    // Handle clicks on white space
+   d3.select("svg").on("click", function(event) {
+        if (isTransitioning) return;
+
+        shouldCenterAndFit = true;
+        const [x, y] = d3.pointer(event);
+        const scale = d3.zoomTransform(svg.node()).k;
+
+        svg.transition()
+            .duration(750)
+            .call(zoom.transform, d3.zoomIdentity.translate(window.innerWidth / 2 - x * scale, window.innerHeight / 2 - y * scale).scale(scale));
+    });
+
+    // Call centerAndFitGraph after the simulation has stabilized
+    simulation.on("end", () => {
+        if (shouldCenterAndFit) {
+            centerAndFitGraph();
+        }
+    });
+
+    function showConnections(player) {
+        showChemistryModal(player);
+    }
+
+    function showChemistryModal(player) {
+        const modal = document.getElementById('chemistryModal');
+        const modalContent = modal.querySelector('.modal-content');
+        modalContent.innerHTML = ''; // Clear previous content
+    
+        const title = document.createElement('h2');
+        title.textContent = `Connections for ${player}`;
+        modalContent.appendChild(title);
+
+        const connectionsTable = document.createElement('table');
+        connectionsTable.id = ('connections-table');
+        const tableHeader = document.createElement('thead');
+        const headerRow = document.createElement('tr');
+        const headerCell1 = document.createElement('th');
+        headerCell1.textContent = 'Player';
+        const headerCell2 = document.createElement('th');
+        headerCell2.textContent = '# of Connections';
+        const headerCell3 = document.createElement('th');
+        headerCell3.textContent = 'Assisted By ' + player;
+        const headerCell4 = document.createElement('th');
+        headerCell4.textContent = 'Assisted ' + player;
+        headerRow.appendChild(headerCell1);
+        headerRow.appendChild(headerCell2);
+        headerRow.appendChild(headerCell3);
+        headerRow.appendChild(headerCell4);
+        tableHeader.appendChild(headerRow);
+        connectionsTable.appendChild(tableHeader);
+        const tableBody = document.createElement('tbody');
+        Object.keys(connections[player]).forEach(connection => {
+            const row = document.createElement('tr');
+    
+            // Cell for the connected player's name
+            const cell1 = document.createElement('td');
+            cell1.textContent = connection;
+            row.appendChild(cell1);
+    
+            // Cell for the total number of connections
+            const cell2 = document.createElement('td');
+            const totalConnections = connections[player][connection].assists + connections[player][connection].assistedBy;
+            cell2.textContent = totalConnections;
+            row.appendChild(cell2);
+    
+            // Cell for the number of times the player was assisted by this player
+            const cell3 = document.createElement('td');
+            cell3.textContent = connections[player][connection].assistedBy;
+            row.appendChild(cell3);
+    
+            // Cell for the number of times the player assisted this player
+            const cell4 = document.createElement('td');
+            cell4.textContent = connections[player][connection].assists;
+            row.appendChild(cell4);
+    
+            tableBody.appendChild(row);
+        });
+        connectionsTable.appendChild(tableBody);
+        modalContent.appendChild(connectionsTable);
+
+        modal.style.display = 'block';
+    
+        // Add event listener to hide modal when clicking outside of it
+        window.addEventListener('click', function(event) {
+            if (event.target !== modalContent && !modalContent.contains(event.target)) {
+                modal.style.display = 'none';
+            }
+        });
+    }
+}
+    // Initial call to populate the chemistryFilter with options
+    populateChemistryFilter();
+
+    // Initial call to update the graph based on the default season
+    updateGraphForSeason(chemistryFilter.value);
+
+    // Add event listener to update the graph when the season changes
+    chemistryFilter.addEventListener('change', function() {
+        d3.select("#graph-container").select("svg").remove(); // Remove the existing graph
+        updateGraphForSeason(this.value); // Update the graph with the new season
+    });
     
 });
 
