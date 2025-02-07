@@ -325,6 +325,7 @@ main {
     height: 40%; 
     display: none; /* Hidden by default */
     z-index: 1000; /* Ensure it is above other elements */
+    overflow-y: auto;
 }
 
 #chemistryModal .modal-content {
@@ -367,7 +368,6 @@ main {
 #connections-table thead {
     display: flex;
     flex-direction: row;
-    overflow: auto;
     width: 480px;
 }
 
@@ -388,8 +388,8 @@ main {
 #connections-table tbody {
     display: flex;
     flex-direction: column;
-    overflow: auto;
-    width: 480px;
+    overflow-y: scroll;
+    max-width: 480px;
 }
 
 #connections-table tr {
