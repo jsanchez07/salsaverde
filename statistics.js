@@ -9,6 +9,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const timeSlotFilter = document.getElementById('time-slot-filter');
     
     const chemistryFilter = document.getElementById('chemistry-filter');
+    const chemistryFilterContainer = document.querySelector('#graph-container svg');
+
     const seasonFilter = document.getElementById('season-filter');
     const statsTableStats = document.getElementById('player-total-stats');
     const playerTotalStatsTbody = statsTableStats.querySelector('tbody');
@@ -1091,7 +1093,7 @@ function updateGraphForSeason(season) {
 
     const svg = d3.select("#graph-container")
         .append("svg")
-        .attr("width", "100%")
+        .attr("width", "75%")
         .attr("height", containerHeight)
         .call(d3.zoom().on("zoom", function(event) {
             svg.attr("transform", event.transform);
@@ -1225,7 +1227,7 @@ function updateGraphForSeason(season) {
         shouldCenterAndFit = false; // Disable centering and fitting
 
         const scale = 2;
-        const x = window.innerWidth / 2 - node.x * scale;
+        const x = window.innerWidth / 2.8 - node.x * scale;
         const y = window.innerHeight / 6 - node.y * scale;
         svg.transition()
             .duration(750)
@@ -1242,16 +1244,28 @@ function updateGraphForSeason(season) {
         if(!shouldCenterAndFit) return;
 
         const bounds = svg.node().getBBox();
-        const fullWidth = window.innerWidth;
-        const fullHeight = window.innerHeight;
+        console.log("bounds: ", bounds);
+
+        const isMobile = window.innerWidth <= 768; // You can adjust the breakpoint as needed
+
+        // Calculate fullWidth based on device type
+        const fullWidth = isMobile ? window.innerWidth - 5 : (window.innerWidth - 62) * 0.75;
+        console.log("fullWidth: ", fullWidth);
+
+        const fullHeight = (window.innerHeight);
+        console.log("fullHeight: ", fullHeight);
         const width = bounds.width;
+        console.log("width: ", width);
         const height = bounds.height;
-        const midX = bounds.x + width / 2 + 20;
-        const midY = bounds.y + height / 2 + 200;
+        console.log("height: ", height);
+        const midX = bounds.x + (width / 2) + 20;
+        const midY = bounds.y + (height / 2) + 200;
         const scale = Math.min(fullWidth / width, fullHeight / height) * 0.9; // Calculate scale to fit all nodes
 
         const x = fullWidth / 2 - midX * scale;
+        console.log("x: ", x);
         const y = fullHeight / 2 - midY * scale;
+        console.log("y: ", y);
 
         svg.transition()
             .duration(750)

@@ -637,12 +637,13 @@ main {
     align-items: center;
     justify-content: center;
     margin: 20px 0 20px 0;
-    border-top: 10px solid #228B22;
 }
 
 #graph-container svg {
    height: 600px;
    border-radius: 10px;
+   width: 75%;
+   border: 5px solid #228B22;
 }
 
 #graph-container image {
@@ -692,6 +693,7 @@ main {
 
 .about-item img {
     object-fit: cover;
+    object-position: top;
     border-radius: 0px;
 }
 
@@ -749,6 +751,7 @@ main {
     width: 200px; /* Set a fixed width for the small image */
     height: 200px; /* Set a fixed height for the small image */
     margin-bottom: 50px; /* Add margin below the small image */
+    margin-top: -10%;
     animation: fade-in linear;
     animation-timeline: view();
     animation-range-start: cover;
@@ -1295,6 +1298,11 @@ footer p {
         left: 10%; /* Center the modal horizontally */
         right: 10%;
     }
+
+    #graph-container svg {
+        width: 100%;
+        
+     }
 
     #chemistryModal {
         top: 50%;
