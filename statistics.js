@@ -1249,7 +1249,7 @@ function updateGraphForSeason(season) {
         const isMobile = window.innerWidth <= 768; // You can adjust the breakpoint as needed
 
         // Calculate fullWidth based on device type
-        const fullWidth = isMobile ? window.innerWidth - 5 : (window.innerWidth - 62) * 0.75;
+        const fullWidth = isMobile ? window.innerWidth - 5 : (window.innerWidth - 100 ) * 0.75;
         console.log("fullWidth: ", fullWidth);
 
         const fullHeight = (window.innerHeight);
@@ -1282,7 +1282,7 @@ function updateGraphForSeason(season) {
 
         svg.transition()
             .duration(750)
-            .call(zoom.transform, d3.zoomIdentity.translate(window.innerWidth / 2 - x * scale, window.innerHeight / 2 - y * scale).scale(scale));
+            .call(zoom.transform, d3.zoomIdentity.translate(window.innerWidth / 2 - 800 - x * scale, window.innerHeight / 2 - 300 - y * scale).scale(scale));
     });
 
     // Call centerAndFitGraph after the simulation has stabilized
