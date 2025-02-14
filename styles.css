@@ -315,6 +315,7 @@ main {
 
 #goal-chart-container {
     cursor: pointer;
+    max-width: 1000px;
 }
 
 #chemistryModal {
@@ -483,6 +484,7 @@ main {
 
 #assist-chart-container, #yellow-card-chart-container {
     cursor: pointer;
+    max-width: 1000px;
 }
 
 #games-and-line-graph-container {
@@ -608,6 +610,7 @@ main {
 
 #line-chart-container {
     width: 60%;
+    max-width: 1400px;
 }
 
 .list-filter {
@@ -1395,7 +1398,7 @@ footer p {
     #games-container, #stats-and-first-chart, #assists-and-yellow-cards-chart {
         flex-direction: column;
         width: 100%;
-        margin: 0;
+        margin: 0;;
     }
 
     #games-and-line-graph-container {
