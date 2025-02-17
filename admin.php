@@ -157,8 +157,26 @@ ini_set('display_errors', 1);
                 <select id="games-filter-date-range">
                     <option value="all">All Dates</option>
                     <?php
+                    $seasons = [];
                     while ($seasonRow = mysqli_fetch_assoc($seasonsResult)) {
-                        $season = $seasonRow['season'];
+                        $seasons[] = $seasonRow['season'];
+                    }
+
+                    // Sort seasons by year and then by season (Spring before Fall) in descending order
+                    usort($seasons, function($a, $b) {
+                        list($seasonA, $yearA) = explode('-', $a);
+                        list($seasonB, $yearB) = explode('-', $b);
+
+                        if ($yearA != $yearB) {
+                            return $yearB - $yearA; // Descending order by year
+                        }
+
+                        // Assuming "Spring" should come before "Fall"
+                        return $seasonA === 'Spring' ? -1 : 1;
+                    });
+
+                    // Output sorted seasons
+                    foreach ($seasons as $season) {
                         echo "<option value='$season'>" . ucfirst(str_replace('-', ' ', $season)) . "</option>";
                     }
                     ?>
