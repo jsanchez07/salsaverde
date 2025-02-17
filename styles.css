@@ -87,6 +87,41 @@ main {
     flex: 1;
 }
 
+#main-logo {
+    display: flex;
+    justify-content: center;
+    top: 10%;
+    margin-left: 35%;
+    width: 30%;
+    height: 25%;
+}
+
+#main-title {
+    display: flex;
+    position: absolute;
+    font-size: 5rem;
+    color: white;
+    bottom: 0;
+    right: 5%;
+    text-shadow: 
+        -1px -1px 0 #228B22,  /* Green border */
+        1px -1px 0 #228B22,
+        -1px  1px 0 #228B22,
+        1px  1px 0 #228B22,
+        -2px -2px 0 #228B22,
+        2px -2px 0 #228B22,
+        -2px  2px 0 #228B22,
+        2px  2px 0 #228B22,
+        -3px -3px 0 #228B22,
+        3px -3px 0 #228B22,
+        -3px  3px 0 #228B22,
+        3px  3px 0 #228B22,
+        -4px -4px 0 #228B22,
+        4px -4px 0 #228B22,
+        -4px  4px 0 #228B22,
+        4px  4px 0 #228B22; 
+}
+
 .video-background {
     position: relative;
     width: 100%;
@@ -333,7 +368,7 @@ main {
 
 #goal-chart-container {
     cursor: pointer;
-    max-width: 1000px;
+    max-width: 800px;
 }
 
 #chemistryModal {
@@ -502,7 +537,7 @@ main {
 
 #assist-chart-container, #yellow-card-chart-container {
     cursor: pointer;
-    max-width: 1000px;
+    max-width: 800px;
 }
 
 #games-and-line-graph-container {

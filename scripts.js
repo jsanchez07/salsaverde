@@ -1,3 +1,16 @@
+document.addEventListener('DOMContentLoaded', function() {
+    const video = document.getElementById('background-video');
+    const delay = 5000; // Delay in milliseconds (e.g., 3000ms = 3 seconds)
+
+    // Remove the loop attribute to control looping manually
+    video.removeAttribute('loop');
+
+    video.addEventListener('ended', function() {
+        setTimeout(function() {
+            video.play();
+        }, delay);
+    });
+});
 
 function toggleMenu() {
     const sideMenu = document.querySelector('.side-menu');
