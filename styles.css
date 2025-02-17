@@ -89,9 +89,11 @@ main {
 
 #main-logo {
     display: flex;
-    justify-content: center;
-    top: 10%;
-    margin-left: 35%;
+    justify-content: center; /* Center horizontally */
+    position: absolute;
+    top: 5%;
+    left: 50%;
+    transform: translateX(-50%); /* Center the logo */
     width: 30%;
     height: 25%;
 }
@@ -101,25 +103,25 @@ main {
     position: absolute;
     font-size: 5rem;
     color: white;
-    bottom: 0;
+    bottom: 5%;
     right: 5%;
     text-shadow: 
-        -1px -1px 0 #228B22,  /* Green border */
-        1px -1px 0 #228B22,
-        -1px  1px 0 #228B22,
-        1px  1px 0 #228B22,
-        -2px -2px 0 #228B22,
-        2px -2px 0 #228B22,
-        -2px  2px 0 #228B22,
-        2px  2px 0 #228B22,
-        -3px -3px 0 #228B22,
-        3px -3px 0 #228B22,
-        -3px  3px 0 #228B22,
-        3px  3px 0 #228B22,
-        -4px -4px 0 #228B22,
-        4px -4px 0 #228B22,
-        -4px  4px 0 #228B22,
-        4px  4px 0 #228B22; 
+        -1px -1px 0 #006400,  /* Dark Green border */
+        1px -1px 0 #006400,
+        -1px  1px 0 #006400,
+        1px  1px 0 #006400,
+        -2px -2px 0 #006400,
+        2px -2px 0 #006400,
+        -2px  2px 0 #006400,
+        2px  2px 0 #006400,
+        -3px -3px 0 #006400,
+        3px -3px 0 #006400,
+        -3px  3px 0 #006400,
+        3px  3px 0 #006400,
+        -4px -4px 0 #006400,
+        4px -4px 0 #006400,
+        -4px  4px 0 #006400,
+        4px  4px 0 #006400;
 }
 
 .video-background {
@@ -1278,6 +1280,24 @@ footer p {
 }
 
 /* Media query for mobile devices */
+@media (max-width: 1600px) {
+    #main-title {
+        font-size: 4.5rem;
+    }
+}
+
+@media (max-width: 1400px) {
+    #main-title {
+        font-size: 4rem;
+    }
+}
+
+@media (max-width: 1200px) {
+    #main-title {
+        font-size: 3.5rem;
+    }
+}
+
 @media (max-width: 1024px) {
     
     nav.side-menu {
@@ -1345,7 +1365,7 @@ footer p {
     }
   
     .home-section {
-        background: url('images/sunrise_blurred_mobile.webp') no-repeat center center;
+        background: url('images/sunrise_blurred_mobile.jpg') no-repeat center center;
         background-size: cover;
         height: 100vh;
         width: auto;
@@ -1353,6 +1373,20 @@ footer p {
         position: relative;
         z-index: 0;
     }
+
+    #main-logo {
+        position: absolute;
+        top: 75px;
+        height: 15%;
+        width: 20%;
+    }
+
+    #main-title {
+        font-size: 1.5rem;
+        bottom: 20%;
+        right: 3%;
+    }
+
     .modal {
         top: 10%;
         left: 10%; /* Center the modal horizontally */
@@ -1502,8 +1536,7 @@ footer p {
     #player-total-stats tbody tr, #team-totals tbody tr {
         width: 388px;
     }
-    #player-total-stats-container, #games-data-table-container
- {
+    #player-total-stats-container, #games-data-table-container {
         width: 100%;
     }
 
@@ -1627,6 +1660,8 @@ footer p {
     }
 
     #schedule {
+        position: relative;
+        z-index: 3;
         padding-left: 0;
         height: auto;
     }
