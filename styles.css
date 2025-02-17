@@ -585,6 +585,29 @@ main {
     border-spacing: 0;
 }
 
+#pagination-controls {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    margin: 0 0 20px 0;
+    font-size: 1rem;
+}
+
+#pagination-controls button {
+    display: flex;
+    margin: 0 10px;
+    font-size: 1rem;
+    color: white;
+    background-color: #228B22;
+    border-radius: 9px;
+    padding: 5px 15px;
+}
+
+#pagination-controls button:hover {
+    background-color: #006400;
+}
+
 #wins-losses-container {
     display: flex;
     flex-direction: row;

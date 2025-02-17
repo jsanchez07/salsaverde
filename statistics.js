@@ -14,7 +14,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const seasonFilter = document.getElementById('season-filter');
     const statsTableStats = document.getElementById('player-total-stats');
     const playerTotalStatsTbody = statsTableStats.querySelector('tbody');
-    const gamesTable = document.getElementById('games-data');
+    const gamesTableId = 'games-data';
+    const gamesTable = document.getElementById(gamesTableId);
     const goalsCtx = document.getElementById('player-goals-chart').getContext('2d');
     const assistsCtx = document.getElementById('player-assists-chart').getContext('2d');
     const yellowCardsCtx = document.getElementById('player-yellow-cards-chart').getContext('2d');
@@ -32,6 +33,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const totalLossesElement = document.getElementById('total-losses');
     const totalTiesElement = document.getElementById('total-ties');
 
+    //initial call to display first page of games
+    displayTablePage(gamesTableId, currentPage);
+
     // Show or hide additional filters based on season filter selection
     gamesFilter.addEventListener('change', function() {
         opponentFilter.value = 'all';
@@ -43,6 +47,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         displayGames();
         displaySeasonResults();
+        currentPage = 1;
+        displayTablePage(gamesTableId, currentPage);
     });
 
 
@@ -50,7 +56,8 @@ document.addEventListener('DOMContentLoaded', function() {
         timeSlotFilter.value = 'all';
         displayGames();
         displaySeasonResults();
-        //gamesFilter.focus();
+        currentPage = 1;
+        displayTablePage(gamesTableId, currentPage);
         gamesFilterContainer.scrollIntoView();
     });
 
@@ -58,7 +65,8 @@ document.addEventListener('DOMContentLoaded', function() {
         opponentFilter.value = 'all';
         displayGames();
         displaySeasonResults();
-        //gamesFilter.focus();
+        currentPage = 1;
+        displayTablePage(gamesTableId, currentPage);
         gamesFilterContainer.scrollIntoView();
     });
 
@@ -1085,8 +1093,6 @@ function updateGraphForSeason(season) {
         });
     });
 
-    console.log('connections: ', connections);
-    console.log('links: ', links);
     //Create the graph
     //const containerWidth = 100%;
     const containerHeight = 600;
@@ -1124,7 +1130,6 @@ function updateGraphForSeason(season) {
         .enter().append("line")
         .attr("class", "link")
         .attr("stroke-width", d => d.count);
-        console.log("link: ", link);
 
         const node = svg.append("g")
         .attr("class", "nodes")
@@ -1244,28 +1249,26 @@ function updateGraphForSeason(season) {
         if(!shouldCenterAndFit) return;
 
         const bounds = svg.node().getBBox();
-        console.log("bounds: ", bounds);
 
         const isMobile = window.innerWidth <= 768; // You can adjust the breakpoint as needed
 
         // Calculate fullWidth based on device type
         const fullWidth = isMobile ? window.innerWidth - 5 : (window.innerWidth - 100 ) * 0.75;
-        console.log("fullWidth: ", fullWidth);
-
+        //console.log("fullWidth: ", fullWidth);
         const fullHeight = (window.innerHeight);
-        console.log("fullHeight: ", fullHeight);
+        //console.log("fullHeight: ", fullHeight);
         const width = bounds.width;
-        console.log("width: ", width);
+        //console.log("width: ", width);
         const height = bounds.height;
-        console.log("height: ", height);
+        //console.log("height: ", height);
         const midX = bounds.x + (width / 2) + 20;
         const midY = bounds.y + (height / 2) + 200;
         const scale = Math.min(fullWidth / width, fullHeight / height) * 0.9; // Calculate scale to fit all nodes
 
         const x = fullWidth / 2 - midX * scale;
-        console.log("x: ", x);
+        //console.log("x: ", x);
         const y = fullHeight / 2 - midY * scale;
-        console.log("y: ", y);
+        //console.log("y: ", y);
 
         svg.transition()
             .duration(750)
@@ -1363,6 +1366,7 @@ function updateGraphForSeason(season) {
         });
     }
 }
+
     // Initial call to populate the chemistryFilter with options
     populateChemistryFilter();
 
@@ -1377,6 +1381,65 @@ function updateGraphForSeason(season) {
     
 });
 
- 
 
+let currentPage = 1;
+const rowsPerPage = 20;
+gamesTableId = 'games-data';
+
+function displayTablePage(tableId, page) {
+    const table = document.getElementById(tableId);
+    const rows = table.getElementsByTagName('tr');
+    const totalRows = rows.length;
+    const totalPages = Math.ceil(totalRows / rowsPerPage);
+
+    // Hide all rows
+    for (let i = 1; i < totalRows; i++) {
+        rows[i].style.display = 'none';
+    }
+
+    // Show rows for the current page
+    const start = (page - 1) * rowsPerPage + 1;
+    const end = page * rowsPerPage + 1;
+    for (let i = start; i < end && i < totalRows; i++) {
+        rows[i].style.display = '';
+    }
+
+    // Update pagination controls
+    if(totalPages <= 1){
+        document.getElementById('pagination-controls').style.display = 'none';
+    }
+    else {
+        document.getElementById('pagination-controls').style.display = 'flex';
+    }
+    document.getElementById('pageInfo').textContent = `Page ${page} of ${totalPages}`;
+    if(page === 1){
+        document.getElementById('prevPage').style.display = 'none';
+    }
+    else if (page === totalPages){
+        document.getElementById('nextPage').style.display = 'none';
+    }
+    else{
+        document.getElementById('prevPage').style.display = 'flex';
+        document.getElementById('nextPage').style.display = 'flex';
+    }
+    //document.getElementById('prevPage').disabled = page === 1;
+    //document.getElementById('nextPage').disabled = page === totalPages;
+}
+
+function prevPage() {
+    if (currentPage > 1) {
+        currentPage--;
+        displayTablePage(gamesTableId, currentPage);
+    }
+}
+
+function nextPage() {
+    const table = document.getElementById('games-data');
+    const totalRows = table.getElementsByTagName('tr').length;
+    const totalPages = Math.ceil(totalRows / rowsPerPage);
+    if (currentPage < totalPages) {
+        currentPage++;
+        displayTablePage(gamesTableId, currentPage);
+    }
+}
 

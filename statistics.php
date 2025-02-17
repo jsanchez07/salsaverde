@@ -152,6 +152,11 @@
                                     <th>Field</th>
                                 </tr>
                             </table>
+                            <div id="pagination-controls">
+                                <button id="prevPage" onclick='prevPage()'>Previous</button>
+                                <span id="pageInfo"></span>
+                                <button id="nextPage" onclick='nextPage()'>Next</button>
+                            </div>
                         </div>
                     </div>
                     <div id="wins-losses-container">
