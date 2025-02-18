@@ -517,29 +517,34 @@ main {
     width: 100%;
 }
 
-
-#stats-and-first-chart {
-    display: flex;
-    flex-direction: row;
-    margin: 20px 0 20px 0;
-    align-items: center;
-    font-size: 1.5rem;
-    flex-grow: 1;
-}
-
-#assists-and-yellow-cards-chart {
+#assists-and-yellow-cards-chart, #stats-and-first-chart {
     display: flex;
     flex-direction: row-reverse;
     justify-content: space-evenly;
-    margin: 20px 0 20px 0;
+    margin: 75px 0 20px 0;
     align-items: center;
     font-size: 1.5rem;
     flex-grow: 1;
 }
 
-#assist-chart-container, #yellow-card-chart-container {
+#stats-and-first-chart {
+    margin: 40px 0 20px 0;
+}
+
+#stats-and-first-chart {
+    flex-direction: row;
+}
+
+#assist-chart-container, #yellow-card-chart-container, #goal-chart-container {
     cursor: pointer;
-    max-width: 1000px;
+    width: 40%;
+    margin: 0 auto;
+    max-width: 800px;
+}
+
+#player-assists-chart, #player-yellow-cards-chart, #player-goals-chart {
+    width: 100% !important;
+    height: auto !important;
 }
 
 #games-and-line-graph-container {
@@ -1508,6 +1513,10 @@ footer p {
         width: 95%;
         margin-right: 0;
     }
+   
+    #assist-chart-container, #yellow-card-chart-container, #goal-chart-container {
+        width: 99%;
+    }
 
     #games-container, #stats-and-first-chart, #assists-and-yellow-cards-chart {
         flex-direction: column;
@@ -1536,7 +1545,7 @@ footer p {
     }
 
     #assists-and-yellow-cards-chart {  
-        margin: -60px 0 20px 0;
+        margin: 20px 0 20px 0;
     }
     #player-total-stats thead {
         width: 388px;

@@ -587,6 +587,7 @@ for (const key in assistCounts) {
             data: chartData,
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
                 'onClick' : function (evt, item) {
                         var label = this.data.labels[item[0].index];
                         showIndividualModal(label);
@@ -671,6 +672,7 @@ for (const key in assistCounts) {
             data: chartData,
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
                 'onClick' : function (evt, item) {
                         var label = this.data.labels[item[0].index];
                         showIndividualModal(label);
@@ -767,6 +769,7 @@ for (const key in assistCounts) {
                     },
                 },
                 responsive: true,
+                maintainAspectRatio: false,
                 'onClick' : function (evt, item) {
                         var label = this.data.labels[item[0].index];
                         showIndividualModal(label);
