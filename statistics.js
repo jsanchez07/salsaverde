@@ -802,32 +802,45 @@ for (const key in assistCounts) {
     // Function to update the line chart based on the season
     function updateLineChart(filteredGames) {
         const labels = [];
-        const data = [];
-
+        const resultData = [];
+        const goalsData = [];
+    
         for (let i = filteredGames.length - 1; i >= 0; i--) {
             const game = filteredGames[i];
             labels.push(new Date(game.date).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: '2-digit' }));
             const result = game.result;
             if (result === '3') {
-                data.push(2);
+                resultData.push(2);
             } else if (result === '1') {
-                data.push(1);
+                resultData.push(1);
             } else if (result === '0') {
-                data.push(0);
+                resultData.push(0);
             }
+            goalsData.push(game.our_score); // Add our_score to goalsData
         }
-
+    
         const chartData = {
             labels: labels,
-            datasets: [{
-                label: 'Result',
-                data: data,
-                backgroundColor: 'RGBA(32, 133, 236, 0.7)',
-                borderColor: 'RGB(32, 133, 236)',
-                borderWidth: 2
-            }]
+            datasets: [
+                {
+                    label: 'Result',
+                    data: resultData,
+                    backgroundColor: 'RGBA(32, 133, 236, 0.7)',
+                    borderColor: 'RGB(32, 133, 236)',
+                    borderWidth: 2,
+                    yAxisID: 'y', // Bind this dataset to the primary y-axis
+                },
+                {
+                    label: 'Goals',
+                    data: goalsData,
+                    backgroundColor: 'RGBA(255, 99, 132, 0.7)',
+                    borderColor: 'RGB(255, 99, 132)',
+                    borderWidth: 2,
+                    yAxisID: 'y1', // Bind this dataset to the secondary y-axis
+                }
+            ]
         };
-
+    
         const config = {
             type: 'line',
             data: chartData,
@@ -835,19 +848,22 @@ for (const key in assistCounts) {
                 scales: {
                     x: {
                         ticks: {
-                          font: {
-                            size: 12, // Set the font size for x-axis labels
-                          },
+                            font: {
+                                size: 12, // Set the font size for x-axis labels
+                            },
                         },
-                      },
-                      y: {
+                    },
+                    y: {
+                        type: 'linear',
+                        position: 'left',
                         ticks: {
                             font: {
                                 size: 18, // Set the font size for y-axis labels
                             },
+                            color: 'RGB(32, 133, 236)',
                             callback: function(value) {
                                 if (value === 2) return 'Win';
-                                if (value === 1) return 'Tie';
+                                if (value === 1) return 'Draw';
                                 if (value === 0) return 'Loss';
                                 return '';
                             }
@@ -856,39 +872,79 @@ for (const key in assistCounts) {
                         max: 2.5,
                         stepSize: 1
                     },
+                    y1: {
+                        type: 'linear',
+                        position: 'right',
+                        min: 0,
+                        ticks: {
+                            font: {
+                                size: 18, // Set the font size for y-axis labels
+                            },
+                            color: 'RGB(255, 99, 132)',
+                            callback: function(value) {
+                                return Number.isInteger(value) ? value : null; // Only show integer values
+                            }
+                        },
+                        grid: {
+                            drawOnChartArea: false, // Only want the grid lines for one axis to show up
+                        },
+                    },
                 },
                 responsive: true,
                 maintainAspectRatio: false,
+                animation: {
+                    duration: 1000, // Set the duration of the animation
+                    easing: 'easeInOutQuad', // Set the easing function for the animation
+                },
                 plugins: {
                     legend: {
                         position: 'top',
                         labels: {
                             font: {
-                                size: 18,//change the size of the labels
+                                size: 18, // Change the size of the labels
                             }
                         }
                     },
                     title: {
                         display: true,
-                        text: 'Game Results',
+                        text: 'Game Results and Goals',
                         font: {
                             size: 25
-                        }, 
+                        },
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.datasetIndex === 0) { // Result dataset
+                                    if (context.parsed.y === 2) {
+                                        label += 'Win';
+                                    } else if (context.parsed.y === 1) {
+                                        label += 'Draw';
+                                    } else if (context.parsed.y === 0) {
+                                        label += 'Loss';
+                                    }
+                                } else if (context.datasetIndex === 1) { // Goals dataset
+                                    label += context.parsed.y;
+                                }
+                                return label;
+                            }
+                        }
                     }
                 }
             },
         };
-
-        
-
+    
         // Destroy the previous chart instance if it exists
         if (window.lineChart) {
             window.lineChart.destroy();
         }
-
+    
         // Create a new chart instance
         window.lineChart = new Chart(lineChartCtx, config);
-
     }
 
     gamesFilter.addEventListener('change', function() {

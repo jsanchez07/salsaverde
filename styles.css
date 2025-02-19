@@ -605,7 +605,7 @@ main {
     font-size: 1rem;
     color: white;
     background-color: #228B22;
-    border-radius: 9px;
+    border-radius: 5px;
     padding: 5px 15px;
 }
 
@@ -692,8 +692,10 @@ main {
 }
 
 #line-chart-container {
+    position: relative;
     width: 60%;
     max-width: 1400px;
+    right: 6px;
 }
 
 .list-filter {
@@ -1512,6 +1514,7 @@ footer p {
     #line-chart-container {
         width: 95%;
         margin-right: 0;
+        right: 0;
     }
    
     #assist-chart-container, #yellow-card-chart-container, #goal-chart-container {
