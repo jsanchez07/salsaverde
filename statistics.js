@@ -879,6 +879,7 @@ for (const key in assistCounts) {
                         ticks: {
                             font: {
                                 size: 18, // Set the font size for y-axis labels
+                                weight: 'bold'
                             },
                             color: 'RGB(255, 99, 132)',
                             callback: function(value) {

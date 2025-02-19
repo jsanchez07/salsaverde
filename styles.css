@@ -695,7 +695,7 @@ main {
     position: relative;
     width: 60%;
     max-width: 1400px;
-    right: 6px;
+    right: 32px;
 }
 
 .list-filter {
@@ -1512,8 +1512,7 @@ footer p {
     }
    
     #line-chart-container {
-        width: 95%;
-        margin-right: 0;
+        width: 98%;
         right: 0;
     }
    
