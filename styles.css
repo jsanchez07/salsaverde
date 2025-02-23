@@ -321,6 +321,10 @@ main {
     vertical-align: middle;
 }
 
+#player-total-stats th:hover{
+    background-color: #006400;
+}
+
 #player-total-stats th img{
     vertical-align: middle;
     width: 20px;
@@ -349,6 +353,11 @@ main {
 
 #player-total-stats > tbody > tr > td:first-of-type {
     cursor: pointer;
+}
+
+#player-total-stats > tbody > tr > td:first-of-type:hover {
+    background-color: #006400;
+    color: white;
 }
 
 .big_container {
@@ -907,7 +916,7 @@ main {
     height: 100%;
 }
 
-.carousel-item img {
+#carousel-gallery img {
     width: 100%;
     height: 100%;
     object-fit: contain;
