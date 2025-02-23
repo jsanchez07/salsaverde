@@ -891,6 +891,9 @@ main {
 }
 
 #carousel-gallery {
+    display: flex;
+    overflow: hidden;
+    height: 100%;
     margin-bottom: 100px;
     margin: 0 5px;
 }
@@ -919,7 +922,7 @@ main {
 #carousel-gallery img {
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
 }
 
 .carousel-control-prev, .carousel-control-next {
