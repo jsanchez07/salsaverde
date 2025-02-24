@@ -332,8 +332,8 @@ document.addEventListener('DOMContentLoaded', function() {
             if (a.assists < b.assists) return sortOrder === 'asc' ? -1 : 1;
             if (a.assists > b.assists) return sortOrder === 'asc' ? 1 : -1;
     
-            if (a.yellow_cards < b.yellow_cards) return sortOrder === 'asc' ? -1 : 1;
-            if (a.yellow_cards > b.yellow_cards) return sortOrder === 'asc' ? 1 : -1;
+            if (a.yellow_cards < b.yellow_cards) return sortOrder === 'asc' ? 1 : -1;
+            if (a.yellow_cards > b.yellow_cards) return sortOrder === 'asc' ? -1 : 1;
     
             return 0;
             });
