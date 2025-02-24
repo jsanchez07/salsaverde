@@ -616,6 +616,7 @@ main {
     background-color: #228B22;
     border-radius: 5px;
     padding: 5px 15px;
+    cursor: pointer;
 }
 
 #pagination-controls button:hover {
