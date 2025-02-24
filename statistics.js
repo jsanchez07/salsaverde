@@ -312,24 +312,32 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         // Sort the player stats array
-        if (sortColumn === 'player_name') {
-            playerStatsArray.sort((a, b) => {
-                // Special case to handle "Own Goal"
-                if (a.player_name === "Own Goal") return 1;
-                if (b.player_name === "Own Goal") return -1;
-
-                if (a.player_name < b.player_name) return sortOrder === 'desc' ? -1 : 1;
-                if (a.player_name > b.player_name) return sortOrder === 'desc' ? 1 : -1;
-                return 0;
+        playerStatsArray.sort((a, b) => {
+            if(sortColumn === 'player_name') {
+            // Special case to handle "Own Goal"
+            if (a.player_name === "Own Goal") return 1;
+            if (b.player_name === "Own Goal") return -1;
+            }
+            // Primary sorting by the selected column
+            if (a[sortColumn] < b[sortColumn]) return sortOrder === 'asc' ? -1 : 1;
+            if (a[sortColumn] > b[sortColumn]) return sortOrder === 'asc' ? 1 : -1;
+    
+            // Secondary sorting criteria
+            if (a.goal_contributions < b.goal_contributions) return sortOrder === 'asc' ? -1 : 1;
+            if (a.goal_contributions > b.goal_contributions) return sortOrder === 'asc' ? 1 : -1;
+    
+            if (a.goals < b.goals) return sortOrder === 'asc' ? -1 : 1;
+            if (a.goals > b.goals) return sortOrder === 'asc' ? 1 : -1;
+    
+            if (a.assists < b.assists) return sortOrder === 'asc' ? -1 : 1;
+            if (a.assists > b.assists) return sortOrder === 'asc' ? 1 : -1;
+    
+            if (a.yellow_cards < b.yellow_cards) return sortOrder === 'asc' ? -1 : 1;
+            if (a.yellow_cards > b.yellow_cards) return sortOrder === 'asc' ? 1 : -1;
+    
+            return 0;
             });
-        }
-        else {
-            playerStatsArray.sort((a, b) => {
-                if (a[sortColumn] < b[sortColumn]) return sortOrder === 'asc' ? -1 : 1;
-                if (a[sortColumn] > b[sortColumn]) return sortOrder === 'asc' ? 1 : -1;
-                return 0;
-            });
-        }
+        
         // Populate the table with sorted player stats
         playerStatsArray.forEach(player => {
             if (player.goals > 0 || player.assists > 0 || player.yellow_cards > 0 || player.red_cards > 0) {
