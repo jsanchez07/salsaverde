@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 row.addEventListener('click', () => {
                     const gameID = row.id.replace('game-', ''); // Extract the gameID
-                    console.log(`Game ID: ${gameID}`);
+                    //console.log(`Game ID: ${gameID}`);
                     const gameDataArray = statsData.filter(stat => stat.game_id === gameID || stat.id === gameID); // Find all matching game data
                     showGameStatsModal(gameID);
                     
