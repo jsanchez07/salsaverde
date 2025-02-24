@@ -24,6 +24,7 @@ function getSeason(dateString) {
     return `other-${year}`;
 }
 
+
 // Helper function to convert result to "Win", "Loss", or "Tie"
 function formatResult(result) {
     switch (result) {
@@ -42,6 +43,27 @@ function formatResult(result) {
  function formatDate(dateString) {
     const options = { year: 'numeric', month: 'numeric', day: '2-digit' };
     return new Date(dateString).toLocaleDateString(undefined, options);
+}
+
+function formatTime(dateTimeString) {
+    // Split the date and time components
+    const [datePart, timePart] = dateTimeString.split(' ');
+
+    // Split the date components
+    const [day, month, year] = datePart.split('/');
+
+    // Split the time components
+    const [hours, minutes, seconds] = timePart.split(':');
+
+    // Convert hours to 12-hour format
+    const formattedHours = hours % 12 || 12;
+    const period = hours < 12 ? 'AM' : 'PM';
+
+    // Format the date and time
+    const formattedDate = `${month}/${day}/${year}`;
+    const formattedTime = `${formattedHours}:${minutes} ${period}`;
+
+    return `${formattedTime}`;
 }
 
 

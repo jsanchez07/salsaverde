@@ -84,6 +84,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
        //populate the gamesStats object
         gamesStats[gameID] = {
+            id: gameID,
             date: gameDate,
             field: gameField,
             result: gameResult,
@@ -102,10 +103,7 @@ document.addEventListener('DOMContentLoaded', function() {
          option.textContent = opponent;
          opponentFilter.appendChild(option);
      });
- 
-   
-   
-
+    
     function filterGames() {
         const selectedSeason = gamesFilter.value;
         const selectedOpponent = opponentFilter.value;
@@ -115,8 +113,6 @@ document.addEventListener('DOMContentLoaded', function() {
         // Filter by season
         if (selectedSeason !== 'all') {
             filteredGames = [];
-            //timeSlotFilter.value = 'all';
-            //opponentFilter.value = 'all';
             for (const gameID in gamesStats) {
                 if (gamesStats[gameID].season === selectedSeason) {
                     filteredGames.push(gamesStats[gameID]);
@@ -161,6 +157,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
    function displayGames() {
         const filteredGames = filterGames();
+
         // Clear the existing table rows
         gamesTable.innerHTML = `
             <tr>
@@ -171,16 +168,27 @@ document.addEventListener('DOMContentLoaded', function() {
                 <th>Opponent</th>
             </tr>
         `;
-
+    console.log('filteredGames: ', filteredGames);
         //for (const gameID in gamesStats) {
         filteredGames.forEach(game => {
                 const row = gamesTable.insertRow();
+                row.id =  `game-${game.id || game.game_id}`;
                 row.insertCell(0).textContent = formatDate(game.date);
                 row.insertCell(1).textContent = formatResult(game.result);
                 row.insertCell(2).textContent = game.our_score;
                 row.insertCell(3).textContent = game.their_score;
                 //row.insertCell(4).textContent = formatField(game.field);
                 row.insertCell(4).textContent = game.opponent;
+
+                
+
+                row.addEventListener('click', () => {
+                    const gameID = row.id.replace('game-', ''); // Extract the gameID
+                    console.log(`Game ID: ${gameID}`);
+                    const gameDataArray = statsData.filter(stat => stat.game_id === gameID || stat.id === gameID); // Find all matching game data
+                    showGameStatsModal(gameID);
+                    
+                });
             
         });
 
@@ -326,12 +334,11 @@ document.addEventListener('DOMContentLoaded', function() {
         playerStatsArray.forEach(player => {
             if (player.goals > 0 || player.assists > 0 || player.yellow_cards > 0 || player.red_cards > 0) {
                 const row = playerTotalStatsTbody.insertRow();
-                const nameCell = row.insertCell(0);
-                nameCell.textContent = player.player_name;
-                nameCell.addEventListener('click', function() {
+                row.addEventListener('click', function() {
                     showIndividualModal(player.player_name);
                 });
-                
+                const nameCell = row.insertCell(0);
+                nameCell.textContent = player.player_name;
                 row.insertCell(1).textContent = player.goal_contributions;
                 row.insertCell(2).textContent = player.goals;
                 row.insertCell(3).textContent = player.assists;
@@ -440,6 +447,76 @@ for (const key in assistCounts) {
     const modal = document.getElementById('individualModal');
     const closeModal = document.querySelector('.modal .close');
 
+    /***************** GAME STATS MODAL ********************/
+    function showGameStatsModal(gameID) {
+        const modal = document.getElementById('gameStatsModal');
+        const modalContent = modal.querySelector('.modal-content');
+
+        // Clear previous content
+        modalContent.innerHTML = '';
+
+        const closeBtn = document.createElement('span');
+        closeBtn.classList.add('close');
+        closeBtn.innerHTML = '&times;';
+        closeBtn.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+        modalContent.appendChild(closeBtn);
+
+        // Add game stats to the modal content
+        const game = gamesStats[gameID];
+        const gameDataArray = statsData.filter(stat => stat.game_id === gameID || stat.id === gameID); // Find all matching game data
+
+        const gameTitle = document.createElement('h2');
+        gameTitle.textContent = `${formatDate(game.date)} at ${formatTime(game.date)} vs ${game.opponent}`;
+        modalContent.appendChild(gameTitle);
+
+        if (gameDataArray.length === 0) {
+            const noStatsMessage = document.createElement('p');
+            noStatsMessage.textContent = 'No stats available';
+            modalContent.appendChild(noStatsMessage);
+        } 
+        else {
+            const gameStatsTable = document.createElement('table');
+            gameStatsTable.id = 'game-stats-table';
+            modalContent.appendChild(gameStatsTable);
+
+            const thead = gameStatsTable.createTHead();
+            const headerRow = thead.insertRow();
+            headerRow.insertCell(0).outerHTML = '<th>Type of Stat</th>';
+            headerRow.insertCell(1).outerHTML = '<th>Player Name</th>';
+            headerRow.insertCell(2).outerHTML = '<th>Assisted By</th>';
+
+
+            const tbody = gameStatsTable.createTBody();
+            gameDataArray.forEach(gameData => {
+                const row = tbody.insertRow();
+                let statTypeText = '';
+            switch (gameData.type_of_stat) {
+                case "1":
+                    statTypeText = 'Goal';
+                    break;
+                case "2":
+                    statTypeText = 'Penalty Kick';
+                    break;
+                case "3":
+                    statTypeText = 'Yellow Card';
+                    break;
+                case "4":
+                    statTypeText = 'Red Card';
+                    break;
+                default:
+                    statTypeText = 'Unknown';
+            }
+                row.insertCell(0).textContent = statTypeText;
+                row.insertCell(1).textContent = gameData.player_name; 
+                row.insertCell(2).textContent = gameData.assist_player_name || 'N/A';
+            });
+        }
+
+        // Show the modal
+        modal.style.display = 'flex';
+    }
     /**************** INDIVIDUAL MODAL ********************/
     function showIndividualModal(label){
     
@@ -859,6 +936,7 @@ for (const key in assistCounts) {
                         ticks: {
                             font: {
                                 size: 18, // Set the font size for y-axis labels
+
                             },
                             color: 'RGB(32, 133, 236)',
                             callback: function(value) {

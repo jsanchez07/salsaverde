@@ -351,11 +351,11 @@ main {
     background-color: #ddffdd /*#d5dcd8;*/
 }
 
-#player-total-stats > tbody > tr > td:first-of-type {
+#player-total-stats > tbody > tr {
     cursor: pointer;
 }
 
-#player-total-stats > tbody > tr > td:first-of-type:hover {
+#player-total-stats > tbody > tr:hover {
     background-color: #006400;
     color: white;
 }
@@ -654,6 +654,11 @@ main {
     background-color: #228B22;
     color: white;
     border: 2px solid white; /* Simulate cellspacing with border */
+    cursor: default;
+}
+
+#games-data tr {
+    cursor: pointer;
 }
 
 #games-data td {
@@ -666,6 +671,45 @@ main {
 }
 
 #games-data tr:nth-child(odd) {
+    background-color: #ddffdd /*#d5dcd8;*/
+}
+
+#games-data tr:hover {
+    background-color: #006400;
+    color: white;
+}
+
+#gamesStatsModal {
+    position: fixed;
+    top: 55%;
+    left: 30%;
+    width: 45%;
+    height: 40%;
+    display: none; /* Hidden by default */
+    z-index: 1000; /* Ensure it is above other elements */
+    overflow-y: auto;
+}
+
+#game-stats-table {
+    width: 75%;    
+    margin-bottom: 25px;
+}
+
+#game-stats-table th {
+    padding: 5px;
+    text-align: center;
+    background-color: #228B22;
+    color: white;
+    border: 2px solid white; /* Simulate cellspacing with border */
+    cursor: default;
+}
+
+#game-stats-table td {
+    padding: 5px;
+    text-align: center;
+}
+
+#game-stats-table tbody tr:nth-child(even) {
     background-color: #ddffdd /*#d5dcd8;*/
 }
 
@@ -1496,6 +1540,15 @@ footer p {
 
     .chart-container {
         width:95%;
+    }
+
+    #game-stats-table {
+        width: 95%;
+    }
+
+    #gameStatsModal h2 {
+        margin-top: 50px;
+        font-size: 1rem;
     }
 
     #games-filter-container {

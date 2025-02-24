@@ -249,6 +249,11 @@
                 
             </div>
         </div>
+        <div id="gameStatsModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+            </div>
+        </div>
     </main>
 </body>
 </html>
