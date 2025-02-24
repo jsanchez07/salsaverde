@@ -1546,9 +1546,18 @@ footer p {
         width: 95%;
     }
 
+    #gameStatsModal h2:first-of-type {
+        margin-top: 40px;
+    }
+
+    #gameStatsModal h2:last-of-type{
+        margin-bottom: 20px;
+    }
+
+
     #gameStatsModal h2 {
-        margin-top: 50px;
         font-size: 1rem;
+        margin: 0 auto 10px auto;
     }
 
     #games-filter-container {

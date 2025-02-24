@@ -475,9 +475,20 @@ for (const key in assistCounts) {
         const game = gamesStats[gameID];
         const gameDataArray = statsData.filter(stat => stat.game_id === gameID || stat.id === gameID); // Find all matching game data
 
+        const isMobile = window.innerWidth <= 1024;
+        if (isMobile) {
+            const gameTitle = document.createElement('h2');
+            gameTitle.textContent = `${formatDate(game.date)} at ${formatTime(game.date)}`;
+            const gameOpponent = document.createElement('h2');
+            gameOpponent.textContent = `vs ${game.opponent}`;
+            modalContent.appendChild(gameTitle);
+            modalContent.appendChild(gameOpponent);
+        }
+        else {
         const gameTitle = document.createElement('h2');
         gameTitle.textContent = `${formatDate(game.date)} at ${formatTime(game.date)} vs ${game.opponent}`;
         modalContent.appendChild(gameTitle);
+        }
 
         if (gameDataArray.length === 0) {
             const noStatsMessage = document.createElement('p');
