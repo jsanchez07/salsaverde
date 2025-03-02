@@ -8,9 +8,9 @@ $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
 if (!$con) {
     die("Failed to connect to the database: " . mysqli_connect_error());
 }
-echo "<pre>";
-print_r($_POST);
-echo "</pre>";
+//echo "<pre>";
+//print_r($_POST);
+//echo "</pre>";
 
 // Check if the form is submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -22,11 +22,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $assistedBy = mysqli_real_escape_string($con, $_POST['assisted_by']);
 
     // Combine date and time into a single datetime value
+    /*
     echo "statID: ".$statId."<br>";
     echo "gameStat: ".$gameStat."<br>";
     echo "playerStat: ".$playerStat."<br>";
     echo "stat: ".$stat."<br>";
     echo "assistedBy: ".$assistedBy."<br>";
+    */
 
     // Retrieve Players from database
     $playersQuery = "SELECT player_id, player_name, status from players ORDER BY player_name DESC";
@@ -37,9 +39,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $players[] = (object) $row;
     }
 
-    echo "<pre>";
-    print_r($players);
-    echo "</pre>";
+    //echo "<pre>";
+    //print_r($players);
+   // echo "</pre>";
 
     // Retrieve Games from database
     $gamesQuery = "SELECT game_id, date from games ORDER BY date";
@@ -62,9 +64,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         header("Location: admin.php");
         exit();
     } else {
-        echo "<pre>";
+        /*echo "<pre>";
         echo "Error: " . $sql . "<br>" . mysqli_error($con);
         echo "</pre>";
+        */
     }
 }
 
