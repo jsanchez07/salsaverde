@@ -637,7 +637,6 @@ for (const key in assistCounts) {
                 yellowCards.textContent = `Total Yellow Cards: ${playerStatsData.total_yellow_cards}`;
                 redCards.textContent = `Total Red Cards: ${playerStatsData.total_red_cards}`;
             }
-            
 
             // Show the modal
             modal.style.display = 'flex';
@@ -726,10 +725,9 @@ for (const key in assistCounts) {
         }
 
         // Create a new chart instance
-        window.playerStatsChart = new Chart(goalsCtx, config);
-
-        
+        window.playerStatsChart = new Chart(goalsCtx, config);    
     }
+
     // Function to update the assists pie chart based on the selected season
     function updateAssistsPieChart(season) {
         const labels = [];
