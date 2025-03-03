@@ -20,15 +20,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $playerStat = mysqli_real_escape_string($con, $_POST['player_stat']);
     $stat = mysqli_real_escape_string($con, $_POST['stat']);
     $assistedBy = mysqli_real_escape_string($con, $_POST['assisted_by']);
+    $saves = mysqli_real_escape_string($con, $_POST['goalkeeper_saves']);
 
     // Combine date and time into a single datetime value
-    /*
+    
     echo "statID: ".$statId."<br>";
     echo "gameStat: ".$gameStat."<br>";
     echo "playerStat: ".$playerStat."<br>";
     echo "stat: ".$stat."<br>";
     echo "assistedBy: ".$assistedBy."<br>";
-    */
+    echo "saves: ".$saves."<br>";
 
     // Retrieve Players from database
     $playersQuery = "SELECT player_id, player_name, status from players ORDER BY player_name DESC";
@@ -55,7 +56,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Update data in the database
     if($stat === '1') {
         $sql = "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '$assistedBy')";
-    } else {
+    } 
+    else if($stat === '5') {
+        for($i = 0; $i < $saves; $i++) {
+            $statId = generateRandomString();
+            echo "in the loop";
+            echo "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '0')<br>";
+            $sql = "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '0')";
+            if(mysqli_query($con, $sql)) {
+                echo "New record created successfully"; 
+            } else {
+                echo "Error: " . $sql . "<br>" . mysqli_error($con);
+            }
+        }
+        header("Location: admin.php");
+        exit();
+    }    
+    else {
         $sql = "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '0')";
     }
     if (mysqli_query($con, $sql)) {
@@ -69,6 +86,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         echo "</pre>";
         */
     }
+}
+
+function generateRandomString($length = 12) {
+    $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    $charactersLength = strlen($characters);
+    $randomString = '';
+    for ($i = 0; $i < $length; $i++) {
+        $randomString .= $characters[rand(0, $charactersLength - 1)];
+    }
+    return $randomString;
 }
 
 mysqli_close($con);

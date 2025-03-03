@@ -173,11 +173,11 @@ main {
 }
 
 .modal {
-    display: none; /* Hide the modal by default */
+    display: none; /* Hide by default */
     position: fixed; /* Position the modal */
-    top: 20%; /* Center the modal vertically */
-    left: 30%; /* Center the modal horizontally */
-    right: 30%; /* Center the modal horizontally */
+    top: 20%; /* Center vertically */
+    left: 30%; /* Center horizontally */
+    right: 30%; /* Center horizontally */
     z-index: 999;
     border: 5px solid #228B22; /* Forest Green border */
     background-color: #fff; /* White background */
@@ -712,6 +712,22 @@ main {
 
 #game-stats-table tbody tr:nth-child(even) {
     background-color: #ddffdd /*#d5dcd8;*/
+}
+
+#saves-table {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 0 20px 0;
+    font-size: 1rem;
+}
+
+#saves-table td:first-of-type {
+    padding: 5px;
+    text-align: center;
+    background-color: #228B22;
+    color: white;
+    border: 2px solid white; /* Simulate cellspacing with border */
 }
 
 #additional-filters-and-line-chart {
@@ -1302,11 +1318,18 @@ footer p {
     margin: 0;
 }
 
+#goalkeeper-saves-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 60px;
+}
+
 #assisted-by-container {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
-    gap: 70px;
+    gap: 94px;
     margin: 0;
 }
 

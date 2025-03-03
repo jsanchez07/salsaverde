@@ -56,6 +56,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 else if(stat.type_of_stat === '4') {
                     row.insertCell(2).textContent = 'Red Card';
                 }
+                else if(stat.type_of_stat === '5') {
+                    row.insertCell(2).textContent = 'Save';
+                }
                 row.insertCell(3).textContent = stat.assist_player_name;
                 const actionCell = row.insertCell(4);
                 const deleteForm = document.createElement('form');
@@ -284,6 +287,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const assistedByContainer = document.getElementById('assisted-by-container');
     const playerNameSelect = document.getElementById('player_stat');
     const assistedBySelect = document.getElementById('assisted_by');
+    const goalkeeperSavesContainer = document.getElementById('goalkeeper-saves-container');
 
     
     typeOfStatSelect.addEventListener('change', function() {
@@ -291,6 +295,14 @@ document.addEventListener('DOMContentLoaded', function() {
             assistedByContainer.style.display = 'flex';
         } else {
             assistedByContainer.style.display = 'none';
+        }
+    });
+
+    typeOfStatSelect.addEventListener('change', function() {
+        if (this.value === '5') { // "save" is selected
+            goalkeeperSavesContainer.style.display = 'flex';
+        } else {
+            goalkeeperSavesContainer.style.display = 'none';
         }
     });
 

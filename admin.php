@@ -241,6 +241,7 @@ ini_set('display_errors', 1);
                             <option value="2">penalty kick</option>
                             <option value="3">yellow card</option>
                             <option value="4">red card</option>
+                            <option value="5">save</option>
                         </select>
                     </div>
                     <div class="add-player-stats-form-fields">
@@ -257,6 +258,10 @@ ini_set('display_errors', 1);
                                 }
                                 ?>
                             </select>
+                        </div>
+                        <div id="goalkeeper-saves-container" style="display: none;">
+                            <label for="goalkeeper_saves">Goalkeeper Saves: </label>
+                            <input type="number" id="goalkeeper_saves" name="goalkeeper_saves" min="0" max="99">
                         </div>
                     </div>
 

@@ -524,13 +524,48 @@ for (const key in assistCounts) {
                 case "4":
                     statTypeText = 'Red Card';
                     break;
+                case "5":
+                    statTypeText = 'Save';
+                    break;
                 default:
                     statTypeText = 'Unknown';
             }
+                if(gameData.type_of_stat != "5") {
                 row.insertCell(0).textContent = statTypeText;
                 row.insertCell(1).textContent = gameData.player_name; 
                 row.insertCell(2).textContent = gameData.assist_player_name || 'N/A';
+                }
             });
+
+            // Aggregate saves by player
+            const savesData = {};
+            gameDataArray.forEach(gameData => {
+                if (gameData.type_of_stat === "5") {
+                    if (!savesData[gameData.player_name]) {
+                        savesData[gameData.player_name] = 0;
+                    }
+                    savesData[gameData.player_name]++;
+                }
+            });
+            // Create a separate table for saves
+            const savesDataArray = Object.keys(savesData).map(playerName => ({
+                player_name: playerName,
+                saves: savesData[playerName]
+            }));
+    
+            if (savesDataArray.length > 0) {
+                const savesTable = document.createElement('table');
+                savesTable.id = 'saves-table';
+                modalContent.appendChild(savesTable);
+    
+                const savesTbody = savesTable.createTBody();
+                savesDataArray.forEach(saveData => {
+                    const row = savesTbody.insertRow();
+                    row.insertCell(0).textContent = 'Saves: ';
+                    row.insertCell(1).textContent = saveData.saves+" - ";
+                    row.insertCell(2).textContent = saveData.player_name;
+                });
+            }
         }
 
         // Show the modal
