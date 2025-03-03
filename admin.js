@@ -323,6 +323,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     /********************************** POPULATE TOTAL STATS AREA  **********************************/
     // Process the statsData object
+   /*
     const playerStats = {};
 
     statsData.forEach(stat => {
@@ -381,7 +382,7 @@ document.addEventListener('DOMContentLoaded', function() {
         row.insertCell(4).textContent = playerStats[player].total_red_cards;
     });
 
-    
+    */
 });
    
 

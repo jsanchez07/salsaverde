@@ -104,8 +104,8 @@ ini_set('display_errors', 1);
             <div class="section-header">
                 <h1>ADMIN</h1>
             </div>
-            <div id="add-player-stats-form-header">
-                <h2>Add a Game</h2>
+            <div id="add-game-stats-form-header">
+                <h1>Add a Game</h1>
             </div>
             <div id="add-game-form">
                 <form id="add-game" action="add_game.php" method="post">
@@ -150,7 +150,7 @@ ini_set('display_errors', 1);
                 <div id="add-game-error-message" style="color: red; display: none;"></div>
             </div>
             <div id="games-list-header">
-                <h1>List of Games</h1>
+                <h2>List of Games</h2>
             </div>
             <div id="games-filter-date-range-container">
                 <label for="games-filter-date-range">Filter by Date:</label>
@@ -199,7 +199,7 @@ ini_set('display_errors', 1);
             
             
             <div id="add-player-stats-form-header">
-                <h2>Add Stats</h2>
+                <h1>Add Stats</h1>
             </div>
             <div id="add-player-stats-form">
                 <form id="add-player-stats" action="add_stats.php" method="post">
@@ -297,7 +297,7 @@ ini_set('display_errors', 1);
                 </table>
             </div>
         </div>
-
+        <!--
             <div id="stats-list-header">
                 <h1>Player Stats</h1>
             </div>
@@ -312,10 +312,13 @@ ini_set('display_errors', 1);
                     </tr>
                 </table>
             </div>
+        -->
 
         
         <div id="manage-players">
-            <h1>Manage Players</h1>
+            <div id="manage-players-list-header">
+                <h2>Manage Players</h2>
+            </div>
             <div id="add-player-form">
                 <form id="manage-players-form" action="manage_players.php" method="post">
                     <input type="hidden" id="new-player-id" name="new-player-id">

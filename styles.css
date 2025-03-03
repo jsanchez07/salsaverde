@@ -1220,7 +1220,7 @@ footer p {
     margin-top: 0px;
 }
 
-.roster-item img:hover  + div {
+.roster-item img:hover + div {
     color: #fff; /* Change text color to white */
     background: #228B22; /* Change background color to forest green */
     border: 2px solid #228B22; /* Add green border */
@@ -1272,10 +1272,10 @@ footer p {
     margin-top: 0px;
 }
 
-#add-player-stats-form-header {
+#add-player-stats-form-header, #add-game-stats-form-header {
     color: #228B22;
     text-align: center;
-    font-size: 1.5rem;
+    font-size: 2rem;
     display: flex;
     justify-content: center;
     margin: 0;
@@ -1310,10 +1310,12 @@ footer p {
     margin: 0;
 }
 
+/************************** ADMIN *************************************/
+
 #games-list-header, #stats-list-header {
     color: #228B22;
     text-align: center;
-    font-size: 2rem;
+    font-size: 1.5rem;
     display: flex;
     justify-content: center;
     margin: 50px 0 0 0;
@@ -1326,6 +1328,15 @@ footer p {
     align-items: center;
     align-content: center;
     flex-wrap: wrap;
+}
+
+#manage-stats-list-header, #manage-players-list-header {
+    color: #228B22;
+    text-align: center;
+    font-size: 1.5rem;
+    display: flex;
+    justify-content: center;
+    margin: 50px 0 0 0;
 }
 
 #add-game-submit, #add-player-stats-submit {
