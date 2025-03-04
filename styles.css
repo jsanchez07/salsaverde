@@ -1153,13 +1153,13 @@ footer p {
 }
 #schedule-iframe{
     width: 100%;
-    height: 2750px;
+    height: 2875px;
     border: none;
 }
 
 #standings-iframe {
     width: 100%;
-    height: 1500px;
+    height: 1600px;
 }
 
 #schedule-iframe-container, #standings-iframe-container {
@@ -1713,10 +1713,6 @@ footer p {
         flex-direction: column-reverse; /* Reverse the order of image and text for the second about-item */
     }
 
-    .about-item:not(.reverse) > img{
-        content: url('images/team_full_mobile.webp');
-    }
-
     .about-item img {
         width: 100%; /* Full width for the image on mobile */
         margin-right: 0; /* Remove right margin */
@@ -1833,7 +1829,6 @@ footer p {
         -webkit-transform: scale(0.59);
         -webkit-transform-origin: 0 0;
     }
-
 
     #standings-iframe-container { 
         width: 367px; 
