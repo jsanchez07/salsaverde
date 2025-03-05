@@ -723,6 +723,17 @@ for (const key in assistCounts) {
                         showIndividualModal(label);
                     },
                 plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const dataset = context.dataset;
+                                const total = dataset.data.reduce((acc, value) => acc + value, 0);
+                                const currentValue = dataset.data[context.dataIndex];
+                                const percentage = ((currentValue / total) * 100).toFixed(2);
+                                return `${context.label}: ${percentage}%`;
+                            }
+                        },
+                    },
                     legend: {
                         position: 'top',
                         labels: {
@@ -808,6 +819,17 @@ for (const key in assistCounts) {
                     },
                 aspectRatio: 1,
                 plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const dataset = context.dataset;
+                                const total = dataset.data.reduce((acc, value) => acc + value, 0);
+                                const currentValue = dataset.data[context.dataIndex];
+                                const percentage = ((currentValue / total) * 100).toFixed(2);
+                                return `${context.label}: ${percentage}%`;
+                            }
+                        }
+                    },
                     legend: {
                         position: 'top',
                         labels: {
