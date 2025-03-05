@@ -509,7 +509,7 @@ for (const key in assistCounts) {
 
             const tbody = gameStatsTable.createTBody();
             gameDataArray.forEach(gameData => {
-                const row = tbody.insertRow();
+               
                 let statTypeText = '';
             switch (gameData.type_of_stat) {
                 case "1":
@@ -531,6 +531,7 @@ for (const key in assistCounts) {
                     statTypeText = 'Unknown';
             }
                 if(gameData.type_of_stat != "5") {
+                const row = tbody.insertRow();
                 row.insertCell(0).textContent = statTypeText;
                 row.insertCell(1).textContent = gameData.player_name; 
                 row.insertCell(2).textContent = gameData.assist_player_name || 'N/A';
