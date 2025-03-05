@@ -54,6 +54,7 @@ nav.side-menu .menu-items {
     display: none; /* Hide menu items initially */
     flex-direction: column;
     align-items: center;
+    z-index: 999;
 }
 
 nav.side-menu a {
@@ -178,7 +179,7 @@ main {
     top: 20%; /* Center vertically */
     left: 30%; /* Center horizontally */
     right: 30%; /* Center horizontally */
-    z-index: 998;
+    z-index: 899;
     border: 5px solid #228B22; /* Forest Green border */
     background-color: #fff; /* White background */
     box-shadow: 3px 3px 10px rgb(0 0 0 / 50%);
@@ -1484,6 +1485,7 @@ footer p {
     nav.side-menu.expanded{
         height: 600px;
         width: 100%;
+        z-index: 999;
     }
   
     .home-section {
