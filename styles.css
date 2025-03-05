@@ -178,7 +178,7 @@ main {
     top: 20%; /* Center vertically */
     left: 30%; /* Center horizontally */
     right: 30%; /* Center horizontally */
-    z-index: 999;
+    z-index: 998;
     border: 5px solid #228B22; /* Forest Green border */
     background-color: #fff; /* White background */
     box-shadow: 3px 3px 10px rgb(0 0 0 / 50%);
@@ -389,7 +389,7 @@ main {
     width: 45%;
     height: 40%; 
     display: none; /* Hidden by default */
-    z-index: 1000; /* Ensure it is above other elements */
+    z-index: 990; /* Ensure it is above other elements */
     overflow-y: auto;
 }
 
@@ -687,7 +687,7 @@ main {
     width: 45%;
     height: 40%;
     display: none; /* Hidden by default */
-    z-index: 1000; /* Ensure it is above other elements */
+    z-index: 900; /* Ensure it is above other elements */
     overflow-y: auto;
 }
 
