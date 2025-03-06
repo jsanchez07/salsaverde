@@ -1489,7 +1489,7 @@ function updateGraphForSeason(season) {
     }
 
     // Handle clicks on white space
-   d3.select("svg").on("click", function(event) {
+  /* d3.select("svg").on("click", function(event) {
         if (isTransitioning) return;
 
         shouldCenterAndFit = true;
@@ -1499,7 +1499,7 @@ function updateGraphForSeason(season) {
         svg.transition()
             .duration(750)
             .call(zoom.transform, d3.zoomIdentity.translate(window.innerWidth / 2 - 800 - x * scale, window.innerHeight / 2 - 300 - y * scale).scale(scale));
-    });
+    });*/
 
     // Call centerAndFitGraph after the simulation has stabilized
     simulation.on("end", () => {
