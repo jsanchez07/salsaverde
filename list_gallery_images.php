@@ -15,7 +15,7 @@ usort($images, function($a, $b) use ($directory) {
     } elseif (!$aStartsWithTeam && $bStartsWithTeam) {
         return 1;
     } else {
-        return filemtime($directory . '/' . $a) - filemtime($directory . '/' . $b);
+        return filemtime($directory . '/' . $b) - filemtime($directory . '/' . $a);
     }
 });
 
