@@ -42,26 +42,71 @@ function updateActiveThumbnail() {
     });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    showSlide(currentSlide);
-    //slideInterval = setInterval(nextSlide, 6000); // Change slide every 6 seconds
-
-    // Generate thumbnails
-    const slides = document.querySelectorAll('.carousel-item');
+document.addEventListener('DOMContentLoaded', function() {
+    const carouselInner = document.getElementById('carousel-images');
     const previewsContainer = document.getElementById('carousel-previews');
-    slides.forEach((slide, index) => {
-        const thumbnail = document.createElement('img');
-        thumbnail.src = slide.src;
-        thumbnail.alt = slide.alt;
-        thumbnail.addEventListener('click', () => {
-            showSlide(index);
-           // resetSlideInterval();
-            updateActiveThumbnail(); // Ensure the active thumbnail scrolls into view
-        });
-        previewsContainer.appendChild(thumbnail);
-    });
+    const imageFolder = 'gallery'; // Folder where images are stored
+    let currentSlide = 0;
 
-    updateActiveThumbnail();
+    // Fetch the list of images from the PHP script
+    fetch('list_gallery_images.php')
+        .then(response => response.json())
+        .then(images => {
+            if (Array.isArray(images)) {
+                images.forEach((image, index) => {
+                    if (image.match(/\.(jpe?g|png|webp)$/i)) {
+                        const img = document.createElement('img');
+                        img.src = `${imageFolder}/${image}`;
+                        img.alt = `Gallery Image ${index + 1}`;
+                        img.classList.add('carousel-item');
+                        if (index === 0) {
+                            img.classList.add('active');
+                        }
+                        carouselInner.appendChild(img);
+
+                        // Generate thumbnails
+                        const thumbnail = document.createElement('img');
+                        thumbnail.src = img.src;
+                        thumbnail.alt = img.alt;
+                        thumbnail.classList.add('thumbnail');
+                        if (index === 0) {
+                            thumbnail.classList.add('active');
+                        }
+                        previewsContainer.appendChild(thumbnail);
+
+                        // Add click event listener to the thumbnail
+                        thumbnail.addEventListener('click', () => {
+                            // Update the current slide index
+                            currentSlide = index;
+                            console.log('currentSlide:', currentSlide);
+                            // Show the selected slide
+                            showSlide(currentSlide);
+                        });
+                    }
+                });
+            } else {
+                console.error('Error: Expected an array of images');
+            }
+        })
+        .catch(error => console.error('Error fetching images:', error));
+
+    // Function to show the current slide
+    /*
+    function showSlide(index) {
+        const slides = document.querySelectorAll('.carousel-item');
+        const thumbnails = document.querySelectorAll('.thumbnail');
+
+        slides.forEach((slide, i) => {
+            slide.classList.toggle('active', i === index);
+        });
+
+        thumbnails.forEach((thumbnail, i) => {
+            thumbnail.classList.toggle('active', i === index);
+        });
+    }*/
+
+    // Initial display of the first slide
+    showSlide(currentSlide);
 });
 
 document.addEventListener('DOMContentLoaded', function() {
