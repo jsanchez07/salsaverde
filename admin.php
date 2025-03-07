@@ -54,7 +54,7 @@ ini_set('display_errors', 1);
         )
         AS g
     LEFT OUTER JOIN players AS t ON g.assisted_by_player_id = t.player_id
-    ORDER BY g.date DESC";
+    ORDER BY g.type_of_stat, g.date DESC";
 
     $statsAllResult = mysqli_query($con, $statsAllQuery);
 
