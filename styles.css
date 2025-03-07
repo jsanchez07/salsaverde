@@ -228,7 +228,7 @@ main {
 }
 
 #delete-game-submit {
-    background-color:red;
+    background-color:#e92c2c;
 }
 
 .close {
@@ -1401,11 +1401,11 @@ footer p {
 }
 
 #delete-player-submit {
-    background-color: red;
+    background-color: #e92c2c;
 }
 
 #resurrect-player-submit {
-    background-color: #003cd4;
+    background-color: #257de4;
 }
 
 #add-game-submit-container, #add-player-stats-submit-container {
@@ -1419,6 +1419,44 @@ footer p {
     display: flex;
     justify-content: center;
     margin: 0 0 50px 0;
+}
+
+#games_table, #manage-stats-table{
+    border: 0;
+    border-spacing: 0;
+}
+
+#games_table th, #manage-stats-table th {
+    padding: 5px;
+    text-align: center;
+    background-color: #228B22;
+    color: white;
+    border: 2px solid white; /* Simulate cellspacing with border */
+    cursor: default;
+}
+
+#games_table tr:nth-child(odd), #manage-stats-table tr:nth-child(odd) {
+    background-color: #ddffdd; /*#d5dcd8;*/
+    border: 2px solid white; /* Simulate cellspacing with border */
+}
+
+#games_table td, #manage-stats-table td {
+    text-align: center;
+    padding: 10px;
+}
+
+#games_table button {
+    background-color: #257de4;
+    color: white;
+    border-radius: 10px;
+    border: 2px solid #257de4;
+}
+
+#manage-stats-table input {
+    background-color: #e92c2c;
+    color: white;
+    border-radius: 10px;
+    border: 2px solid #e92c2c;
 }
 
 /* Media query for mobile devices */

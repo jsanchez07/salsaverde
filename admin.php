@@ -184,7 +184,7 @@ ini_set('display_errors', 1);
             </div>
             
             <div class='games_table_container'>
-            <table id='games_table' border='1'>
+            <table id='games_table'>
                 <tr>
                    <!--  <th>Game ID</th> -->
                     <th>Date</th>
@@ -289,7 +289,7 @@ ini_set('display_errors', 1);
             </div>
             
             <div id="manage-stats-list">
-                <table id="manage-stats-table" border="1">
+                <table id="manage-stats-table">
                     <tr>
                         <!-- <th>Stat ID</th> -->
                         <th>Player Name</th>
