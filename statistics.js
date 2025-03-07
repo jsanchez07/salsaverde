@@ -1367,7 +1367,8 @@ function updateGraphForSeason(season) {
             //showConnections(d.id);
         })
         .append("img")
-        .attr("src", d => d.id ? `all_time_roster/${d.id.replace(' ', '_')}.webp` : 'all_time_roster/Default.webp')
+        .attr("src", d => `all_time_roster/${d.id ? d.id.replace(' ', '_') : 'Default'}.webp`)
+        .attr("onerror", "this.onerror=null;this.src='all_time_roster/Default.jpg';")
         .style("width", "100%")
         .style("height", "100%");
 
