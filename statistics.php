@@ -254,6 +254,10 @@
                 <span class="close">&times;</span>
             </div>
         </div>
+        <!--<div id="sticky-button" class="stickyButton">
+            <button id="scrollToTop" onclick="scrollToTop()">Top</button>
+        </div>
+        -->
     </main>
 </body>
 </html>

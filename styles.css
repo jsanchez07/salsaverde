@@ -1459,6 +1459,10 @@ footer p {
     border: 2px solid #e92c2c;
 }
 
+#sticky-button{
+    display:none;
+}
+
 /* Media query for mobile devices */
 @media (max-width: 1600px) {
     #main-title {
@@ -1974,7 +1978,27 @@ footer p {
     #add-game-submit {
         font-size: 2.5rem;
     }
+    /*
+    #sticky-button{
+        display:flex;
+        justify-content: center;
+        width: 100%;
+        position: sticky;
+        bottom: 0;
+        z-index: 999;
+        background-color: white;
+        height: 100px;
+    }
 
+    #sticky-button button {
+        font-size: 2rem;
+        width: 100%;
+        padding: 1rem;
+        color: white;
+        background-color: #c8102e;
+        margin: 1rem;
+    }
+    */
     footer{
         display: flex;
         align-items: flex-end;

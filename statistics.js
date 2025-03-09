@@ -18,7 +18,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const gamesTable = document.getElementById(gamesTableId);
     const goalsCtx = document.getElementById('player-goals-chart').getContext('2d');
     const assistsCtx = document.getElementById('player-assists-chart').getContext('2d');
-    const yellowCardsCtx = document.getElementById('player-yellow-cards-chart').getContext('2d');
+    ///const yellowCardsCtx = document.getElementById('player-yellow-cards-chart').getContext('2d');
+    const cardsCtx = document.getElementById('player-yellow-cards-chart').getContext('2d');
     const lineChartCtx = document.getElementById('game-stats-line-chart').getContext('2d');
     
     //for totals under the stats table
@@ -449,7 +450,7 @@ for (const key in assistCounts) {
         displayPlayerStats(this.value);
         updateGoalsPieChart(this.value);
         updateAssistsPieChart(this.value);
-        updateYellowCardsPieChart(this.value);
+        updateCardsBarChart(this.value);
     });
 
     const modal = document.getElementById('individualModal');
@@ -871,84 +872,126 @@ for (const key in assistCounts) {
         window.playerAssistsChart = new Chart(assistsCtx, config);
     }
 
-    function updateYellowCardsPieChart(season) {
+    function updateCardsBarChart(season) {
         const labels = [];
-        const data = [];
+    const yellowCardsData = [];
+    const redCardsData = [];
 
-        playerNames.forEach(player => {
-            if (season === 'all' && playerStats[player].total_yellow_cards > 0) {
-                labels.push(player);
-                data.push(playerStats[player].total_yellow_cards);
-            } else if (playerStats[player].seasons[season]?.yellow_cards > 0) {
-                labels.push(player);
-                data.push(playerStats[player].seasons[season].yellow_cards);
-            }
-        });
+    playerNames.forEach(player => {
+        let yellowCards = 0;
+        let redCards = 0;
 
-        const chartData = {
-            labels: labels,
-            datasets: [{
+        if (season === 'all') {
+            yellowCards = playerStats[player].total_yellow_cards || 0;
+            redCards = playerStats[player].total_red_cards || 0;
+        } else {
+            yellowCards = playerStats[player].seasons[season]?.yellow_cards || 0;
+            redCards = playerStats[player].seasons[season]?.red_cards || 0;
+        }
+
+        if (yellowCards > 0 || redCards > 0) {
+            labels.push(player);
+            yellowCardsData.push(yellowCards);
+            redCardsData.push(redCards);
+        }
+    });
+
+    const chartData = {
+        labels: labels,
+        datasets: [
+            {
                 label: 'Yellow Cards',
-                data: data,
-                backgroundColor: [
-                    'RGB(255, 241, 118)','RGB(255, 245, 157)', 'RGB(255, 255, 0)', 'RGB(255, 255, 141)', 'RGB(255, 235, 59)',
-                    'RGB(251, 192, 45)', 'RGB(249, 168, 37)', 'RGB(245, 127, 23)', 'RGB(253, 216, 53)'
-                ],
+                data: yellowCardsData,
+                backgroundColor: 'RGB(255, 241, 118)',
                 borderColor: 'rgb(0, 0, 0)',
                 borderWidth: 2
-            }]
-        };
+            },
+            {
+                label: 'Red Cards',
+                data: redCardsData,
+                backgroundColor: 'RGB(255, 0, 0)',
+                borderColor: 'rgb(0, 0, 0)',
+                borderWidth: 2
+            }
+        ]
+    };
 
-        const config = {
-            type: 'bar',
-            data: chartData,
-            options: {
-                scales: {
-                    x: {
-                        ticks: {
-                          font: {
+    const config = {
+        type: 'bar',
+        data: chartData,
+        options: {
+            scales: {
+                x: {
+                    stacked: true,
+                    ticks: {
+                        font: {
                             size: 18, // Set the font size for x-axis labels
-                          },
-                        },
-                      },
-                      y: {
-                        ticks: {
-                            stepSize: 1,
-                            font: {
-                                size: 18, // Set the font size for y-axis labels
-                            },
                         },
                     },
                 },
-                responsive: true,
-                maintainAspectRatio: false,
-                'onClick' : function (evt, item) {
-                        var label = this.data.labels[item[0].index];
-                        showIndividualModal(label);
-                    },
-                plugins: {
-                    legend: {
-                        position: 'top',
-                    },
-                    title: {
-                        display: true,
-                        text: 'Yellow Cards Distribution',
+                y: {
+                    stacked: true,
+                    ticks: {
+                        stepSize: 1,
                         font: {
-                            size: 25
+                            size: 18, // Set the font size for y-axis labels
                         },
-                    }
+                    },
+                },
+            },
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: function (evt, item) {
+                if (item.length > 0) {
+                    const label = this.data.labels[item[0].index];
+                    showIndividualModal(label);
                 }
             },
-        };
+            plugins: {
+                legend: {
+                    display: true,
+                    labels: {
+                        generateLabels: function(chart) {
+                            return [
+                                {
+                                    text: 'Yellow Cards',
+                                    fillStyle: 'RGB(255, 241, 118)',
+                                    strokeStyle: 'rgb(0, 0, 0)',
+                                    lineWidth: 2,
+                                    hidden: false,
+                                    index: 0
+                                },
+                                {
+                                    text: 'Red Cards',
+                                    fillStyle: 'RGB(255, 0, 0)',
+                                    strokeStyle: 'rgb(0, 0, 0)',
+                                    lineWidth: 2,
+                                    hidden: false,
+                                    index: 1
+                                }
+                            ];
+                        }
+                    }
+                },
+                title: {
+                    display: true,
+                    text: 'Cards Distribution',
+                    font: {
+                        size: 25
+                    },
+                }
+            }
+        },
+    };
 
-        // Destroy the previous chart instance if it exists
-        if (window.playerYellowCardsChart) {
-            window.playerYellowCardsChart.destroy();
-        }
-
-        // Create a new chart instance
-        window.playerYellowCardsChart = new Chart(yellowCardsCtx, config);
+    // Destroy the previous chart instance if it exists
+    if (window.playerCardsChart) {
+        window.playerCardsChart.destroy();
     }
+
+    // Create a new chart instance
+    window.playerCardsChart = new Chart(cardsCtx, config);
+}
 
 
     // Function to update the line chart based on the season
@@ -1223,7 +1266,7 @@ for (const key in assistCounts) {
     displaySeasonResults();
     updateGoalsPieChart(seasonFilter.value);
     updateAssistsPieChart(seasonFilter.value);
-    updateYellowCardsPieChart(seasonFilter.value);
+    updateCardsBarChart(seasonFilter.value);
     //updateLineChart(gamesFilter.value);
 
 
@@ -1655,5 +1698,9 @@ function nextPage() {
         currentPage++;
         displayTablePage(gamesTableId, currentPage);
     }
+}
+
+function scrollToTop() {
+    window.scrollTo(0, 0);
 }
 
