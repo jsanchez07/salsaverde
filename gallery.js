@@ -90,21 +90,6 @@ document.addEventListener('DOMContentLoaded', function() {
         })
         .catch(error => console.error('Error fetching images:', error));
 
-    // Function to show the current slide
-    /*
-    function showSlide(index) {
-        const slides = document.querySelectorAll('.carousel-item');
-        const thumbnails = document.querySelectorAll('.thumbnail');
-
-        slides.forEach((slide, i) => {
-            slide.classList.toggle('active', i === index);
-        });
-
-        thumbnails.forEach((thumbnail, i) => {
-            thumbnail.classList.toggle('active', i === index);
-        });
-    }*/
-
     // Initial display of the first slide
     showSlide(currentSlide);
 });

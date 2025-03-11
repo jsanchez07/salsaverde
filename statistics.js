@@ -1148,29 +1148,6 @@ for (const key in assistCounts) {
        // updateLineChart(this.value);
     });
 
-    //updateLineChart('all');
-
-    // Function to handle screen resize
-    function handleResize() {
-        if (window.matchMedia("(max-width: 1024px)").matches) {
-            //window.lineChart.options.aspectRatio = 1;
-            //window.lineChart.update();
-            //window.playerStatsChart.options.aspectRatio = 0.5;
-            //window.playerStatsChart.update();
-            //window.playerAssistsChart.options.aspectRatio = 0.7;
-            //window.playerAssistsChart.update();
-            // Add your code here to handle the screen resize
-        } else {
-
-        }
-    }
-
-    // Add event listener for screen resize
-    window.addEventListener('resize', handleResize);
-
-    // Initial check
-    handleResize();
-
     // Populate the season filter based on the data in statsData
     const seasonSeasons = new Set();
 
@@ -1531,19 +1508,6 @@ function updateGraphForSeason(season) {
             .duration(750)
             .call(zoom.transform, d3.zoomIdentity.translate(x, y).scale(scale));
     }
-
-    // Handle clicks on white space
-  /* d3.select("svg").on("click", function(event) {
-        if (isTransitioning) return;
-
-        shouldCenterAndFit = true;
-        const [x, y] = d3.pointer(event);
-        const scale = d3.zoomTransform(svg.node()).k;
-
-        svg.transition()
-            .duration(750)
-            .call(zoom.transform, d3.zoomIdentity.translate(window.innerWidth / 2 - 800 - x * scale, window.innerHeight / 2 - 300 - y * scale).scale(scale));
-    });*/
 
     // Call centerAndFitGraph after the simulation has stabilized
     simulation.on("end", () => {
