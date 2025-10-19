@@ -97,7 +97,7 @@
 
 <body>
     <nav class="side-menu">
-        <img src="images/logo_tiny.webp" alt="Salsa Verde Soccer Team Logo" class="logo">
+        <img src="images/salsa_verde_logo_tiny.webp" alt="Salsa Verde Soccer Team Logo" class="logo">
         <div class="hamburger" onclick="toggleMenu()">&#9776;</div>
         <div class="menu-items">
             <a href="index.html">Home</a>
