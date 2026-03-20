@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="A list of the players on the Salsa Verde Roster">
     <title>Salsa Verde Roster</title>
     <link rel="stylesheet" href="styles.css">
@@ -12,8 +12,12 @@
 <body>
     <nav class="side-menu">
         <img src="images/salsa_verde_logo_tiny.webp" alt="Salsa Verde Soccer Team Logo" class="logo">
-        <div class="hamburger" onclick="toggleMenu()">&#9776;</div>
-        <div class="menu-items">
+        <button type="button" class="nav-menu-toggle" onclick="toggleMenu()" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open menu">
+            <span class="nav-menu-toggle__bar" aria-hidden="true"></span>
+            <span class="nav-menu-toggle__bar" aria-hidden="true"></span>
+            <span class="nav-menu-toggle__bar" aria-hidden="true"></span>
+        </button>
+        <div class="menu-items" id="primary-navigation">
             <a href="index.php">Home</a>
             <a href="index.php#about">About</a>
             <a href="index.php#schedule">Schedule</a>
@@ -32,43 +36,61 @@
             <div class="roster-grid">
                 <script>
                     document.addEventListener('DOMContentLoaded', function() {
+                        document.addEventListener('click', function(e) {
+                            if (!e.target.closest('.roster-item')) {
+                                document.querySelectorAll('.roster-item.is-picked').forEach(function(el) {
+                                    el.classList.remove('is-picked');
+                                });
+                            }
+                        });
+
                         fetch('list_roster_files.php')
                             .then(response => response.json())
                             .then(files => {
                                 const rosterContainer = document.querySelector('.roster-grid');
                                 files.forEach(file => {
-                                    let playerName = file.split('.')[0]; // Assuming file names are in the format "Name.jpg"
-                                    
-                                    if(!file.includes( '.DS_Store')){ 
+                                    let playerName = file.split('.')[0];
+
+                                    if (!file.includes('.DS_Store')) {
                                         const rosterItem = document.createElement('div');
                                         rosterItem.className = 'roster-item';
-                
+
                                         const img = document.createElement('img');
-                                        img.src = `roster/${file}`;
-                                        img.alt = `Player ${playerName}`;
-                
+                                        img.src = 'roster/' + file;
+                                        img.alt = 'Player ' + playerName;
+
                                         const p = document.createElement('p');
-                                        playerName = playerName.replace(/_/g, ' '); // Replace underscores with spaces
+                                        playerName = playerName.replace(/_/g, ' ');
                                         p.textContent = playerName;
-                                        
+
                                         const sunflowerContainer = document.createElement('div');
                                         sunflowerContainer.className = 'sunflower-name';
                                         const sunflower = document.createElement('img');
                                         sunflower.src = 'images/sunflower.webp';
                                         sunflower.alt = 'Sunflower';
-                                        
+
                                         if (playerName === 'Marisol') {
                                             sunflowerContainer.appendChild(sunflower);
                                             sunflowerContainer.appendChild(p);
                                             rosterItem.appendChild(img);
                                             rosterItem.appendChild(sunflowerContainer);
-                                            rosterContainer.appendChild(rosterItem);
-                                        }
-                                        else {
+                                        } else {
                                             rosterItem.appendChild(img);
                                             rosterItem.appendChild(p);
-                                            rosterContainer.appendChild(rosterItem);
                                         }
+
+                                        rosterItem.addEventListener('click', function(e) {
+                                            e.stopPropagation();
+                                            var wasPicked = rosterItem.classList.contains('is-picked');
+                                            document.querySelectorAll('.roster-item.is-picked').forEach(function(el) {
+                                                el.classList.remove('is-picked');
+                                            });
+                                            if (!wasPicked) {
+                                                rosterItem.classList.add('is-picked');
+                                            }
+                                        });
+
+                                        rosterContainer.appendChild(rosterItem);
                                     }
                                 });
                             })

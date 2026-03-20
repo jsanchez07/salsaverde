@@ -1,13 +1,15 @@
 
 function toggleMenu() {
     const sideMenu = document.querySelector('.side-menu');
-    sideMenu.classList.toggle('expanded');
-
-    if(sideMenu.classList.contains('expanded')) {
-        document.querySelector(".hamburger").innerText = "X";
+    if (!sideMenu) {
+        return;
     }
-    else {
-        document.querySelector(".hamburger").innerText = "☰";
+    sideMenu.classList.toggle('expanded');
+    const btn = document.querySelector('.nav-menu-toggle');
+    const open = sideMenu.classList.contains('expanded');
+    if (btn) {
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     }
 }
 

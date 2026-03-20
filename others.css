@@ -128,6 +128,31 @@ body > main {
     line-height: 1.45;
 }
 
+/* Team connections card: mini avatars + names (match chemistry table feel) */
+.insight-card__connection-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.5rem;
+}
+
+.insight-card__player-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    vertical-align: middle;
+}
+
+.insight-card__player-chip__img {
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center top;
+    flex-shrink: 0;
+    border: 1px solid rgba(34, 139, 34, 0.28);
+}
+
 .insight-card__explainer {
     margin: 0 0 0.65rem;
     padding: 0.5rem 0.65rem;

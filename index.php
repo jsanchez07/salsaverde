@@ -11,7 +11,7 @@ if ($con) {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Salsa Verde F.C. Soccer Team">
     <title>Salsa Verde F.C.</title>
     <link rel="stylesheet" href="styles.css">
@@ -21,8 +21,12 @@ if ($con) {
     
     <nav class = "side-menu">
         <img src="images/salsa_verde_logo_tiny.webp" alt="Salsa Verde Soccer Team Logo" class="logo">
-        <div class="hamburger" onclick="toggleMenu()">&#9776;</div>
-        <div class="menu-items">
+        <button type="button" class="nav-menu-toggle" onclick="toggleMenu()" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open menu">
+            <span class="nav-menu-toggle__bar" aria-hidden="true"></span>
+            <span class="nav-menu-toggle__bar" aria-hidden="true"></span>
+            <span class="nav-menu-toggle__bar" aria-hidden="true"></span>
+        </button>
+        <div class="menu-items" id="primary-navigation">
         <a href="#" onclick="toggleMenu()">Home</a>
         <a href="index.php#about" onclick="toggleMenu()">About</a>
         <a href="index.php#schedule" onclick="toggleMenu()">Schedule</a>

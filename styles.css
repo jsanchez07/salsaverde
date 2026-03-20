@@ -38,18 +38,59 @@ nav.side-menu {
     z-index: 999;
 }
 
-nav.side-menu .hamburger {
-    font-size: 30px;
-    color: #fff;
-    text-align: center;
+/* Accessible menu control (replaces text “☰” / “X”) */
+.nav-menu-toggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    margin: 8px auto 0;
+    padding: 0;
+    border: none;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.14);
     cursor: pointer;
-    padding: 10px;
-    border: 2px solid #fff; /* forest green border for the hamburger menu */
-    border-radius: 10px; /* Add some padding to the border */
+    color: inherit;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.2s ease;
 }
 
-nav.side-menu.expanded .hamburger {
-    margin: 0 34%;
+.nav-menu-toggle:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+.nav-menu-toggle:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.nav-menu-toggle__bar {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: #fff;
+    border-radius: 1px;
+    transition: transform 0.28s ease, opacity 0.2s ease;
+}
+
+nav.side-menu.expanded .nav-menu-toggle__bar:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+
+nav.side-menu.expanded .nav-menu-toggle__bar:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+}
+
+nav.side-menu.expanded .nav-menu-toggle__bar:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
+nav.side-menu.expanded .nav-menu-toggle {
+    background: rgba(255, 255, 255, 0.22);
 }
 
 nav.side-menu .menu-items {
@@ -296,7 +337,7 @@ footer {
     font-size: 1.5rem;
 }
 
-#player-total-stats, #team-totals {
+#player-total-stats {
     display: flex;
     margin: 20px 0 20px 0;
     align-items: center;
@@ -315,7 +356,8 @@ footer {
     overflow: visible;
 }
 
-#player-total-stats tbody {
+#player-total-stats tbody,
+#player-total-stats tfoot {
     display: block;
     width: 100%;
     max-width: 36rem;
@@ -330,7 +372,8 @@ footer {
     box-sizing: border-box;
 }
 
-#player-total-stats tbody tr {
+#player-total-stats tbody tr,
+#player-total-stats tfoot tr {
     display: grid;
     grid-template-columns: minmax(0, 1.45fr) repeat(4, minmax(0, 1fr));
     width: 100%;
@@ -370,7 +413,7 @@ footer {
 }
 
 #player-total-stats tbody td,
-#team-totals tbody td {
+#player-total-stats tfoot td {
     display: flex;
     padding: 0.45rem 0.35rem;
     text-align: center;
@@ -384,19 +427,18 @@ footer {
 }
 
 #player-total-stats td:nth-child(1),
-#team-totals td:nth-child(1) {
+#player-total-stats tfoot td:nth-child(1) {
     text-align: center;
     justify-content: center;
 }
 
-#team-totals tbody tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1.45fr) repeat(4, minmax(0, 1fr));
-    width: 100%;
-    box-sizing: border-box;
+#player-total-stats tfoot tr {
+    background-color: #87de87;
+    font-size: 1.15rem;
+    font-weight: 700;
 }
 
-#player-total-stats tr:nth-child(odd) {
+#player-total-stats tbody tr:nth-child(odd) {
     background-color: #ddffdd /*#d5dcd8;*/
 }
 
@@ -411,20 +453,6 @@ footer {
 
 .big_container {
     display: flex;
-}
-
-#team-totals {
-    display: block;
-    width: 100%;
-    max-width: 36rem;
-    margin-left: auto;
-    margin-right: auto;
-    font-size: 1.25rem;
-    font-weight: bold;
-}
-
-#team-totals tr {
-    background-color: #87de87
 }
 
 #player-total-stats-container {
@@ -632,7 +660,7 @@ footer {
 }
 
 #game-stats-table {
-    width: 75%;    
+    width: 75%;
     margin-bottom: 25px;
 }
 
@@ -652,6 +680,35 @@ footer {
 
 #game-stats-table tbody tr:nth-child(even) {
     background-color: #ddffdd /*#d5dcd8;*/
+}
+
+/* Game modal: full-width table so columns line up on desktop (was 75% off-center) */
+#gameStatsModal #game-stats-table {
+    width: 100%;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    table-layout: fixed;
+    border-collapse: collapse;
+    box-sizing: border-box;
+}
+
+#gameStatsModal #game-stats-table th:nth-child(1),
+#gameStatsModal #game-stats-table td:nth-child(1) {
+    width: 24%;
+    word-break: break-word;
+}
+
+#gameStatsModal #game-stats-table th:nth-child(2),
+#gameStatsModal #game-stats-table td:nth-child(2) {
+    width: 38%;
+    word-break: break-word;
+}
+
+#gameStatsModal #game-stats-table th:nth-child(3),
+#gameStatsModal #game-stats-table td:nth-child(3) {
+    width: 38%;
+    word-break: break-word;
 }
 
 #saves-table {
@@ -732,21 +789,111 @@ footer {
 }
 #graph-container {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 20px 0 20px 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    margin: 1.25rem auto 1.75rem;
+    max-width: min(920px, calc(100% - 2rem));
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 0.5rem;
 }
 
-#graph-container svg {
-   height: 600px;
-   border-radius: 10px;
-   width: 75%;
-   border: 5px solid #228B22;
+#graph-container svg.chem-graph {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: min(560px, 70vh);
+    border-radius: 16px;
+    border: 1px solid rgba(34, 139, 34, 0.22);
+    background:
+        radial-gradient(ellipse 120% 80% at 50% 0%, rgba(34, 139, 34, 0.09) 0%, transparent 55%),
+        linear-gradient(165deg, #fafdfb 0%, #f0f7f1 48%, #e8f2ea 100%);
+    box-shadow:
+        0 4px 24px rgba(13, 77, 13, 0.07),
+        0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+    overflow: hidden;
+    box-sizing: border-box;
 }
 
-#graph-container image {
-    border-radius: 10px;
+.chem-graph__viewport {
+    cursor: grab;
 }
+
+.chem-graph__viewport:active {
+    cursor: grabbing;
+}
+
+.chem-graph__link {
+    fill: none;
+    stroke: #3d8b3d;
+    stroke-linecap: round;
+    pointer-events: none;
+}
+
+.chem-graph__node {
+    cursor: pointer;
+}
+
+.chem-graph__node-hit {
+    cursor: pointer;
+}
+
+.chem-graph__avatar-wrap {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.chem-graph__avatar-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.chem-graph__label {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    fill: #0d4d0d;
+    paint-order: stroke fill;
+    stroke: rgba(255, 255, 255, 0.92);
+    stroke-width: 3px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+.chem-graph__hint {
+    margin: 0.65rem 0 0;
+    padding: 0 0.25rem;
+    font-size: 0.82rem;
+    color: #4b5563;
+    text-align: center;
+    line-height: 1.4;
+}
+
+.chem-graph__empty {
+    margin: 1.5rem auto;
+    padding: 1rem 1.25rem;
+    max-width: 28rem;
+    text-align: center;
+    font-size: 0.95rem;
+    color: #444;
+    background: #f4faf4;
+    border-radius: 12px;
+    border: 1px dashed rgba(34, 139, 34, 0.35);
+}
+
+/* Legacy node/link classes (older charts) */
 .node {
     cursor: pointer;
     stroke: #fff;
@@ -1165,51 +1312,31 @@ footer p {
 }
 
 .roster-item {
-    flex: 1 1 150px; /* Flex-grow, flex-shrink, and flex-basis */
-    max-width: 150px; /* Optional: Set a max-width for each item */
+    flex: 1 1 150px;
+    max-width: 150px;
     text-align: center;
     display: flex;
     flex-direction: column;
+    position: relative;
+    overflow: visible;
 }
 
 .roster-item img {
     width: 100%;
     height: auto;
     border-radius: 10px;
-    aspect-ratio: 1; /* Maintain a consistent aspect ratio */
-    transition: transform 0.4s ease; /* Smooth transition for transform */
+    aspect-ratio: 1;
+    object-fit: cover;
+    cursor: zoom-in;
+    transition: transform 0.5s cubic-bezier(0.33, 1.35, 0.52, 1);
+    will-change: transform;
 }
 
-.roster-item img:hover {
-    transform: scale(1.7); /* Slightly enlarge the image on hover */
+/* No filter/shadow so transparent PNGs stay clean on the page background */
+.roster-item img:hover,
+.roster-item.is-picked img {
+    transform: scale(1.62) rotate(0.75deg);
     z-index: 4;
-}
-
-.roster-item img:hover + p {
-    color: #fff; /* Change text color to white */
-    background: #228B22; /* Change background color to forest green */
-    border: 2px solid #228B22; /* Add green border */
-    padding: 5px; /* Add padding to the text */
-    border-radius: 5px; /* Add rounded corners to the text */
-    z-index: 5;
-    margin-top: 0px;
-}
-
-.roster-item img:hover + div {
-    color: #fff; /* Change text color to white */
-    background: #228B22; /* Change background color to forest green */
-    border: 2px solid #228B22; /* Add green border */
-    padding: 0 5px 0 5px; /* Add padding to the text */
-    border-radius: 5px; /* Add rounded corners to the text */
-    z-index: 5; 
-    height: 35px;
-}
-
-.roster-item img:hover + div p {
-    margin-top: 0px;
-    color: #fff; /* Change text color to white */
-    padding: 5px; /* Add padding to the text */
-    z-index: 5; 
 }
 
 .roster-item p {
@@ -1237,14 +1364,47 @@ footer p {
 
 }
 
-.roster-item .sunflower-name img:hover + p{
-    height: 25px;
-    color: #228B22; /* Change text color to white */
-    background: #fff; /* Change background color to forest green */
-    padding: 10px; /* Add padding to the text */
-    border: none; /* Add rounded corners to the text */
+.roster-item img:hover + p,
+.roster-item.is-picked img + p {
+    color: #fff;
+    background: #228B22;
+    border: 2px solid #228B22;
+    padding: 5px;
+    border-radius: 8px;
     z-index: 5;
-    margin-top: 0px;
+    margin-top: 0;
+    transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+    transform: translateY(-2px);
+}
+
+.roster-item img:hover + div,
+.roster-item.is-picked img + div {
+    color: #fff;
+    background: #228B22;
+    border: 2px solid #228B22;
+    padding: 0 5px;
+    border-radius: 8px;
+    z-index: 5;
+    height: 35px;
+    transition: background 0.25s ease, transform 0.25s ease;
+    transform: translateY(-2px);
+}
+
+.roster-item img:hover + div p,
+.roster-item.is-picked img + div p {
+    margin-top: 0;
+    color: #fff;
+    padding: 5px;
+    z-index: 5;
+}
+
+.roster-item .sunflower-name img:hover + p {
+    height: 25px;
+    color: #228B22;
+    background: #fff;
+    padding: 10px;
+    border: none;
+    transform: none;
 }
 
 #add-player-stats-form-header, #add-game-stats-form-header {
@@ -1426,55 +1586,110 @@ footer p {
     nav.side-menu {
         position: fixed;
         top: 0;
-        width: 100%; /* Full width for the top menu */
-        height: 65px; /* Fixed height for the top menu */
-        display: flex; /* Use flexbox for layout */
-        align-items: center; /* Center items vertically */
-        justify-content: space-between; /* Space items evenly */
-        padding: 0 20px; /* Add some padding for spacing */
+        left: 0;
+        width: 100%;
+        max-width: 100vw;
+        height: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-sizing: border-box;
+        padding: 0 max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
         transition: height 0.4s ease;
     }
 
     nav.side-menu .logo {
-        display: block; /* Show logo in mobile view */
-        position: absolute; /* Position the logo absolutely */
-        top: 5px; /* Position it 10px from the top */
-        left: 10px; /* Position it 10px from the left */
-        width: 60px; /* Adjust width for mobile view */
+        display: block;
+        position: absolute;
+        top: 50%;
+        left: max(8px, env(safe-area-inset-left, 0px));
+        transform: translateY(-50%);
+        width: 52px;
         height: auto;
     }
 
-    nav.side-menu .hamburger {
-        display: block; /* Show hamburger menu in mobile view */
-        position: absolute; /* Position the hamburger menu absolutely */
-        top: 0px; /* Position it 10px from the top */
-        right: 55px; /* Position it 10px from the left */
-        border: 2px solid #fff; /* forest green border for the hamburger menu */
-        border-radius: 0px; /* Add some padding to the border */
+    nav.side-menu .nav-menu-toggle {
+        display: flex;
+        position: absolute;
+        top: 50%;
+        right: max(8px, env(safe-area-inset-right, 0px));
+        transform: translateY(-50%);
+        margin: 0;
+        flex-shrink: 0;
     }
 
-    nav.side-menu.expanded .hamburger {
-        margin: 0;
-        padding: 11px 13px;
+    nav.side-menu.expanded .nav-menu-toggle {
+        top: 12px;
+        transform: none;
     }
 
     nav.side-menu .menu-items {
-        display: none; /* Hide menu items initially */
-        flex-direction: column; /* Display menu items in a column */
-        align-items: center;
-        width: 100%; /* Full width for the dropdown menu */
-        background: #228B22; /* Forest Green background for the dropdown menu */
-        position: absolute; /* Position the dropdown menu absolutely */
-        top: 65px; /* Position the dropdown menu below the navbar */
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        background: #228B22;
+        position: absolute;
+        top: 65px;
         left: 0;
-        max-height: 0; /* Initially set max-height to 0 */
-        overflow: hidden; /* Hide overflow */
+        max-height: 0;
+        overflow: hidden;
+        padding: 0.35rem 0 0.85rem;
+        gap: 0;
     }
     
-    nav.side-menu a{
-        font-size: 2rem;
-        padding-right: 3rem;
+    nav.side-menu .menu-items a {
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: 0.9rem 1.35rem;
+        font-size: 1.05rem;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        text-transform: none;
+        color: #fff;
+        text-decoration: none;
+        text-align: left;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        box-sizing: border-box;
+        box-shadow: none;
+        transition: background 0.15s ease;
     }
+
+    nav.side-menu .menu-items a:last-child {
+        border-bottom: none;
+    }
+
+    nav.side-menu .menu-items a:hover,
+    nav.side-menu .menu-items a:focus-visible {
+        background: rgba(0, 0, 0, 0.14);
+        outline: none;
+    }
+
+    @keyframes nav-menu-link-in {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    nav.side-menu.expanded .menu-items a {
+        animation: nav-menu-link-in 0.22s ease backwards;
+    }
+
+    nav.side-menu.expanded .menu-items a:nth-child(1) { animation-delay: 0.02s; }
+    nav.side-menu.expanded .menu-items a:nth-child(2) { animation-delay: 0.04s; }
+    nav.side-menu.expanded .menu-items a:nth-child(3) { animation-delay: 0.06s; }
+    nav.side-menu.expanded .menu-items a:nth-child(4) { animation-delay: 0.08s; }
+    nav.side-menu.expanded .menu-items a:nth-child(5) { animation-delay: 0.1s; }
+    nav.side-menu.expanded .menu-items a:nth-child(6) { animation-delay: 0.12s; }
+    nav.side-menu.expanded .menu-items a:nth-child(7) { animation-delay: 0.14s; }
+    nav.side-menu.expanded .menu-items a:nth-child(8) { animation-delay: 0.16s; }
 
     nav.side-menu.expanded .menu-items {
         display: flex; /* Show menu items when expanded */
@@ -1482,9 +1697,11 @@ footer p {
         width: 100%;
     }
 
-    nav.side-menu.expanded{
+    nav.side-menu.expanded {
         height: 600px;
         width: 100%;
+        max-width: 100vw;
+        box-sizing: border-box;
         z-index: 999;
     }
   
@@ -1537,10 +1754,10 @@ footer p {
         right: 10%;
     }
 
-    #graph-container svg {
+    #graph-container svg.chem-graph {
         width: 100%;
-        
-     }
+        max-width: 100%;
+    }
 
     #add-game-error-message {
         display: flex;
@@ -1815,13 +2032,13 @@ footer p {
     }
 
     .roster-item img {
-        border-radius: 5px; /* Adjust border radius for smaller screens */
-        transition: transform 0.5s ease; /* Smooth transition for transform */
-        z-index: 1; 
+        border-radius: 8px;
+        transition: transform 0.5s cubic-bezier(0.33, 1.35, 0.52, 1);
     }
-    
-    .roster-item img:hover {
-        transform: scale(1.7); /* Slightly enlarge the image on hover */
+
+    .roster-item img:hover,
+    .roster-item.is-picked img {
+        transform: scale(1.55) rotate(0.6deg);
     }
 
     #contact iframe {
@@ -2426,8 +2643,10 @@ footer p {
 
     #statistics #player-total-stats thead,
     #statistics #player-total-stats tbody,
+    #statistics #player-total-stats tfoot,
     #statistics #player-total-stats thead tr,
-    #statistics #player-total-stats tbody tr {
+    #statistics #player-total-stats tbody tr,
+    #statistics #player-total-stats tfoot tr {
         width: 100% !important;
         max-width: min(36rem, calc(100vw - 2rem));
         margin-left: auto;
@@ -2445,31 +2664,6 @@ footer p {
         align-items: center;
     }
 
-    #statistics #team-totals-container {
-        width: 100%;
-        display: flex;
-        justify-content: center;
-    }
-
-    #statistics #team-totals {
-        width: 100%;
-        max-width: min(36rem, calc(100vw - 2rem));
-        margin: 0.5rem auto 0;
-    }
-
-    #statistics #team-totals tbody,
-    #statistics #team-totals tbody tr {
-        width: 100% !important;
-        max-width: min(36rem, calc(100vw - 2rem));
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    #statistics #team-totals td:nth-child(1) {
-        text-align: center;
-        align-items: center;
-    }
-
     #statistics .insight-card--chemistry {
         margin-left: auto !important;
         margin-right: auto !important;
@@ -2480,6 +2674,11 @@ footer p {
     #statistics .insight-card--chemistry .insight-card__body,
     #statistics .insight-card--chemistry .insight-card__subtitle {
         text-align: center;
+    }
+
+    #statistics .insight-card--chemistry .insight-card__connection-line {
+        justify-content: center;
+        width: 100%;
     }
 
     #statistics #chemistry-filter-container {
@@ -2495,11 +2694,11 @@ footer p {
         box-sizing: border-box;
     }
 
-    #statistics #graph-container svg {
+    #statistics #graph-container svg.chem-graph {
         width: 100% !important;
-        max-width: 420px;
+        max-width: min(100%, 520px);
         height: auto !important;
-        min-height: 300px;
+        min-height: 280px;
         margin: 0 auto;
         display: block;
     }

@@ -477,6 +477,29 @@ document.addEventListener('DOMContentLoaded', function() {
         return bestPlayer !== null ? { player: bestPlayer, uniqueCount: bestCount } : null;
     }
 
+    function insightCardRosterPhotoSrc(playerName) {
+        return `all_time_roster/${String(playerName).replace(/ /g, '_')}.webp`;
+    }
+
+    function makeInsightCardPlayerChip(playerName) {
+        const chip = document.createElement('span');
+        chip.className = 'insight-card__player-chip';
+        const img = document.createElement('img');
+        img.className = 'insight-card__player-chip__img';
+        img.alt = '';
+        img.loading = 'lazy';
+        img.src = insightCardRosterPhotoSrc(playerName);
+        img.onerror = function() {
+            this.onerror = null;
+            this.src = 'all_time_roster/Default.jpg';
+        };
+        const strong = document.createElement('strong');
+        strong.textContent = playerName;
+        chip.appendChild(img);
+        chip.appendChild(strong);
+        return chip;
+    }
+
     function updateBestConnectionDisplay(season) {
         const el = document.getElementById('best-connection-summary');
         if (!el) return;
@@ -485,16 +508,15 @@ document.addEventListener('DOMContentLoaded', function() {
             el.textContent = 'No goal + assist pairs in this season selection.';
         } else {
             el.textContent = '';
-            const s1 = document.createElement('strong');
-            s1.textContent = best.player1;
-            el.appendChild(s1);
-            el.appendChild(document.createTextNode(' \u2194 '));
-            const s2 = document.createElement('strong');
-            s2.textContent = best.player2;
-            el.appendChild(s2);
-            el.appendChild(document.createTextNode(
+            const line = document.createElement('span');
+            line.className = 'insight-card__connection-line';
+            line.appendChild(makeInsightCardPlayerChip(best.player1));
+            line.appendChild(document.createTextNode(' \u2194 '));
+            line.appendChild(makeInsightCardPlayerChip(best.player2));
+            line.appendChild(document.createTextNode(
                 ` — ${best.count} linked goal${best.count === 1 ? '' : 's'}`
             ));
+            el.appendChild(line);
         }
 
         const diverseEl = document.getElementById('most-unique-connections-summary');
@@ -505,12 +527,13 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         diverseEl.textContent = '';
-        const name = document.createElement('strong');
-        name.textContent = diverse.player;
-        diverseEl.appendChild(name);
-        diverseEl.appendChild(document.createTextNode(
+        const line2 = document.createElement('span');
+        line2.className = 'insight-card__connection-line';
+        line2.appendChild(makeInsightCardPlayerChip(diverse.player));
+        line2.appendChild(document.createTextNode(
             ` — ${diverse.uniqueCount} different teammate${diverse.uniqueCount === 1 ? '' : 's'}`
         ));
+        diverseEl.appendChild(line2);
     }
 
     // Event listener for season filter
@@ -1369,208 +1392,284 @@ function updateGraphForSeason(season) {
     const nodes = Array.from(new Set(Object.keys(connections).flatMap(player => [player, ...Object.keys(connections[player])])))
         .map(id => ({ id }));
     const links = [];
-
+    const seenPairs = new Set();
     Object.keys(connections).forEach(player => {
         Object.keys(connections[player]).forEach(connection => {
+            const lo = player < connection ? player : connection;
+            const hi = player < connection ? connection : player;
+            const key = `${lo}\0${hi}`;
+            if (seenPairs.has(key)) {
+                return;
+            }
+            seenPairs.add(key);
+            const edge = connections[player][connection];
             links.push({
                 source: player,
                 target: connection,
-                assists: connections[player][connection].assists,
-                assistedBy: connections[player][connection].assistedBy,
-                count: connections[player][connection].count
+                assists: edge.assists,
+                assistedBy: edge.assistedBy,
+                count: edge.count
             });
         });
     });
 
-    //Create the graph
-    //const containerWidth = 100%;
-    const containerHeight = 600;
+    const graphHost = document.getElementById('graph-container');
+    if (!graphHost) {
+        return;
+    }
+    d3.select(graphHost).selectAll('.chem-graph__hint, .chem-graph__empty').remove();
 
-    const svg = d3.select("#graph-container")
-        .append("svg")
-        .attr("width", "75%")
-        .attr("height", containerHeight)
-        .call(d3.zoom().on("zoom", function(event) {
-            svg.attr("transform", event.transform);
-        }))
-        .append("g");
+    if (nodes.length === 0 || links.length === 0) {
+        d3.select(graphHost).append('p')
+            .attr('class', 'chem-graph__empty')
+            .text('No assist connections for this season yet.');
+        return;
+    }
+
+    const W = Math.max(300, graphHost.clientWidth || graphHost.offsetWidth || 640);
+    const H = Math.min(560, Math.max(380, Math.round(W * 0.56)));
+    const avatar = 56;
+    const avatarHalf = avatar / 2;
+
+    const rootSvg = d3.select(graphHost).append('svg')
+        .attr('class', 'chem-graph')
+        .attr('width', '100%')
+        .attr('height', H)
+        .attr('viewBox', `0 0 ${W} ${H}`)
+        .attr('preserveAspectRatio', 'xMidYMid meet')
+        .attr('role', 'img')
+        .attr('aria-label', 'Team chemistry network: players linked by goals and assists');
+
+    const defs = rootSvg.append('defs');
+    const filter = defs.append('filter')
+        .attr('id', 'chem-node-shadow')
+        .attr('x', '-40%')
+        .attr('y', '-40%')
+        .attr('width', '180%')
+        .attr('height', '180%');
+    filter.append('feDropShadow')
+        .attr('dx', 0)
+        .attr('dy', 3)
+        .attr('stdDeviation', 2.5)
+        .attr('flood-color', 'rgba(13, 77, 13, 0.35)');
+
+    const viewport = rootSvg.append('g').attr('class', 'chem-graph__viewport');
 
     const zoom = d3.zoom()
-        .scaleExtent([0.5, 5]) // Set the zoom scale limits
-        .on("zoom", function(event) {
-            svg.attr("transform", event.transform);
+        .scaleExtent([0.28, 4.5])
+        .filter(event => {
+            if (event.type === 'wheel' || event.type === 'dblclick') {
+                return true;
+            }
+            const t = event.target;
+            if (t && typeof t.closest === 'function' && t.closest('.chem-graph__node')) {
+                return false;
+            }
+            return !event.button;
+        })
+        .on('zoom', event => {
+            viewport.attr('transform', event.transform);
         });
-    
-    d3.select("svg").call(zoom);
+
+    rootSvg.call(zoom);
 
     let shouldCenterAndFit = true;
-    const simulation = d3.forceSimulation()
-        .force("link", d3.forceLink().id(d => d.id).distance(200))
-        .force("charge", d3.forceManyBody().strength(-300))
-        .force("center", d3.forceCenter(window.innerWidth / 1.8, window.innerHeight/ 2))
-        .force("x", d3.forceX(window.innerWidth / 2).strength(0.1))
-        .force("y", d3.forceY(window.innerHeight / 2).strength(0.1))
-        .force("collide", d3.forceCollide().radius(90));
+    let fitScheduled = false;
+    let suppressNodeClickUntil = 0;
+    let dragStartXY = null;
 
-    const link = svg.append("g")
-        .attr("class", "links")
-        .selectAll("line")
+    const simulation = d3.forceSimulation(nodes)
+        .force('link', d3.forceLink(links).id(d => d.id)
+            .distance(d => 88 + Math.min(40, (d.count || 1) * 6))
+            .strength(0.9))
+        .force('charge', d3.forceManyBody().strength(-320))
+        .force('center', d3.forceCenter(W / 2, H / 2))
+        .force('collide', d3.forceCollide().radius(avatarHalf + 10));
+
+    const linkG = viewport.append('g').attr('class', 'chem-graph__links');
+
+    const linkPath = linkG.selectAll('path')
         .data(links)
-        .enter().append("line")
-        .attr("class", "link")
-        .attr("stroke-width", d => d.count);
+        .enter()
+        .append('path')
+        .attr('class', 'chem-graph__link')
+        .attr('stroke-width', d => Math.max(1.15, Math.min(6.2, 0.9 + d.count * 0.95)))
+        .attr('stroke-opacity', d => Math.min(0.72, 0.2 + d.count * 0.09));
 
-        const node = svg.append("g")
-        .attr("class", "nodes")
-        .selectAll("g")
+    const node = viewport.append('g')
+        .attr('class', 'chem-graph__nodes')
+        .selectAll('g')
         .data(nodes)
-        .enter().append("g");
-    
-    // Append foreignObject with images inside
-    node.append("foreignObject")
-        .attr("width", 50)
-        .attr("height", 50)
-        .attr("x", -25)
-        .attr("y", -25)
-        .append("xhtml:div")
-        .style("width", "50px")
-        .style("height", "50px")
-        .style("border-radius", "50%")
-        .style("overflow", "hidden")
-        .style("cursor", "pointer")
-        .on("click", function(event, d) {
-            focusOnNode(d);
-            //showConnections(d.id);
-        })
-        .append("img")
-        .attr("src", d => `all_time_roster/${d.id ? d.id.replace(' ', '_') : 'Default'}.webp`)
-        .attr("onerror", "this.onerror=null;this.src='all_time_roster/Default.jpg';")
-        .style("width", "100%")
-        .style("height", "100%");
+        .enter()
+        .append('g')
+        .attr('class', 'chem-graph__node');
 
-    // Add a drag behavior.
+    node.append('circle')
+        .attr('class', 'chem-graph__node-ring')
+        .attr('r', avatarHalf + 3)
+        .attr('fill', '#fff')
+        .attr('stroke', '#228B22')
+        .attr('stroke-width', 2.25)
+        .attr('filter', 'url(#chem-node-shadow)');
+
+    node.append('foreignObject')
+        .attr('width', avatar)
+        .attr('height', avatar)
+        .attr('x', -avatarHalf)
+        .attr('y', -avatarHalf)
+        .append('xhtml:div')
+        .attr('class', 'chem-graph__avatar-wrap')
+        .append('img')
+        .attr('src', d => `all_time_roster/${d.id ? d.id.replace(/ /g, '_') : 'Default'}.webp`)
+        .attr('onerror', "this.onerror=null;this.src='all_time_roster/Default.jpg';")
+        .attr('alt', d => d.id);
+
+    /* Top transparent circle: clicks on <img> inside foreignObject often don’t bubble to the parent <g> */
+    function onNodeActivate(event, d) {
+        event.stopPropagation();
+        if (Date.now() < suppressNodeClickUntil) {
+            return;
+        }
+        focusOnNode(d);
+    }
+
+    node.append('circle')
+        .attr('class', 'chem-graph__node-hit')
+        .attr('r', avatarHalf + 4)
+        .attr('fill', 'transparent')
+        .attr('stroke', 'none')
+        .style('pointer-events', 'all')
+        .on('click', onNodeActivate);
+
     node.call(d3.drag()
-        .on("start", dragstarted)
-        .on("drag", dragged)
-        .on("end", dragended));
+        .clickDistance(6)
+        .on('start', dragstarted)
+        .on('drag', dragged)
+        .on('end', dragended));
 
-    const labels = svg.append("g")
-        .attr("class", "labels")
-        .selectAll("text")
+    const labels = viewport.append('g')
+        .attr('class', 'chem-graph__labels')
+        .selectAll('text')
         .data(nodes)
-        .enter().append("text")
-        .attr("class", "label")
-        .attr("dy", 40)
-        .text(d => d.id)
-        .attr("dx", function(d) {
-            const textLength = this.getComputedTextLength();
-            return -textLength / 2; // Center the label
-        });
+        .enter()
+        .append('text')
+        .attr('class', 'chem-graph__label')
+        .attr('dy', avatarHalf + 18)
+        .text(d => d.id);
 
-    simulation
-        .nodes(nodes)
-        .on("tick", ticked);
+    function curvedPath(d) {
+        const sx = d.source.x;
+        const sy = d.source.y;
+        const tx = d.target.x;
+        const ty = d.target.y;
+        const mx = (sx + tx) / 2;
+        const my = (sy + ty) / 2;
+        const dx = tx - sx;
+        const dy = ty - sy;
+        const len = Math.hypot(dx, dy) || 1;
+        const flip = ((d.source.index || 0) + (d.target.index || 0)) % 2 === 0 ? 1 : -1;
+        const curve = Math.min(72, len * 0.42) * flip;
+        const ox = (-dy / len) * curve;
+        const oy = (dx / len) * curve;
+        return `M${sx},${sy} Q${mx + ox},${my + oy} ${tx},${ty}`;
+    }
 
-    simulation.force("link")
-        .links(links);
+    function ticked() {
+        linkPath.attr('d', curvedPath);
 
-    // Reheat the simulation when drag starts, and fix the subject position.
+        node.attr('transform', d => `translate(${d.x},${d.y})`);
+
+        labels
+            .attr('x', d => d.x)
+            .attr('y', d => d.y)
+            .attr('dx', function() {
+                return -this.getComputedTextLength() / 2;
+            });
+    }
+
+    simulation.on('tick', () => {
+        ticked();
+        if (shouldCenterAndFit && !fitScheduled && simulation.alpha() < 0.06) {
+            fitScheduled = true;
+            window.requestAnimationFrame(() => {
+                centerAndFitGraph();
+            });
+        }
+    });
+
     function dragstarted(event) {
+        if (event.sourceEvent) {
+            event.sourceEvent.stopPropagation();
+        }
+        dragStartXY = { x: event.x, y: event.y };
         shouldCenterAndFit = false;
-        if (!event.active) simulation.alphaTarget(0.3).restart();
+        if (!event.active) {
+            simulation.alphaTarget(0.35).restart();
+        }
         event.subject.fx = event.subject.x;
         event.subject.fy = event.subject.y;
     }
 
-    // Update the subject (dragged node) position during drag.
     function dragged(event) {
         event.subject.fx = event.x;
         event.subject.fy = event.y;
     }
 
-    // Restore the target alpha so the simulation cools after dragging ends.
-    // Unfix the subject position now that it’s no longer being dragged.
     function dragended(event) {
-        if (!event.active) simulation.alphaTarget(0);
+        if (!event.active) {
+            simulation.alphaTarget(0);
+        }
         event.subject.fx = null;
         event.subject.fy = null;
-    }
-
-    function ticked() {
-        link
-            .attr("x1", d => d.source.x)
-            .attr("y1", d => d.source.y)
-            .attr("x2", d => d.target.x)
-            .attr("y2", d => d.target.y);
-
-        node
-            //.attr("x", d => d.x - 25)
-            //.attr("y", d => d.y - 25);
-            .attr("transform", d => `translate(${d.x},${d.y})`);
-
-        labels
-            .attr("x", d => d.x)
-            .attr("y", d => d.y);
+        if (dragStartXY) {
+            const moved = Math.hypot(event.x - dragStartXY.x, event.y - dragStartXY.y) > 6;
+            dragStartXY = null;
+            if (moved) {
+                suppressNodeClickUntil = Date.now() + 280;
+            }
+        }
     }
 
     let isTransitioning = false;
 
     function focusOnNode(node) {
-        if (isTransitioning) return;
-
+        if (isTransitioning) {
+            return;
+        }
         isTransitioning = true;
-        shouldCenterAndFit = false; // Disable centering and fitting
-
-        const scale = 2;
-        const x = window.innerWidth / 2.8 - node.x * scale;
-        const y = window.innerHeight / 6 - node.y * scale;
-        svg.transition()
-            .duration(750)
-            .call(zoom.transform, d3.zoomIdentity.translate(x, y).scale(scale))
-            .on("end", () => {
+        shouldCenterAndFit = false;
+        const scale = 2.15;
+        const tx = W / 2 - node.x * scale;
+        const ty = H / 2 - node.y * scale;
+        rootSvg.transition()
+            .duration(650)
+            .call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(scale))
+            .on('end', () => {
                 isTransitioning = false;
                 showConnections(node.id);
             });
-            //.attr("transform", `translate(${x}, ${y}) scale(${scale})`);
     }
 
-    // Center the graph on first load and fit nodes within the container
     function centerAndFitGraph() {
-        if(!shouldCenterAndFit) return;
-
-        const bounds = svg.node().getBBox();
-
-        const isMobile = window.innerWidth <= 768; // You can adjust the breakpoint as needed
-
-        // Calculate fullWidth based on device type
-        const fullWidth = isMobile ? window.innerWidth - 5 : (window.innerWidth - 100 ) * 0.75;
-        //console.log("fullWidth: ", fullWidth);
-        const fullHeight = (window.innerHeight);
-        //console.log("fullHeight: ", fullHeight);
-        const width = bounds.width;
-        //console.log("width: ", width);
-        const height = bounds.height;
-        //console.log("height: ", height);
-        const midX = bounds.x + (width / 2) + 20;
-        const midY = bounds.y + (height / 2) + 200;
-        const scale = Math.min(fullWidth / width, fullHeight / height) * 0.9; // Calculate scale to fit all nodes
-
-        const x = fullWidth / 2 - midX * scale;
-        //console.log("x: ", x);
-        const y = fullHeight / 2 - midY * scale;
-        //console.log("y: ", y);
-
-        svg.transition()
-            .duration(750)
-            .call(zoom.transform, d3.zoomIdentity.translate(x, y).scale(scale));
+        if (!shouldCenterAndFit) {
+            return;
+        }
+        const b = viewport.node().getBBox();
+        if (!b.width || !b.height) {
+            return;
+        }
+        const pad = 52;
+        const scale = Math.min((W - pad * 2) / b.width, (H - pad * 2) / b.height, 2.4) * 0.9;
+        const tx = W / 2 - (b.x + b.width / 2) * scale;
+        const ty = H / 2 - (b.y + b.height / 2) * scale;
+        rootSvg.transition()
+            .duration(700)
+            .call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
     }
 
-    // Call centerAndFitGraph after the simulation has stabilized
-    simulation.on("end", () => {
-        if (shouldCenterAndFit) {
-            centerAndFitGraph();
-        }
-    });
+    d3.select(graphHost).append('p')
+        .attr('class', 'chem-graph__hint')
+        .text('Drag to arrange · Scroll or pinch to zoom · Click a player for connections');
 
     function showConnections(player) {
         showChemistryModal(player);
@@ -1620,7 +1719,9 @@ function updateGraphForSeason(season) {
         headerText.appendChild(title);
         const sub = document.createElement('p');
         sub.className = 'sv-modal-card__subtitle';
-        sub.textContent = 'Goal and assist links for the selected chemistry season';
+        const chemSeason = chemistryFilter.value;
+        const seasonTitle = formatSeasonModalLabel(chemSeason);
+        sub.textContent = seasonTitle;
         headerText.appendChild(sub);
 
         header.appendChild(headerPhoto);
@@ -1699,8 +1800,12 @@ function updateGraphForSeason(season) {
 
     // Add event listener to update the graph when the season changes
     chemistryFilter.addEventListener('change', function() {
-        d3.select("#graph-container").select("svg").remove(); // Remove the existing graph
-        updateGraphForSeason(this.value); // Update the graph with the new season
+        const gc = document.getElementById('graph-container');
+        if (gc) {
+            d3.select(gc).selectAll('svg').remove();
+            d3.select(gc).selectAll('.chem-graph__hint, .chem-graph__empty').remove();
+        }
+        updateGraphForSeason(this.value);
         updateBestConnectionDisplay(this.value);
     });
     

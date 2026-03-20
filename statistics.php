@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Salsa Verde F.C. Statistics">
     <title>Salsa Verde Statistics</title>
     <link rel="stylesheet" href="styles.css">
@@ -104,8 +104,12 @@
 <body>
     <nav class="side-menu">
         <img src="images/salsa_verde_logo_tiny.webp" alt="Salsa Verde Soccer Team Logo" class="logo">
-        <div class="hamburger" onclick="toggleMenu()">&#9776;</div>
-        <div class="menu-items">
+        <button type="button" class="nav-menu-toggle" onclick="toggleMenu()" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open menu">
+            <span class="nav-menu-toggle__bar" aria-hidden="true"></span>
+            <span class="nav-menu-toggle__bar" aria-hidden="true"></span>
+            <span class="nav-menu-toggle__bar" aria-hidden="true"></span>
+        </button>
+        <div class="menu-items" id="primary-navigation">
             <a href="index.php">Home</a>
             <a href="index.php#about">About</a>
             <a href="index.php#schedule">Schedule</a>
@@ -200,7 +204,7 @@
                         <div id = "just-player-total-stats">
                             <table id="player-total-stats">
                                 <thead>
-                                    <tr cellspacing="1">
+                                    <tr>
                                         <th data-sort="player_name">Player Name <img src='images/sort_filter.png' alt='sort-filter'></img></th>
                                         <th data-sort="goal_contributions" title="Goal contributions (goals + assists)">Goal contrib.<img src='images/sort_filter.png' alt='sort-filter'></img></th>
                                         <th data-sort="goals">Goals<img src='images/sort_filter.png' alt='sort-filter'></img></th>
@@ -211,19 +215,17 @@
                                 <tbody>
 
                                 </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td id="label">Totals:</td>
+                                        <td id="total-goal-contributions">0</td>
+                                        <td id="total-goals">0</td>
+                                        <td id="total-assists">0</td>
+                                        <td id="total-yellow-cards">0</td>
+                                    </tr>
+                                </tfoot>
                             </table>
-                        </div>  
-                        <div id="team-totals-container">
-                            <table id="team-totals">
-                                <tr>
-                                    <td id="label">Totals:</td>
-                                    <td id="total-goal-contributions">0</td>
-                                    <td id="total-goals">0</td>
-                                    <td id="total-assists">0</td>
-                                    <td id="total-yellow-cards">0</td>
-                                </tr>
-                            </table>
-                    </div>  
+                        </div>
                 </div>
                
                 <!-- Canvas for all charts Chart -->
@@ -243,7 +245,7 @@
                 <h2 class="insight-card__title">Team connections</h2>
                 <h3 class="insight-card__subtitle">Busiest pair</h3>
                 <p id="best-connection-summary" class="insight-card__body" aria-live="polite"></p>
-                <h3 class="insight-card__subtitle">Most different teammates</h3>
+                <h3 class="insight-card__subtitle">Most teammates linked</h3>
                 <p id="most-unique-connections-summary" class="insight-card__body" aria-live="polite"></p>
             </div>
             <div id="chemistry-filter-container"  class="list-filter">

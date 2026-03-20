@@ -88,8 +88,12 @@ ini_set('display_errors', 1);
 <body class="admin-page">
     <nav class="side-menu">
         <img src="images/logo.png" alt="Salsa Verde Soccer Team Logo" class="logo">
-        <div class="hamburger" onclick="toggleMenu()">&#9776;</div>
-        <div class="menu-items">
+        <button type="button" class="nav-menu-toggle" onclick="toggleMenu()" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open menu">
+            <span class="nav-menu-toggle__bar" aria-hidden="true"></span>
+            <span class="nav-menu-toggle__bar" aria-hidden="true"></span>
+            <span class="nav-menu-toggle__bar" aria-hidden="true"></span>
+        </button>
+        <div class="menu-items" id="primary-navigation">
             <a href="index.php">Home</a>
             <a href="index.php#about">About</a>
             <a href="index.php#schedule">Schedule</a>
