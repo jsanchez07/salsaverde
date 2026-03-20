@@ -104,15 +104,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
     /*************************************** GAME DATA  *************************************/
     
-    //populate the opponent datalist
-    const opponentDatalist = document.getElementById('opponent');
-    const opponents = [...new Set(gamesData.map(game => game.opponent))].sort();
-
-    opponents.forEach(opponent => {
-        const option = document.createElement('option');
-        option.value = opponent;
-        opponentDatalist.appendChild(option);
-    });
+    // Opponent suggestions (past games + unique list)
+    const opponentDatalist = document.getElementById('opponent-datalist');
+    if (opponentDatalist) {
+        const opponents = [...new Set(gamesData.map(game => game.opponent).filter(Boolean))].sort();
+        opponents.forEach(opponent => {
+            const option = document.createElement('option');
+            option.value = opponent;
+            opponentDatalist.appendChild(option);
+        });
+    }
     
     
     //process the gameData object
@@ -139,29 +140,43 @@ document.addEventListener('DOMContentLoaded', function() {
     
    // Optionally, you can display the gamesStats data in the HTML table
    function displayGames(season) {
-        // Clear the existing table rows
         gamesTable.innerHTML = `
-            <tr>
+            <thead><tr>
                 <th>Date</th>
                 <th>Result</th>
                 <th>Our Score</th>
                 <th>Their Score</th>
                 <th>Opponent</th>
                 <th>Action</th>
-            </tr>
+            </tr></thead>
+            <tbody></tbody>
         `;
+        const gamesTbody = gamesTable.querySelector('tbody');
+
+        const labelFor = ['Date', 'Result', 'Our score', 'Their score', 'Opponent', 'Action'];
 
         for (const gameID in gamesStats) {
             if (season === 'all' || gamesStats[gameID].season === season) {
-                const row = gamesTable.insertRow();
-                //row.insertCell(0).textContent = gameID;
-                row.insertCell(0).textContent = formatDate(gamesStats[gameID].date);
-                row.insertCell(1).textContent = formatResult(gamesStats[gameID].result);
-                row.insertCell(2).textContent = gamesStats[gameID].our_score;
-                row.insertCell(3).textContent = gamesStats[gameID].their_score;
-                row.insertCell(4).textContent = gamesStats[gameID].opponent;
+                const row = gamesTbody.insertRow();
+                const c0 = row.insertCell(0);
+                c0.dataset.label = labelFor[0];
+                c0.textContent = formatDate(gamesStats[gameID].date);
+                const c1 = row.insertCell(1);
+                c1.dataset.label = labelFor[1];
+                c1.textContent = formatResult(gamesStats[gameID].result);
+                const c2 = row.insertCell(2);
+                c2.dataset.label = labelFor[2];
+                c2.textContent = gamesStats[gameID].our_score;
+                const c3 = row.insertCell(3);
+                c3.dataset.label = labelFor[3];
+                c3.textContent = gamesStats[gameID].their_score;
+                const c4 = row.insertCell(4);
+                c4.dataset.label = labelFor[4];
+                c4.textContent = gamesStats[gameID].opponent;
                 const actionCell = row.insertCell(5);
+                actionCell.dataset.label = labelFor[5];
                 const editButton = document.createElement('button');
+                editButton.type = 'button';
                 editButton.textContent = 'Edit';
                 editButton.classList.add('edit-button');
                 editButton.setAttribute('data-game-id', gameID);
@@ -174,10 +189,8 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
 
-        /***************** EDIT GAME MODAL INSIDE DISPLAYGAMES()  *****************/
         const editButtons = document.querySelectorAll('.edit-button');
         const modal = document.getElementById('edit-modal');
-        const closeModal = document.querySelector('.modal .close');
 
         editButtons.forEach(button => {
             button.addEventListener('click', function() {
@@ -222,16 +235,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 modal.style.display = 'block';
             });
         });
-        closeModal.addEventListener('click', function() {
-            modal.style.display = 'none';
-        });
 
+    }
+
+    const editGameModal = document.getElementById('edit-modal');
+    const editGameModalClose = editGameModal ? editGameModal.querySelector('.close') : null;
+    if (editGameModal && editGameModalClose) {
+        editGameModalClose.addEventListener('click', function() {
+            editGameModal.style.display = 'none';
+        });
         window.addEventListener('click', function(event) {
-            if (event.target == modal) {
-                modal.style.display = 'none';
+            if (event.target === editGameModal) {
+                editGameModal.style.display = 'none';
             }
         });
-
     }
 
     // Function to get the latest date from gamesStats
@@ -318,6 +335,27 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
+
+    const playerStatFilter = document.getElementById('player_stat_filter');
+    if (playerStatFilter && playerNameSelect) {
+        function filterPlayerSelectOptions() {
+            const q = playerStatFilter.value.trim().toLowerCase();
+            playerNameSelect.querySelectorAll('option').forEach(opt => {
+                if (opt.disabled && opt.value === '') {
+                    opt.hidden = false;
+                    return;
+                }
+                const text = (opt.textContent || '').toLowerCase();
+                opt.hidden = q.length > 0 && !text.includes(q);
+            });
+        }
+        playerStatFilter.addEventListener('input', filterPlayerSelectOptions);
+        playerStatFilter.addEventListener('search', function() {
+            if (this.value === '') {
+                filterPlayerSelectOptions();
+            }
+        });
+    }
 
     // Set stat_id before adding stats form submission
     const addPlayerForm = document.getElementById('add-player-stats');

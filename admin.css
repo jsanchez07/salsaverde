@@ -1,0 +1,490 @@
+/* Admin — mobile-first layout (loads after styles.css) */
+
+.admin-page main {
+    min-width: 0;
+}
+
+.admin-page #admin {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 0 1rem 2.5rem;
+    box-sizing: border-box;
+}
+
+@media (max-width: 1024px) {
+    .admin-page main {
+        padding-top: 72px;
+    }
+}
+
+/* Hero */
+.admin-page .admin-hero {
+    margin: 1rem 0 1.5rem;
+    padding: 1.25rem 1.35rem;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0f3d0f 0%, #1a6b1a 40%, #228b22 100%);
+    color: #fff;
+    text-align: center;
+    box-shadow: 0 8px 28px rgba(0, 60, 0, 0.2);
+}
+
+.admin-page .admin-hero h1 {
+    margin: 0;
+    font-size: clamp(1.65rem, 5vw, 2.1rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #fff;
+    text-transform: none;
+}
+
+.admin-page .admin-hero__tagline {
+    margin: 0.35rem 0 0;
+    font-size: 0.92rem;
+    opacity: 0.92;
+    font-weight: 500;
+}
+
+/* Section titles */
+.admin-page #add-game-stats-form-header,
+.admin-page #add-player-stats-form-header,
+.admin-page #games-list-header,
+.admin-page #manage-stats-list-header,
+.admin-page #manage-players-list-header {
+    margin: 2rem 0 0.75rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #145214;
+    letter-spacing: -0.02em;
+    text-align: left;
+    justify-content: flex-start;
+}
+
+.admin-page #add-game-stats-form-header:first-of-type,
+.admin-page #games-list-header {
+    margin-top: 0.5rem;
+}
+
+/* Card shells */
+.admin-page #add-game-form,
+.admin-page #add-player-stats-form,
+.admin-page #manage-stats-big-container,
+.admin-page #manage-players,
+.admin-page .admin-schedule-import {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 1.1rem 1.15rem 1.35rem;
+    margin-bottom: 0.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.admin-page #add-game-form form#add-game,
+.admin-page #add-player-stats-form form#add-player-stats {
+    width: 100%;
+    max-width: 100%;
+}
+
+.admin-page #add-game-form {
+    margin-bottom: 0;
+}
+
+.admin-page #add-game {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 0;
+}
+
+.admin-page #add-game label {
+    margin: 0.85rem 0 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #374151;
+    text-align: left;
+    align-self: stretch;
+}
+
+.admin-page #add-game label:first-of-type {
+    margin-top: 0;
+}
+
+.admin-page #add-game input[type="date"],
+.admin-page #add-game input[type="text"],
+.admin-page #add-game select {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    background: #fafafa;
+}
+
+.admin-page #add-game input:focus,
+.admin-page #add-game select:focus {
+    outline: 2px solid #228b22;
+    outline-offset: 1px;
+    background: #fff;
+}
+
+.admin-page #add-game-submit-container {
+    margin-top: 1.25rem;
+}
+
+.admin-page #add-game-submit,
+.admin-page #add-player-stats-submit {
+    width: 100%;
+    max-width: 100%;
+    min-height: 3rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border-radius: 12px;
+    border: none;
+    padding: 0.65rem 1.25rem;
+    box-shadow: 0 2px 8px rgba(34, 139, 34, 0.25);
+}
+
+/* Add stats form — stack on all breakpoints for touch */
+.admin-page #add-player-stats-form {
+    flex-direction: column;
+    align-items: stretch;
+    margin: 0;
+}
+
+.admin-page .add-player-stats-form-fields {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    margin: 0 0 1rem;
+    font-size: 1rem;
+}
+
+.admin-page .add-player-stats-form-fields label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #374151;
+    margin-top: 0.25rem;
+}
+
+.admin-page #add-player-stats select,
+.admin-page #add-player-stats input[type="number"] {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.65rem;
+    font-size: 1rem;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    background: #fafafa;
+}
+
+.admin-page .admin-combobox-filter {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.65rem;
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+}
+
+.admin-page .add-player-stats-form-fields--player .admin-combobox-filter {
+    margin-top: 0.25rem;
+}
+
+.admin-page #assisted-by-container,
+.admin-page #goalkeeper-saves-container {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    width: 100%;
+}
+
+.admin-page #add-player-stats-submit-container {
+    margin-top: 0.5rem;
+}
+
+/* Filters */
+.admin-page #games-filter-date-range-container,
+.admin-page #manage-stats-filter-game-container {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.admin-page #games-filter-date-range-container select,
+.admin-page #manage-stats-filter-game-container select {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.65rem;
+    font-size: 1rem;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    background: #fff;
+}
+
+/* Tables — desktop: wide min-width; mobile: stack games as cards (no sideways scroll) */
+.admin-page .games_table_container,
+.admin-page #manage-stats-list {
+    margin: 0 0 0.5rem;
+    padding: 0;
+    border-radius: 10px;
+}
+
+.admin-page #games_table,
+.admin-page #manage-stats-table {
+    width: 100%;
+    min-width: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border-collapse: collapse;
+}
+
+@media (min-width: 641px) {
+    .admin-page .games_table_container,
+    .admin-page #manage-stats-list {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .admin-page #games_table,
+    .admin-page #manage-stats-table {
+        min-width: 520px;
+    }
+}
+
+.admin-page #games_table th,
+.admin-page #manage-stats-table th {
+    padding: 0.55rem 0.45rem;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border: none;
+    border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.admin-page #games_table th:last-child,
+.admin-page #manage-stats-table th:last-child {
+    border-right: none;
+}
+
+.admin-page #games_table td,
+.admin-page #manage-stats-table td {
+    padding: 0.55rem 0.4rem;
+    font-size: 0.88rem;
+    border: none;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.admin-page #games_table tr:nth-child(odd),
+.admin-page #manage-stats-table tr:nth-child(odd) {
+    background-color: #f0fdf4;
+}
+
+.admin-page #games_table button,
+.admin-page #manage-stats-table input[type="submit"] {
+    min-height: 2.5rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    border-radius: 8px;
+}
+
+/* Manage players */
+.admin-page #manage-players-form {
+    align-items: stretch;
+    width: 100%;
+}
+
+.admin-page .manage-players-fields {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    margin: 0 0 1.1rem;
+    width: 100%;
+}
+
+.admin-page .manage-players-fields label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.admin-page .manage-players-fields input[type="text"],
+.admin-page .manage-players-fields select {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.65rem;
+    font-size: 1rem;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+}
+
+.admin-page .manage-players-fields input[type="submit"] {
+    width: 100%;
+    min-height: 2.75rem;
+    margin-top: 0.25rem;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+/* Schedule import */
+.admin-page .admin-schedule-import h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+    color: #145214;
+}
+
+.admin-page .admin-schedule-import__help {
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: #4b5563;
+}
+
+.admin-page .admin-schedule-import textarea {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-size: 0.88rem;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+}
+
+.admin-page .admin-schedule-import__row input[type="text"],
+.admin-page .admin-schedule-import__row input[type="number"],
+.admin-page .admin-schedule-import__row input[type="date"] {
+    width: 100%;
+    max-width: 20rem;
+    box-sizing: border-box;
+    min-height: 2.6rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    font-size: 1rem;
+}
+
+.admin-page .admin-schedule-import__submit {
+    width: 100%;
+    max-width: 100%;
+    min-height: 3rem;
+    margin-top: 0.5rem;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.02rem;
+}
+
+.admin-page .admin-schedule-flash {
+    margin: 1rem 0 0;
+    max-width: none;
+}
+
+@media (min-width: 640px) {
+    .admin-page #add-game-submit,
+    .admin-page #add-player-stats-submit {
+        width: auto;
+        min-width: 12rem;
+    }
+
+    .admin-page .manage-players-fields {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+
+    .admin-page .manage-players-fields input[type="text"],
+    .admin-page .manage-players-fields select {
+        flex: 1;
+        min-width: 12rem;
+    }
+
+    .admin-page .manage-players-fields input[type="submit"] {
+        width: auto;
+    }
+}
+
+/* Games list: card rows on phones — no horizontal scroll */
+@media (max-width: 640px) {
+    .admin-page .games_table_container {
+        overflow-x: visible;
+    }
+
+    .admin-page #games_table {
+        display: block;
+        width: 100%;
+        border: none;
+        background: transparent;
+    }
+
+    .admin-page #games_table thead {
+        display: none;
+    }
+
+    .admin-page #games_table tbody {
+        display: block;
+    }
+
+    .admin-page #games_table tbody tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.2rem 0.75rem;
+        padding: 0.85rem 0.9rem;
+        margin-bottom: 0.7rem;
+        background: #f8fdf8;
+        border: 1px solid #dcfce7;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .admin-page #games_table tbody td {
+        display: block;
+        padding: 0.2rem 0;
+        text-align: left !important;
+        border: none !important;
+        font-size: 0.95rem;
+        vertical-align: top;
+    }
+
+    .admin-page #games_table tbody td::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.62rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin-bottom: 0.12rem;
+    }
+
+    .admin-page #games_table tbody td:last-child {
+        grid-column: 1 / -1;
+        padding-top: 0.35rem;
+    }
+
+    .admin-page #games_table tbody td:last-child .edit-button {
+        width: 100%;
+        min-height: 2.75rem;
+        font-size: 1rem;
+        font-weight: 700;
+        border-radius: 10px;
+    }
+
+    .admin-page #manage-stats-list {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}

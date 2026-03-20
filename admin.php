@@ -6,10 +6,11 @@ ini_set('display_errors', 1);
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=0.87">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Admin - Salsa Verde Soccer Team</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="others.css">
+    <link rel="stylesheet" href="admin.css">
     <script src="scripts.js" defer></script>
     <script src="admin.js" defer></script>
 
@@ -45,16 +46,16 @@ ini_set('display_errors', 1);
     ORDER BY season DESC";
     $seasonsResult = mysqli_query($con, $seasonsQuery);
 
-    $statsAllQuery =    "SELECT g.stat_id, g.player_name, g.game_id, g.date, g.type_of_stat, t.player_name AS assist_player_name
+    $statsAllQuery =    "SELECT g.stat_id, g.player_name, g.game_id, g.date, g.type_of_stat, g.entered_at, t.player_name AS assist_player_name
     FROM (
-        SELECT stats.stat_id, players.player_name, stats.game_id, games.date, stats.type_of_stat, stats.assisted_by_player_id
+        SELECT stats.stat_id, players.player_name, stats.game_id, games.date, stats.type_of_stat, stats.assisted_by_player_id, stats.entered_at
         FROM stats 
         LEFT OUTER JOIN players ON (players.player_id = stats.player_id) 
         LEFT OUTER JOIN games ON (stats.game_id = games.game_id)
         )
         AS g
     LEFT OUTER JOIN players AS t ON g.assisted_by_player_id = t.player_id
-    ORDER BY g.type_of_stat, g.date DESC";
+    ORDER BY g.date DESC, g.game_id ASC, g.entered_at IS NULL, g.entered_at ASC, g.stat_id ASC";
 
     $statsAllResult = mysqli_query($con, $statsAllQuery);
 
@@ -84,14 +85,14 @@ ini_set('display_errors', 1);
     console.log('gamesData: ', gamesData);
 </script>
 </head>
-<body>
+<body class="admin-page">
     <nav class="side-menu">
         <img src="images/logo.png" alt="Salsa Verde Soccer Team Logo" class="logo">
         <div class="hamburger" onclick="toggleMenu()">&#9776;</div>
         <div class="menu-items">
-            <a href="index.html">Home</a>
-            <a href="index.html#about">About</a>
-            <a href="index.html#schedule">Schedule</a>
+            <a href="index.php">Home</a>
+            <a href="index.php#about">About</a>
+            <a href="index.php#schedule">Schedule</a>
             <a href="gallery.html">Gallery</a>
             <a href="standings.html">Standings</a>
             <a href="roster.html">Roster</a>
@@ -101,8 +102,9 @@ ini_set('display_errors', 1);
     </nav>
     <main>
         <section id="admin">
-            <div class="section-header">
-                <h1>ADMIN</h1>
+            <div class="section-header admin-hero">
+                <h1>Admin</h1>
+                <p class="admin-hero__tagline">Games, stats & roster</p>
             </div>
             <div id="add-game-stats-form-header">
                 <h1>Add a Game</h1>
@@ -137,11 +139,9 @@ ini_set('display_errors', 1);
                         <option value="3">East Metropolitan Park</option>
                     </select>
 
-                    <label for="opponent">Opponent:</label>
-                    <input list="opponent" name="opponent" required>
-                        <datalist id="opponent">
-                           
-                        </datalist>
+                    <label for="game_opponent_input">Opponent:</label>
+                    <input type="text" id="game_opponent_input" name="opponent" list="opponent-datalist" autocomplete="off" placeholder="Type or pick a team" required>
+                        <datalist id="opponent-datalist"></datalist>
 
                     <div id="add-game-submit-container">
                         <input id="add-game-submit" type="submit" value="Submit">
@@ -219,8 +219,9 @@ ini_set('display_errors', 1);
                             ?>
                         </select>
                     </div>
-                    <div class="add-player-stats-form-fields">
-                        <label for="player_stat">Player Name: </label>
+                    <div class="add-player-stats-form-fields add-player-stats-form-fields--player">
+                        <label for="player_stat">Player</label>
+                        <input type="search" id="player_stat_filter" class="admin-combobox-filter" autocomplete="off" placeholder="Type to filter the list…" aria-label="Filter players by name" title="Narrows the dropdown; pick from the list below">
                         <select id="player_stat" name="player_stat" required>
                             <option value="" selected disabled>Select a player</option>
                             <?php
@@ -366,6 +367,50 @@ ini_set('display_errors', 1);
             
             </div>
         </div>
+            <div id="admin-schedule-import" class="admin-schedule-import">
+                <h2>Import schedule (paste)</h2>
+                <p class="admin-schedule-import__help">Copy the league schedule table from the site (tabs preserved). Paste the <strong>whole season</strong> once — we keep future kickoffs and show the <strong>next</strong> game on the home/stats preview until that time passes. Re-pasting replaces the saved list.</p>
+                <form action="import_schedule_paste.php" method="post" class="admin-schedule-import__form">
+                    <label for="schedule_paste">Schedule text</label>
+                    <textarea id="schedule_paste" name="schedule_paste" rows="12" cols="80" placeholder="Tabbed rows: Time, Home, Result, Visitor, … with Week N - Saturday, February 14 lines between weeks. Or one line per game: 03/22/2025 10:00 AM Salsa Verde vs Opponent FC"></textarea>
+                    <div class="admin-schedule-import__row">
+                        <label for="our_team">Our team (for table paste — picks the other club as opponent):</label>
+                        <input type="text" id="our_team" name="our_team" value="Salsa Verde" size="32">
+                    </div>
+                    <div class="admin-schedule-import__row">
+                        <label for="schedule_base_year">Season year (optional):</label>
+                        <input type="number" id="schedule_base_year" name="schedule_base_year" min="2000" max="2100" step="1" placeholder="e.g. 2026" size="8">
+                        <span class="admin-schedule-import__hint">Used for <code>Week … February 14</code> lines that have no year.</span>
+                    </div>
+                    <div class="admin-schedule-import__row">
+                        <label for="schedule_first_block_date">First block date (optional):</label>
+                        <input type="date" id="schedule_first_block_date" name="schedule_first_block_date">
+                        <span class="admin-schedule-import__hint">If the first game rows appear <em>above</em> the first <code>Week N - …</code> line, set that Saturday’s date here.</span>
+                    </div>
+                    <div class="admin-schedule-import__row">
+                        <label>
+                            <input type="checkbox" name="all_lines" value="1" id="all_lines">
+                            Parse <strong>all</strong> table rows (ignore “line must mention our team” — still uses Home/Visitor + team name above to find the opponent)
+                        </label>
+                    </div>
+                    <button type="submit" class="admin-schedule-import__submit">Parse and save</button>
+                </form>
+            <?php
+            if (!empty($_GET['schedule_import'])) {
+                $si = $_GET['schedule_import'];
+                $cnt = isset($_GET['count']) ? (int) $_GET['count'] : 0;
+                if ($si === 'ok') {
+                    echo '<p class="admin-schedule-flash admin-schedule-flash--ok">Saved <strong>' . $cnt . '</strong> game(s). The next upcoming match on the home page will use this list until that kickoff passes.</p>';
+                } elseif ($si === 'empty') {
+                    echo '<p class="admin-schedule-flash admin-schedule-flash--err">Paste was empty.</p>';
+                } elseif ($si === 'no_rows') {
+                    echo '<p class="admin-schedule-flash admin-schedule-flash--err">No games could be parsed. For <strong>table paste</strong>, use tab-separated rows with <strong>Week … Month D</strong> lines. If the first rows are above the first Week line, set <strong>First block date</strong>. Or paste one line per game with a date and <strong>vs Opponent</strong>.</p>';
+                } elseif ($si === 'write_fail') {
+                    echo '<p class="admin-schedule-flash admin-schedule-flash--err">Could not save the schedule file. Check that the <code>data</code> folder is writable on the server.</p>';
+                }
+            }
+            ?>
+            </div>
         <!----------------------------- Modal ------------------------------------------>
         <div id="edit-modal" class="modal" style="display:none">
             <div class="modal-content">

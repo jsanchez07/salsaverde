@@ -17,9 +17,11 @@
     //echo "the errors are turned on <br />";
     
     require('dbConfig.php');
-  
+    require_once __DIR__ . '/opponent_h2h.php';
+
     $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
-    if(!$con){
+    $nextMatchH2h = null;
+    if (!$con) {
         echo("Failed to connect to the database");
     }
 
@@ -42,16 +44,16 @@
     $numPlayers = mysqli_num_rows($playersResult);
 
     //ALL stats Query
-    $statsAllQuery =    "SELECT g.stat_id, g.player_name, g.game_id, g.date, g.type_of_stat, t.player_name AS assist_player_name
+    $statsAllQuery =    "SELECT g.stat_id, g.player_name, g.game_id, g.date, g.type_of_stat, g.entered_at, t.player_name AS assist_player_name
                                 FROM (
-                                    SELECT stats.stat_id, players.player_name, games.date, games.game_id, stats.type_of_stat, stats.assisted_by_player_id
+                                    SELECT stats.stat_id, players.player_name, games.date, games.game_id, stats.type_of_stat, stats.assisted_by_player_id, stats.entered_at
                                     FROM stats 
                                     LEFT OUTER JOIN players ON (players.player_id = stats.player_id) 
                                     LEFT OUTER JOIN games ON (stats.game_id = games.game_id)
                                     )
                                     AS g
                                 LEFT OUTER JOIN players AS t ON g.assisted_by_player_id = t.player_id
-                                ORDER BY g.date";
+                                ORDER BY g.date ASC, g.game_id ASC, g.entered_at IS NULL, g.entered_at ASC, g.stat_id ASC";
     $statsAllResult = mysqli_query($con, $statsAllQuery);
 
     //Put games data into an array
@@ -69,6 +71,10 @@
     // Convert the results into a JSON object
     $statsJson = json_encode($statsData);
     $gamesJson = json_encode($gamesData);
+
+    if ($con) {
+        $nextMatchH2h = get_next_match_h2h($con);
+    }
 
     // Function to check if there are games in a given season
     function hasGamesInSeason($year, $season) {
@@ -100,9 +106,9 @@
         <img src="images/salsa_verde_logo_tiny.webp" alt="Salsa Verde Soccer Team Logo" class="logo">
         <div class="hamburger" onclick="toggleMenu()">&#9776;</div>
         <div class="menu-items">
-            <a href="index.html">Home</a>
-            <a href="index.html#about">About</a>
-            <a href="index.html#schedule">Schedule</a>
+            <a href="index.php">Home</a>
+            <a href="index.php#about">About</a>
+            <a href="index.php#schedule">Schedule</a>
             <a href="gallery.html">Gallery</a>
             <a href="standings.html">Standings</a>
             <a href="roster.html">Roster</a>
@@ -114,6 +120,13 @@
         <section id="statistics">
             <div class="section-header">
             <h1>STATS</h1>
+            </div>
+
+            <div class="match-insights" id="match-insights">
+                <?php echo render_next_match_insight_html($nextMatchH2h); ?>
+                <?php if ($nextMatchH2h === null) { ?>
+                <p class="match-insights__empty"><strong>Next match</strong> — When your upcoming game is on the schedule, a preview will show here with past results against that opponent.</p>
+                <?php } ?>
             </div>
 
             <div id="games-filter-container"  class="list-filter">
@@ -189,7 +202,7 @@
                                 <thead>
                                     <tr cellspacing="1">
                                         <th data-sort="player_name">Player Name <img src='images/sort_filter.png' alt='sort-filter'></img></th>
-                                        <th data-sort="goal_contributions">Goal Contr.<img src='images/sort_filter.png' alt='sort-filter'></img></th>
+                                        <th data-sort="goal_contributions" title="Goal contributions (goals + assists)">Goal contrib.<img src='images/sort_filter.png' alt='sort-filter'></img></th>
                                         <th data-sort="goals">Goals<img src='images/sort_filter.png' alt='sort-filter'></img></th>
                                         <th data-sort="assists">Assists<img src='images/sort_filter.png' alt='sort-filter'></img></th>
                                         <th data-sort="yellow_cards">Yellow Cards<img src='images/sort_filter.png' alt='sort-filter'></img></th>
@@ -225,6 +238,13 @@
                     <div id="yellow-card-chart-container" class="chart-container">
                         <canvas id="player-yellow-cards-chart"></canvas>
                 </div>
+            </div>
+            <div id="best-connection-card" class="insight-card insight-card--chemistry">
+                <h2 class="insight-card__title">Team connections</h2>
+                <h3 class="insight-card__subtitle">Busiest pair</h3>
+                <p id="best-connection-summary" class="insight-card__body" aria-live="polite"></p>
+                <h3 class="insight-card__subtitle">Most different teammates</h3>
+                <p id="most-unique-connections-summary" class="insight-card__body" aria-live="polite"></p>
             </div>
             <div id="chemistry-filter-container"  class="list-filter">
                 <label for="chemistry-filter">Team Chemistry</label>

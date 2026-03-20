@@ -1,3 +1,19 @@
+/** Chart colors aligned with site greens (nav #228B22, #006400, #004d00) */
+const CHART = {
+    forest: '#228B22',
+    darkGreen: '#006400',
+    deep: '#004d00',
+    /** Line chart: outcome vs goals (visually distinct) */
+    lineResult: '#b45309',
+    lineResultFill: 'rgba(180, 83, 9, 0.14)',
+    lineGoals: '#0e7490',
+    lineGoalsFill: 'rgba(14, 116, 144, 0.14)',
+    pieSlices(n) {
+        const greens = ['#0d4d0d', '#145214', '#1a6b1a', '#1f7a1f', '#228B22', '#2d962d', '#38a338', '#43a047', '#56b756', '#6ec578', '#8fd49a', '#b2e3b8', '#d4f0d8'];
+        return Array.from({ length: n }, (_, i) => greens[i % greens.length]);
+    }
+};
+
 document.addEventListener('DOMContentLoaded', function() {
     const playerStats = {};
     const gamesStats = {};
@@ -407,43 +423,95 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    //Best connection
-    const assistCounts = {};
-
-statsData.forEach(stat => {
-    const playerName = stat.player_name;
-    const assistPlayerName = stat.assist_player_name;
-
-    if (assistPlayerName) {
-        // Create a consistent key for both directions
-        const key = [playerName, assistPlayerName].sort().join(' <--> ');
-        if (!assistCounts[key]) {
-            assistCounts[key] = 0;
+    function getBestAssistPairForSeason(season) {
+        const rows = season === 'all'
+            ? statsData
+            : statsData.filter(stat => getSeason(stat.date) === season);
+        const pairCounts = new Map();
+        rows.forEach(stat => {
+            const assist = stat.assist_player_name;
+            if (!assist) return;
+            const scorer = stat.player_name;
+            const first = scorer < assist ? scorer : assist;
+            const second = scorer < assist ? assist : scorer;
+            const key = `${first}\0${second}`;
+            pairCounts.set(key, (pairCounts.get(key) || 0) + 1);
+        });
+        let bestKey = null;
+        let bestCount = 0;
+        pairCounts.forEach((count, key) => {
+            if (count > bestCount) {
+                bestCount = count;
+                bestKey = key;
+            }
+        });
+        if (!bestKey || bestCount === 0) {
+            return null;
         }
-        assistCounts[key]++;
+        const [p1, p2] = bestKey.split('\0');
+        return { player1: p1, player2: p2, count: bestCount };
     }
-});
 
-// Find the best connection
-let bestConnection = null;
-let maxAssists = 0;
-
-for (const key in assistCounts) {
-    if (assistCounts[key] > maxAssists) {
-        maxAssists = assistCounts[key];
-        bestConnection = key;
+    function getMostDiverseConnectorForSeason(season) {
+        const rows = season === 'all'
+            ? statsData
+            : statsData.filter(stat => getSeason(stat.date) === season);
+        const partners = new Map();
+        rows.forEach(stat => {
+            const assist = stat.assist_player_name;
+            if (!assist) return;
+            const scorer = stat.player_name;
+            if (!partners.has(scorer)) partners.set(scorer, new Set());
+            if (!partners.has(assist)) partners.set(assist, new Set());
+            partners.get(scorer).add(assist);
+            partners.get(assist).add(scorer);
+        });
+        let bestPlayer = null;
+        let bestCount = 0;
+        partners.forEach((set, player) => {
+            if (set.size > bestCount) {
+                bestCount = set.size;
+                bestPlayer = player;
+            }
+        });
+        return bestPlayer !== null ? { player: bestPlayer, uniqueCount: bestCount } : null;
     }
-}
 
-    console.log("Best Connection: ", bestConnection, " with ", maxAssists, " connections");
+    function updateBestConnectionDisplay(season) {
+        const el = document.getElementById('best-connection-summary');
+        if (!el) return;
+        const best = getBestAssistPairForSeason(season);
+        if (!best) {
+            el.textContent = 'No goal + assist pairs in this season selection.';
+        } else {
+            el.textContent = '';
+            const s1 = document.createElement('strong');
+            s1.textContent = best.player1;
+            el.appendChild(s1);
+            el.appendChild(document.createTextNode(' \u2194 '));
+            const s2 = document.createElement('strong');
+            s2.textContent = best.player2;
+            el.appendChild(s2);
+            el.appendChild(document.createTextNode(
+                ` — ${best.count} linked goal${best.count === 1 ? '' : 's'}`
+            ));
+        }
 
-    
-                        
-     // Example of how to display the best connection in the HTML
-     const parentForBestConnection = document.getElementById('best-connection-container');
-     const bestConnectionElement = document.createElement('div');
-     //bestConnectionElement.textContent = `Best Connection: ${bestConnection} with ${maxAssists} assists`;
-     //parentForBestConnection.appendChild(bestConnectionElement);
+        const diverseEl = document.getElementById('most-unique-connections-summary');
+        if (!diverseEl) return;
+        const diverse = getMostDiverseConnectorForSeason(season);
+        if (!diverse) {
+            diverseEl.textContent = 'No assist links in this season selection.';
+            return;
+        }
+        diverseEl.textContent = '';
+        const name = document.createElement('strong');
+        name.textContent = diverse.player;
+        diverseEl.appendChild(name);
+        diverseEl.appendChild(document.createTextNode(
+            ` — ${diverse.uniqueCount} different teammate${diverse.uniqueCount === 1 ? '' : 's'}`
+        ));
+    }
 
     // Event listener for season filter
     seasonFilter.addEventListener('change', function() {
@@ -458,230 +526,209 @@ for (const key in assistCounts) {
 
     /***************** GAME STATS MODAL ********************/
     function showGameStatsModal(gameID) {
-        const modal = document.getElementById('gameStatsModal');
-        const modalContent = modal.querySelector('.modal-content');
+        const gameModal = document.getElementById('gameStatsModal');
+        const modalContent = gameModal.querySelector('.modal-content');
+        const game = gamesStats[gameID];
+        if (!game) {
+            return;
+        }
 
-        // Clear previous content
         modalContent.innerHTML = '';
 
-        const closeBtn = document.createElement('span');
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
         closeBtn.classList.add('close');
+        closeBtn.setAttribute('aria-label', 'Close');
         closeBtn.innerHTML = '&times;';
         closeBtn.addEventListener('click', function() {
+            gameModal.style.display = 'none';
+        });
+        modalContent.appendChild(closeBtn);
+
+        const card = document.createElement('div');
+        card.className = 'sv-modal-card';
+        const header = document.createElement('div');
+        header.className = 'sv-modal-card__header';
+        const titleEl = document.createElement('h2');
+        titleEl.textContent = `${formatDate(game.date)} · ${formatTime(game.date)}`;
+        header.appendChild(titleEl);
+        const subEl = document.createElement('p');
+        subEl.className = 'sv-modal-card__subtitle';
+        subEl.textContent = `vs ${game.opponent} · ${game.our_score}–${game.their_score} (${formatResult(game.result)})`;
+        header.appendChild(subEl);
+        card.appendChild(header);
+
+        const body = document.createElement('div');
+        body.className = 'sv-modal-card__body';
+
+        const gameDataArray = statsData.filter(stat => stat.game_id === gameID || stat.id === gameID).slice().sort((a, b) => {
+            const ea = a.entered_at || '';
+            const eb = b.entered_at || '';
+            if (ea !== eb) {
+                return ea.localeCompare(eb);
+            }
+            return String(a.stat_id || '').localeCompare(String(b.stat_id || ''));
+        });
+
+        if (gameDataArray.length === 0) {
+            const noStatsMessage = document.createElement('p');
+            noStatsMessage.className = 'sv-modal-card__empty';
+            noStatsMessage.textContent = 'No stats recorded for this match.';
+            body.appendChild(noStatsMessage);
+        } else {
+            const gameStatsTable = document.createElement('table');
+            gameStatsTable.className = 'sv-data-table';
+            gameStatsTable.id = 'game-stats-table';
+
+            const thead = gameStatsTable.createTHead();
+            const headerRow = thead.insertRow();
+            ['Stat', 'Player', 'Assisted by'].forEach(text => {
+                const th = document.createElement('th');
+                th.textContent = text;
+                headerRow.appendChild(th);
+            });
+
+            const tbody = gameStatsTable.createTBody();
+            gameDataArray.forEach(gameData => {
+                let statTypeText = '';
+                switch (gameData.type_of_stat) {
+                    case '1': statTypeText = 'Goal'; break;
+                    case '2': statTypeText = 'Penalty'; break;
+                    case '3': statTypeText = 'Yellow card'; break;
+                    case '4': statTypeText = 'Red card'; break;
+                    case '5': statTypeText = 'Save'; break;
+                    default: statTypeText = 'Unknown';
+                }
+                const row = tbody.insertRow();
+                row.insertCell(0).textContent = statTypeText;
+                row.insertCell(1).textContent = gameData.player_name;
+                row.insertCell(2).textContent = gameData.type_of_stat === '5'
+                    ? '—'
+                    : (gameData.assist_player_name || '—');
+            });
+            body.appendChild(gameStatsTable);
+        }
+
+        card.appendChild(body);
+        modalContent.appendChild(card);
+
+        gameModal.onclick = function(e) {
+            if (e.target === gameModal) {
+                gameModal.style.display = 'none';
+            }
+        };
+
+        gameModal.style.display = 'flex';
+    }
+    function formatSeasonModalLabel(season) {
+        if (season === 'all') return 'All time';
+        const parts = season.split('-');
+        if (parts.length < 2) return season;
+        const name = parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
+        return `${name} ${parts[1]}`;
+    }
+
+    /**************** INDIVIDUAL MODAL (Atlas layout only) ********************/
+    function showIndividualModal(label) {
+        const seasonFilterEl = document.getElementById('season-filter');
+        const selectedSeason = seasonFilterEl.value;
+
+        let playerStatsData;
+        if (selectedSeason === 'all') {
+            playerStatsData = playerStats[label];
+        } else {
+            playerStatsData = playerStats[label]?.seasons[selectedSeason];
+        }
+
+        if (!playerStatsData) {
+            console.log('No stats found for player: ', label);
+            return;
+        }
+
+        let g;
+        let a;
+        let y;
+        let r;
+        if (selectedSeason === 'all') {
+            g = playerStatsData.total_goals;
+            a = playerStatsData.total_assists;
+            y = playerStatsData.total_yellow_cards;
+            r = playerStatsData.total_red_cards;
+        } else {
+            g = playerStatsData.goals ?? 0;
+            a = playerStatsData.assists ?? 0;
+            y = playerStatsData.yellow_cards ?? 0;
+            r = playerStatsData.red_cards ?? 0;
+        }
+        const gc = g + a;
+
+        const modalContent = modal.querySelector('.modal-content');
+        modalContent.innerHTML = '';
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.classList.add('close');
+        closeBtn.setAttribute('aria-label', 'Close');
+        closeBtn.innerHTML = '&times;';
+        closeBtn.addEventListener('click', function() {
+            modal.classList.remove('individual-modal--atlas');
             modal.style.display = 'none';
         });
         modalContent.appendChild(closeBtn);
 
-        // Add game stats to the modal content
-        const game = gamesStats[gameID];
-        const gameDataArray = statsData.filter(stat => stat.game_id === gameID || stat.id === gameID); // Find all matching game data
+        const labelImg = label.replace(/ /g, '_');
+        const photoSrc = `all_time_roster/${labelImg}.webp`;
+        const seasonLabel = formatSeasonModalLabel(selectedSeason);
 
-        const isMobile = window.innerWidth <= 1024;
-        if (isMobile) {
-            const gameTitle = document.createElement('h2');
-            gameTitle.textContent = `${formatDate(game.date)} at ${formatTime(game.date)}`;
-            const gameOpponent = document.createElement('h2');
-            gameOpponent.textContent = `vs ${game.opponent}`;
-            modalContent.appendChild(gameTitle);
-            modalContent.appendChild(gameOpponent);
-        }
-        else {
-        const gameTitle = document.createElement('h2');
-        gameTitle.textContent = `${formatDate(game.date)} at ${formatTime(game.date)} vs ${game.opponent}`;
-        modalContent.appendChild(gameTitle);
-        }
+        const card = document.createElement('div');
+        card.className = 'player-modal-card player-modal-card--atlas';
+        const hero = document.createElement('div');
+        hero.className = 'player-modal-atlas__hero player-modal-atlas__hero--fit';
+        const heroImg = document.createElement('img');
+        heroImg.className = 'player-modal-atlas__hero-img player-modal-atlas__hero-img--contain';
+        heroImg.src = photoSrc;
+        heroImg.alt = '';
+        heroImg.onerror = function() {
+            this.src = 'all_time_roster/Default.jpg';
+        };
+        hero.appendChild(heroImg);
+        const overlay = document.createElement('div');
+        overlay.className = 'player-modal-atlas__hero-overlay';
+        const atlasTitle = document.createElement('h2');
+        atlasTitle.textContent = label;
+        overlay.appendChild(atlasTitle);
+        const atlasSeason = document.createElement('p');
+        atlasSeason.className = 'player-modal-atlas__season';
+        atlasSeason.textContent = seasonLabel;
+        overlay.appendChild(atlasSeason);
+        hero.appendChild(overlay);
+        card.appendChild(hero);
 
-        if (gameDataArray.length === 0) {
-            const noStatsMessage = document.createElement('p');
-            noStatsMessage.textContent = 'No stats available';
-            modalContent.appendChild(noStatsMessage);
-        } 
-        else {
-            const gameStatsTable = document.createElement('table');
-            gameStatsTable.id = 'game-stats-table';
-            modalContent.appendChild(gameStatsTable);
+        const ul = document.createElement('ul');
+        ul.className = 'player-modal-atlas__stats';
+        [
+            [g, 'Goals'],
+            [a, 'Assists'],
+            [gc, 'Goal contributions'],
+            [y, 'Yellow'],
+            [r, 'Red']
+        ].forEach(([val, lab]) => {
+            const li = document.createElement('li');
+            const sp = document.createElement('span');
+            sp.textContent = lab;
+            const strong = document.createElement('strong');
+            strong.textContent = String(val);
+            li.appendChild(sp);
+            li.appendChild(strong);
+            ul.appendChild(li);
+        });
+        card.appendChild(ul);
 
-            const thead = gameStatsTable.createTHead();
-            const headerRow = thead.insertRow();
-            headerRow.insertCell(0).outerHTML = '<th>Type of Stat</th>';
-            headerRow.insertCell(1).outerHTML = '<th>Player Name</th>';
-            headerRow.insertCell(2).outerHTML = '<th>Assisted By</th>';
+        modalContent.appendChild(card);
 
+        modal.classList.add('individual-modal--atlas');
 
-            const tbody = gameStatsTable.createTBody();
-            gameDataArray.forEach(gameData => {
-               
-                let statTypeText = '';
-            switch (gameData.type_of_stat) {
-                case "1":
-                    statTypeText = 'Goal';
-                    break;
-                case "2":
-                    statTypeText = 'Penalty Kick';
-                    break;
-                case "3":
-                    statTypeText = 'Yellow Card';
-                    break;
-                case "4":
-                    statTypeText = 'Red Card';
-                    break;
-                case "5":
-                    statTypeText = 'Save';
-                    break;
-                default:
-                    statTypeText = 'Unknown';
-            }
-                if(gameData.type_of_stat != "5") {
-                const row = tbody.insertRow();
-                row.insertCell(0).textContent = statTypeText;
-                row.insertCell(1).textContent = gameData.player_name; 
-                row.insertCell(2).textContent = gameData.assist_player_name || 'N/A';
-                }
-            });
-
-            // Aggregate saves by player
-            const savesData = {};
-            gameDataArray.forEach(gameData => {
-                if (gameData.type_of_stat === "5") {
-                    if (!savesData[gameData.player_name]) {
-                        savesData[gameData.player_name] = 0;
-                    }
-                    savesData[gameData.player_name]++;
-                }
-            });
-            // Create a separate table for saves
-            const savesDataArray = Object.keys(savesData).map(playerName => ({
-                player_name: playerName,
-                saves: savesData[playerName]
-            }));
-    
-            if (savesDataArray.length > 0) {
-                const savesTable = document.createElement('table');
-                savesTable.id = 'saves-table';
-                modalContent.appendChild(savesTable);
-    
-                const savesTbody = savesTable.createTBody();
-                savesDataArray.forEach(saveData => {
-                    const row = savesTbody.insertRow();
-                    row.insertCell(0).textContent = 'Saves: ';
-                    row.insertCell(1).textContent = saveData.saves+" - ";
-                    row.insertCell(2).textContent = saveData.player_name;
-                });
-            }
-        }
-
-        // Show the modal
         modal.style.display = 'flex';
-    }
-    /**************** INDIVIDUAL MODAL ********************/
-    function showIndividualModal(label){
-    
-        // Get the selected season from the season-filter
-        const seasonFilter = document.getElementById('season-filter');
-        const selectedSeason = seasonFilter.value;
-
-        // Get the player's stats from playerStats for the selected season
-        let playerStatsData;
-
-        if (selectedSeason === 'all') {
-            playerStatsData = playerStats[label];
-        } else {
-            playerStatsData = playerStats[label].seasons[selectedSeason];
-        }
-
-        if (playerStatsData) {
-            
-            const modalContent = modal.querySelector('.modal-content');
-            
-            // Clear previous content
-            modalContent.innerHTML = '';
-
-            const closeBtn = document.createElement('span');
-            closeBtn.classList.add('close');
-            closeBtn.innerHTML = '&times;';
-            closeBtn.addEventListener('click', function() {
-                modal.style.display = 'none';
-            }
-            );
-            modalContent.appendChild(closeBtn);
-
-            // Add player stats to the modal content
-            const playerName = document.createElement('h2');
-            playerName.textContent = label;
-            modalContent.appendChild(playerName);
-
-            const infoContainer = document.createElement('div');
-            infoContainer.classList.add('modal-player-info');
-            modalContent.appendChild(infoContainer);
-
-            const image = document.createElement('img');
-            labelImg = label.replace(' ', '_');
-            image.src = `all_time_roster/${labelImg}.webp`;
-            image.onerror = function() {
-                this.src = 'all_time_roster/Default.jpg';
-            };
-            infoContainer.appendChild(image);
-
-            const pContainer = document.createElement('div');
-            pContainer.classList.add('modal-player-stats');
-            infoContainer.appendChild(pContainer);
-
-            const indPContainerGoals = document.createElement('div');
-            indPContainerGoals.classList.add('individual-stats');
-            pContainer.appendChild(indPContainerGoals);
-
-            const goals = document.createElement('p');
-            goals.textContent = `Goals: ${playerStatsData.goals}`;
-            indPContainerGoals.appendChild(goals);
-
-            const indPContainerAssists = document.createElement('div');
-            indPContainerAssists.classList.add('individual-stats');
-            pContainer.appendChild(indPContainerAssists);
-
-            const assists = document.createElement('p');
-            assists.textContent = `Assists: ${playerStatsData.assists}`;
-            indPContainerAssists.appendChild(assists);
-
-            const indPContainerGoalContributions = document.createElement('div');
-            indPContainerGoalContributions.classList.add('individual-stats');
-            pContainer.appendChild(indPContainerGoalContributions);
-
-            const goalContributions = document.createElement('p');
-            goalContributions.textContent = `Goal Contributions: ${playerStatsData.goals + playerStatsData.assists}`;
-            indPContainerGoalContributions.appendChild(goalContributions);
-
-            const indPContainerYellows = document.createElement('div');
-            indPContainerYellows.classList.add('individual-stats');
-            pContainer.appendChild(indPContainerYellows);
-
-            const yellowCards = document.createElement('p');
-            yellowCards.textContent = `Yellow Cards: ${playerStatsData.yellow_cards}`;
-            indPContainerYellows.appendChild(yellowCards);
-
-            const indPContainerReds = document.createElement('div');
-            indPContainerReds.classList.add('individual-stats');
-            pContainer.appendChild(indPContainerReds);
-
-            const redCards = document.createElement('p');
-            redCards.textContent = `Red Cards: ${playerStatsData.red_cards}`;
-            indPContainerReds.appendChild(redCards);
-
-            
-            if(selectedSeason === 'all'){
-                goals.textContent = `Total Goals: ${playerStatsData.total_goals}`;
-                assists.textContent = `Total Assists: ${playerStatsData.total_assists}`;
-                goalContributions.textContent = `Total Goal Contributions: ${playerStatsData.total_goals + playerStatsData.total_assists}`;
-                yellowCards.textContent = `Total Yellow Cards: ${playerStatsData.total_yellow_cards}`;
-                redCards.textContent = `Total Red Cards: ${playerStatsData.total_red_cards}`;
-            }
-
-            // Show the modal
-            modal.style.display = 'flex';
-
-        } else {
-            console.log("No stats found for player: ", label);
-        }
-    
     }
 
 // Function to update the pie chart based on the selected season
@@ -704,12 +751,8 @@ for (const key in assistCounts) {
             datasets: [{
                 label: 'Goals',
                 data: data,
-                backgroundColor: [
-                    '#fd7f6f', '#7eb0d5', '#b2e061', '#bd7ebe', '#ffb55a', '#ffee65', '#beb9db', '#fdcce5', '#8bd3c7',
-                    '#ea5545', '#f46a9b', '#ef9b20', '#edbf33', '#ede15b', '#bdcf32', '#87bc45', '#27aeef', '#b33dc6',
-                    '#b30000', '#7c1158', '#4421af', '#1a53ff', '#0d88e6', '#00b7c7', '#5ad45a', '#8be04e', '#ebdc78'
-                ],
-                borderColor: 'rgb(255, 255, 255)',
+                backgroundColor: CHART.pieSlices(labels.length),
+                borderColor: '#ffffff',
                 borderWidth: 2
             }]
         };
@@ -796,15 +839,8 @@ for (const key in assistCounts) {
             datasets: [{
                 label: 'Assists',
                 data: data,
-                backgroundColor: [
-                'RGBA(32, 133, 236, 0.7)', 'RGBA(114, 180, 235, 0.7)', 'RGBA(10, 65, 122, 0.7)', 'RGBA(132, 100, 160, 0.7)',
-                'RGBA(206, 169, 188, 0.7)','RGBA(50, 50, 50, 0.7)','RGBA(57, 173, 131, 0.7)', 'RGBA(154, 173, 220, 0.7)',
-                'RGBA(68, 36, 124, 0.7)', 'RGBA(96, 160, 80, 0.7)', 'RGBA(164, 214, 187, 0.7)', 'RGBA(76, 68, 68, 0.7)',
-                'RGBA(252, 203, 36, 0.7)', 'RGBA(249, 203, 137, 0.7)', 'RGBA(5, 110, 76, 0.7)', 'RGBA(166, 121, 96, 0.7)',	
-                'RGBA(210, 159, 200, 0.7)', 'RGBA(44, 87, 75, 0.7)', 'RGBA(228, 18, 19, 0.7)', 'RGBA(244, 220, 140, 0.7)',
-                'RGBA(169, 17, 20, 0.7)', 'RGBA(155, 140, 103, 0.7)', 'RGBA(220, 210, 176, 0.7)', 'RGBA(98, 81, 64, 0.7)'
-                ],
-                borderColor: 'rgb(255, 255, 255)',
+                backgroundColor: CHART.pieSlices(labels.length),
+                borderColor: '#ffffff',
                 borderWidth: 2
             }]
         };
@@ -902,15 +938,15 @@ for (const key in assistCounts) {
             {
                 label: 'Yellow Cards',
                 data: yellowCardsData,
-                backgroundColor: 'RGB(255, 241, 118)',
-                borderColor: 'rgb(0, 0, 0)',
+                backgroundColor: 'rgb(255, 241, 118)',
+                borderColor: CHART.deep,
                 borderWidth: 2
             },
             {
                 label: 'Red Cards',
                 data: redCardsData,
-                backgroundColor: 'RGB(255, 0, 0)',
-                borderColor: 'rgb(0, 0, 0)',
+                backgroundColor: 'rgb(198, 40, 40)',
+                borderColor: CHART.deep,
                 borderWidth: 2
             }
         ]
@@ -955,16 +991,16 @@ for (const key in assistCounts) {
                             return [
                                 {
                                     text: 'Yellow Cards',
-                                    fillStyle: 'RGB(255, 241, 118)',
-                                    strokeStyle: 'rgb(0, 0, 0)',
+                                    fillStyle: 'rgb(255, 241, 118)',
+                                    strokeStyle: CHART.deep,
                                     lineWidth: 2,
                                     hidden: false,
                                     index: 0
                                 },
                                 {
                                     text: 'Red Cards',
-                                    fillStyle: 'RGB(255, 0, 0)',
-                                    strokeStyle: 'rgb(0, 0, 0)',
+                                    fillStyle: 'rgb(198, 40, 40)',
+                                    strokeStyle: CHART.deep,
                                     lineWidth: 2,
                                     hidden: false,
                                     index: 1
@@ -1018,20 +1054,28 @@ for (const key in assistCounts) {
             labels: labels,
             datasets: [
                 {
-                    label: 'Result',
+                    label: 'Result (Win / Draw / Loss)',
                     data: resultData,
-                    backgroundColor: 'RGBA(32, 133, 236, 0.7)',
-                    borderColor: 'RGB(32, 133, 236)',
-                    borderWidth: 2,
-                    yAxisID: 'y', // Bind this dataset to the primary y-axis
+                    stepped: 'before',
+                    fill: true,
+                    backgroundColor: CHART.lineResultFill,
+                    borderColor: CHART.lineResult,
+                    borderWidth: 3,
+                    pointRadius: 3,
+                    pointBackgroundColor: CHART.lineResult,
+                    yAxisID: 'y',
                 },
                 {
-                    label: 'Goals',
+                    label: 'Our goals (score)',
                     data: goalsData,
-                    backgroundColor: 'RGBA(255, 99, 132, 0.7)',
-                    borderColor: 'RGB(255, 99, 132)',
-                    borderWidth: 2,
-                    yAxisID: 'y1', // Bind this dataset to the secondary y-axis
+                    fill: true,
+                    backgroundColor: CHART.lineGoalsFill,
+                    borderColor: CHART.lineGoals,
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointBackgroundColor: CHART.lineGoals,
+                    tension: 0.2,
+                    yAxisID: 'y1',
                 }
             ]
         };
@@ -1056,13 +1100,19 @@ for (const key in assistCounts) {
                                 size: 18, // Set the font size for y-axis labels
 
                             },
-                            color: 'RGB(32, 133, 236)',
+                            color: CHART.lineResult,
                             callback: function(value) {
                                 if (value === 2) return 'Win';
                                 if (value === 1) return 'Draw';
                                 if (value === 0) return 'Loss';
                                 return '';
                             }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Match result',
+                            color: CHART.lineResult,
+                            font: { size: 13, weight: '600' }
                         },
                         min: 0,
                         max: 2.5,
@@ -1077,13 +1127,19 @@ for (const key in assistCounts) {
                                 size: 18, // Set the font size for y-axis labels
                                 weight: 'bold'
                             },
-                            color: 'RGB(255, 99, 132)',
+                            color: CHART.lineGoals,
                             callback: function(value) {
                                 return Number.isInteger(value) ? value : null; // Only show integer values
                             }
                         },
                         grid: {
                             drawOnChartArea: false, // Only want the grid lines for one axis to show up
+                        },
+                        title: {
+                            display: true,
+                            text: 'Goals we scored',
+                            color: CHART.lineGoals,
+                            font: { size: 13, weight: '600' }
                         },
                     },
                 },
@@ -1098,15 +1154,15 @@ for (const key in assistCounts) {
                         position: 'top',
                         labels: {
                             font: {
-                                size: 18, // Change the size of the labels
+                                size: 16,
                             }
                         }
                     },
                     title: {
                         display: true,
-                        text: 'Game Results and Goals',
+                        text: 'Results (amber, left) vs our goals (teal, right)',
                         font: {
-                            size: 25
+                            size: 22
                         },
                     },
                     tooltip: {
@@ -1520,71 +1576,117 @@ function updateGraphForSeason(season) {
         showChemistryModal(player);
     }
 
+    function rosterPhotoSrc(playerName) {
+        return `all_time_roster/${String(playerName).replace(/ /g, '_')}.webp`;
+    }
+
+    function setRosterPhoto(img, playerName) {
+        img.src = rosterPhotoSrc(playerName);
+        img.alt = playerName;
+        img.onerror = function() {
+            this.onerror = null;
+            this.src = 'all_time_roster/Default.jpg';
+        };
+    }
+
     function showChemistryModal(player) {
-        const modal = document.getElementById('chemistryModal');
-        const modalContent = modal.querySelector('.modal-content');
-        modalContent.innerHTML = ''; // Clear previous content
-    
+        const chemModal = document.getElementById('chemistryModal');
+        const modalContent = chemModal.querySelector('.modal-content');
+        modalContent.innerHTML = '';
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.classList.add('close');
+        closeBtn.setAttribute('aria-label', 'Close');
+        closeBtn.innerHTML = '&times;';
+        closeBtn.addEventListener('click', function() {
+            chemModal.style.display = 'none';
+        });
+        modalContent.appendChild(closeBtn);
+
+        const card = document.createElement('div');
+        card.className = 'sv-modal-card';
+        const header = document.createElement('div');
+        header.className = 'sv-modal-card__header sv-modal-card__header--chemistry';
+
+        const headerPhoto = document.createElement('img');
+        headerPhoto.className = 'sv-modal-card__header-photo';
+        setRosterPhoto(headerPhoto, player);
+
+        const headerText = document.createElement('div');
+        headerText.className = 'sv-modal-card__header-text';
         const title = document.createElement('h2');
-        title.textContent = `Connections for ${player}`;
-        modalContent.appendChild(title);
+        title.textContent = `Connections · ${player}`;
+        headerText.appendChild(title);
+        const sub = document.createElement('p');
+        sub.className = 'sv-modal-card__subtitle';
+        sub.textContent = 'Goal and assist links for the selected chemistry season';
+        headerText.appendChild(sub);
+
+        header.appendChild(headerPhoto);
+        header.appendChild(headerText);
+        card.appendChild(header);
+
+        const body = document.createElement('div');
+        body.className = 'sv-modal-card__body';
 
         const connectionsTable = document.createElement('table');
-        connectionsTable.id = ('connections-table');
+        connectionsTable.className = 'sv-data-table';
+        connectionsTable.id = 'connections-table';
+
         const tableHeader = document.createElement('thead');
         const headerRow = document.createElement('tr');
-        const headerCell1 = document.createElement('th');
-        headerCell1.textContent = 'Player';
-        const headerCell2 = document.createElement('th');
-        headerCell2.textContent = '# of Connections';
-        const headerCell3 = document.createElement('th');
-        headerCell3.textContent = 'Assisted By ' + player;
-        const headerCell4 = document.createElement('th');
-        headerCell4.textContent = 'Assisted ' + player;
-        headerRow.appendChild(headerCell1);
-        headerRow.appendChild(headerCell2);
-        headerRow.appendChild(headerCell3);
-        headerRow.appendChild(headerCell4);
+        [
+            'Player',
+            'Total',
+            `Assisted by ${player}`,
+            `Assisted ${player}`
+        ].forEach(text => {
+            const th = document.createElement('th');
+            th.textContent = text;
+            headerRow.appendChild(th);
+        });
         tableHeader.appendChild(headerRow);
         connectionsTable.appendChild(tableHeader);
+
         const tableBody = document.createElement('tbody');
         Object.keys(connections[player]).forEach(connection => {
             const row = document.createElement('tr');
-    
-            // Cell for the connected player's name
             const cell1 = document.createElement('td');
-            cell1.textContent = connection;
+            cell1.className = 'connections-table__player';
+            const av = document.createElement('img');
+            av.className = 'connections-table__avatar';
+            setRosterPhoto(av, connection);
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'connections-table__player-name';
+            nameSpan.textContent = connection;
+            cell1.appendChild(av);
+            cell1.appendChild(nameSpan);
             row.appendChild(cell1);
-    
-            // Cell for the total number of connections
             const cell2 = document.createElement('td');
             const totalConnections = connections[player][connection].assists + connections[player][connection].assistedBy;
             cell2.textContent = totalConnections;
             row.appendChild(cell2);
-    
-            // Cell for the number of times the player was assisted by this player
             const cell3 = document.createElement('td');
             cell3.textContent = connections[player][connection].assistedBy;
             row.appendChild(cell3);
-    
-            // Cell for the number of times the player assisted this player
             const cell4 = document.createElement('td');
             cell4.textContent = connections[player][connection].assists;
             row.appendChild(cell4);
-    
             tableBody.appendChild(row);
         });
         connectionsTable.appendChild(tableBody);
-        modalContent.appendChild(connectionsTable);
+        body.appendChild(connectionsTable);
+        card.appendChild(body);
+        modalContent.appendChild(card);
 
-        modal.style.display = 'block';
-    
-        // Add event listener to hide modal when clicking outside of it
-        window.addEventListener('click', function(event) {
-            if (event.target !== modalContent && !modalContent.contains(event.target)) {
-                modal.style.display = 'none';
+        chemModal.onclick = function(e) {
+            if (e.target === chemModal) {
+                chemModal.style.display = 'none';
             }
-        });
+        };
+
+        chemModal.style.display = 'flex';
     }
 }
 
@@ -1593,11 +1695,13 @@ function updateGraphForSeason(season) {
 
     // Initial call to update the graph based on the default season
     updateGraphForSeason(chemistryFilter.value);
+    updateBestConnectionDisplay(chemistryFilter.value);
 
     // Add event listener to update the graph when the season changes
     chemistryFilter.addEventListener('change', function() {
         d3.select("#graph-container").select("svg").remove(); // Remove the existing graph
         updateGraphForSeason(this.value); // Update the graph with the new season
+        updateBestConnectionDisplay(this.value);
     });
     
 });

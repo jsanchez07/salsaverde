@@ -55,14 +55,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Update data in the database
     if($stat === '1') {
-        $sql = "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '$assistedBy')";
+        $sql = "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id, entered_at) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '$assistedBy', NOW(6))";
     } 
     else if($stat === '5') {
         for($i = 0; $i < $saves; $i++) {
             $statId = generateRandomString();
             echo "in the loop";
-            echo "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '0')<br>";
-            $sql = "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '0')";
+            $microOffset = (int) $i * 1000;
+            echo "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id, entered_at) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '0', DATE_ADD(NOW(6), INTERVAL $microOffset MICROSECOND))<br>";
+            $sql = "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id, entered_at) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '0', DATE_ADD(NOW(6), INTERVAL $microOffset MICROSECOND))";
             if(mysqli_query($con, $sql)) {
                 echo "New record created successfully"; 
             } else {
@@ -73,7 +74,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         exit();
     }    
     else {
-        $sql = "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '0')";
+        $sql = "INSERT INTO stats (stat_id, game_id, player_id, type_of_stat, assisted_by_player_id, entered_at) VALUES ('$statId', '$gameStat', '$playerStat', '$stat', '0', NOW(6))";
     }
     if (mysqli_query($con, $sql)) {
         // Redirect back to the admin page after successful update

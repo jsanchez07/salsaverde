@@ -1,0 +1,455 @@
+<?php
+/**
+ * Parse pasted schedule text (from league site, email, or spreadsheet copy).
+ * Saves all extracted future rows to data/schedule_parsed.json — next game is
+ * the earliest datetime > now, so one paste per season is enough.
+ */
+
+function schedule_parsed_json_path(): string {
+    return __DIR__ . '/data/schedule_parsed.json';
+}
+
+/**
+ * @param list<array{datetime:string,opponent:string,line?:string}> $games
+ * @return list<array{datetime:string,opponent:string,line?:string}>
+ */
+function schedule_dedup_and_sort_games(array $games): array {
+    usort($games, static function ($a, $b) {
+        return strcmp($a['datetime'], $b['datetime']);
+    });
+
+    $dedup = [];
+    $seen = [];
+    foreach ($games as $row) {
+        $k = $row['datetime'] . '|' . strtolower($row['opponent']);
+        if (isset($seen[$k])) {
+            continue;
+        }
+        $seen[$k] = true;
+        $dedup[] = $row;
+    }
+
+    return $dedup;
+}
+
+function schedule_month_num_from_name(string $name): ?int {
+    $k = strtolower(trim($name));
+    static $map = [
+        'january' => 1, 'jan' => 1,
+        'february' => 2, 'feb' => 2,
+        'march' => 3, 'mar' => 3,
+        'april' => 4, 'apr' => 4,
+        'may' => 5,
+        'june' => 6, 'jun' => 6,
+        'july' => 7, 'jul' => 7,
+        'august' => 8, 'aug' => 8,
+        'september' => 9, 'sep' => 9, 'sept' => 9,
+        'october' => 10, 'oct' => 10,
+        'november' => 11, 'nov' => 11,
+        'december' => 12, 'dec' => 12,
+    ];
+
+    return $map[$k] ?? null;
+}
+
+/**
+ * "Week 2 - Saturday, February 14" or with optional year at end.
+ */
+function schedule_parse_week_banner_line(string $line, ?int $forcedYear): ?int {
+    if (!preg_match(
+        '/^\s*Week\s+\d+\s*-\s*[A-Za-z]+,?\s+([A-Za-z]+)\s+(\d{1,2})(?:,\s*(\d{4}))?\s*$/u',
+        $line,
+        $m
+    )) {
+        return null;
+    }
+    $monthNum = schedule_month_num_from_name($m[1]);
+    if ($monthNum === null) {
+        return null;
+    }
+    $day = (int) $m[2];
+    $y = isset($m[3]) && $m[3] !== '' ? (int) $m[3] : null;
+    if ($y !== null && $y >= 2000 && $y <= 2100) {
+        $ts = mktime(12, 0, 0, $monthNum, $day, $y);
+
+        return $ts > 0 ? $ts : null;
+    }
+    if ($forcedYear !== null && $forcedYear >= 2000 && $forcedYear <= 2100) {
+        $ts = mktime(12, 0, 0, $monthNum, $day, $forcedYear);
+
+        return $ts > 0 ? $ts : null;
+    }
+    $cy = (int) date('Y');
+    $ts = mktime(12, 0, 0, $monthNum, $day, $cy);
+    if ($ts !== false && $ts < time() - 86400 * 150) {
+        $ts = mktime(12, 0, 0, $monthNum, $day, $cy + 1);
+    }
+
+    return $ts !== false && $ts > 0 ? $ts : null;
+}
+
+/**
+ * @return array{0:int,1:int}|null hour, minute 24h
+ */
+function schedule_parse_time_cell(?string $cell): ?array {
+    if ($cell === null || trim($cell) === '') {
+        return null;
+    }
+    $cell = trim($cell);
+    $hour = 10;
+    $minute = 0;
+    if (preg_match('/\b(\d{1,2}):(\d{2})\s*([AP]M)\b/i', $cell, $tm)) {
+        $hour = (int) $tm[1];
+        $minute = (int) $tm[2];
+        $ap = strtoupper($tm[3]);
+        if ($ap === 'PM' && $hour < 12) {
+            $hour += 12;
+        }
+        if ($ap === 'AM' && $hour === 12) {
+            $hour = 0;
+        }
+
+        return [$hour, $minute];
+    }
+    if (preg_match('/\b(\d{1,2}):(\d{2})\b/', $cell, $tm)) {
+        return [(int) $tm[1], (int) $tm[2]];
+    }
+
+    return null;
+}
+
+function schedule_opponent_from_home_visitor(string $home, string $visitor, string $ourTeam): ?string {
+    $home = trim($home);
+    $visitor = trim($visitor);
+    if ($home === '' || $visitor === '') {
+        return null;
+    }
+    $h = stripos($home, $ourTeam) !== false;
+    $v = stripos($visitor, $ourTeam) !== false;
+    if ($h && !$v) {
+        return $visitor;
+    }
+    if ($v && !$h) {
+        return $home;
+    }
+    if ($h && $v) {
+        return null;
+    }
+
+    return null;
+}
+
+/**
+ * ACSA-style table: tab-separated Time, Home, Result, Visitor, Venue, Type with
+ * "Week N - Saturday, February 14" lines between blocks.
+ *
+ * @return list<array{datetime:string,opponent:string,line:string}>
+ */
+function parse_schedule_paste_acsa_table(
+    string $raw,
+    string $ourTeamFilter,
+    bool $requireOurTeamInLine,
+    ?int $scheduleBaseYear,
+    ?string $firstBlockDateYmd
+): array {
+    if (strpos($raw, "\t") === false) {
+        return [];
+    }
+
+    $normalized = $raw;
+    $normalized = preg_replace('/<br\s*\/?>/i', "\n", $normalized);
+    $normalized = html_entity_decode(strip_tags($normalized), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $lines = preg_split('/\R/u', $normalized);
+
+    $dayBaseTs = null;
+    if ($firstBlockDateYmd !== null && $firstBlockDateYmd !== '') {
+        $trial = strtotime($firstBlockDateYmd . ' 12:00:00');
+        if ($trial !== false) {
+            $dayBaseTs = $trial;
+        }
+    }
+
+    $found = [];
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '') {
+            continue;
+        }
+
+        $weekTs = schedule_parse_week_banner_line($line, $scheduleBaseYear);
+        if ($weekTs !== null) {
+            $dayBaseTs = $weekTs;
+            continue;
+        }
+
+        $cells = array_map('trim', explode("\t", $line));
+        if (count($cells) < 5) {
+            continue;
+        }
+
+        if (strcasecmp($cells[0], 'Time') === 0 && strcasecmp($cells[1], 'Home') === 0) {
+            continue;
+        }
+
+        $timeCell = $cells[0];
+        $home = $cells[1];
+        $visitor = $cells[3];
+        $venue = '';
+        if (isset($cells[4]) && trim((string) $cells[4]) !== '') {
+            $venue = trim((string) $cells[4]);
+        }
+
+        if ($ourTeamFilter === '') {
+            continue;
+        }
+
+        if ($requireOurTeamInLine) {
+            $hay = $home . "\n" . $visitor;
+            if (stripos($hay, $ourTeamFilter) === false) {
+                continue;
+            }
+        }
+
+        $opponent = schedule_opponent_from_home_visitor($home, $visitor, $ourTeamFilter);
+        if ($opponent === null || $opponent === '') {
+            continue;
+        }
+
+        if ($dayBaseTs === null) {
+            continue;
+        }
+
+        $hm = schedule_parse_time_cell($timeCell);
+        if ($hm === null) {
+            continue;
+        }
+        [$hour, $minute] = $hm;
+        $m = (int) date('n', $dayBaseTs);
+        $d = (int) date('j', $dayBaseTs);
+        $y = (int) date('Y', $dayBaseTs);
+        $ts = mktime($hour, $minute, 0, $m, $d, $y);
+        if ($ts === false || $ts <= 0) {
+            continue;
+        }
+
+        $found[] = [
+            'datetime' => date('Y-m-d H:i:s', $ts),
+            'opponent' => $opponent,
+            'field' => $venue,
+            'line' => $line,
+        ];
+    }
+
+    return $found;
+}
+
+/**
+ * @return list<array{datetime:string,opponent:string,line:string}>
+ */
+function parse_schedule_paste(
+    string $raw,
+    string $ourTeamFilter = '',
+    bool $requireOurTeamInLine = true,
+    ?int $scheduleBaseYear = null,
+    ?string $firstBlockDateYmd = null
+): array {
+    $acsa = parse_schedule_paste_acsa_table($raw, $ourTeamFilter, $requireOurTeamInLine, $scheduleBaseYear, $firstBlockDateYmd);
+    if ($acsa !== []) {
+        return schedule_dedup_and_sort_games($acsa);
+    }
+
+    $normalized = $raw;
+    $normalized = preg_replace('/<br\s*\/?>/i', "\n", $normalized);
+    $normalized = html_entity_decode(strip_tags($normalized), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $lines = preg_split('/\R/u', $normalized);
+
+    $found = [];
+    foreach ($lines as $line) {
+        $line = trim(preg_replace('/[ \t]+/u', ' ', $line));
+        if ($line === '') {
+            continue;
+        }
+        if ($requireOurTeamInLine && $ourTeamFilter !== '' && stripos($line, $ourTeamFilter) === false) {
+            continue;
+        }
+
+        $ts = schedule_extract_timestamp_from_line($line);
+        if ($ts === null) {
+            continue;
+        }
+
+        $opponent = schedule_extract_opponent_from_line($line, $ourTeamFilter);
+        if ($opponent === null || $opponent === '') {
+            continue;
+        }
+
+        $found[] = [
+            'datetime' => date('Y-m-d H:i:s', $ts),
+            'opponent' => $opponent,
+            'line' => $line,
+        ];
+    }
+
+    return schedule_dedup_and_sort_games($found);
+}
+
+function schedule_extract_timestamp_from_line(string $line): ?int {
+    $hour = 10;
+    $minute = 0;
+
+    if (preg_match('/\b(\d{1,2}):(\d{2})\s*([AP]M)\b/i', $line, $tm)) {
+        $hour = (int) $tm[1];
+        $minute = (int) $tm[2];
+        $ap = strtoupper($tm[3]);
+        if ($ap === 'PM' && $hour < 12) {
+            $hour += 12;
+        }
+        if ($ap === 'AM' && $hour === 12) {
+            $hour = 0;
+        }
+    }
+
+    if (preg_match('/\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/', $line, $md)) {
+        $m = (int) $md[1];
+        $d = (int) $md[2];
+        $y = (int) $md[3];
+        if ($y < 100) {
+            $y += 2000;
+        }
+        $ts = mktime($hour, $minute, 0, $m, $d, $y);
+
+        return $ts > 0 ? $ts : null;
+    }
+
+    if (preg_match(
+        '/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2}),?\s+(\d{4})\b/i',
+        $line,
+        $mo
+    )) {
+        $trial = $mo[1] . ' ' . $mo[2] . ' ' . $mo[3] . ' ' . sprintf('%02d:%02d', $hour, $minute);
+        $ts = strtotime($trial);
+
+        return $ts !== false ? $ts : null;
+    }
+
+    if (preg_match('/\b(\d{4})-(\d{2})-(\d{2})\b/', $line, $iso)) {
+        $y = (int) $iso[1];
+        $m = (int) $iso[2];
+        $d = (int) $iso[3];
+        $ts = mktime($hour, $minute, 0, $m, $d, $y);
+
+        return $ts > 0 ? $ts : null;
+    }
+
+    return null;
+}
+
+function schedule_extract_opponent_from_line(string $line, string $ourTeam): ?string {
+    $work = preg_replace('/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/', ' ', $line);
+    $work = preg_replace('/\b\d{4}-\d{2}-\d{2}\b/', ' ', $work);
+    $work = preg_replace('/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4}\b/i', ' ', $work);
+    $work = preg_replace('/\b\d{1,2}:\d{2}\s*[AP]M\b/i', ' ', $work);
+    $work = trim(preg_replace('/\s+/', ' ', $work));
+
+    if (preg_match('/\bvs\.?\s*(.+)$/i', $line, $x)) {
+        $right = trim($x[1]);
+        $right = preg_replace('/\s+(Field|Location).*$/i', '', $right);
+
+        return trim($right, " \t\n\r\0\x0B,-—|");
+    }
+
+    if (preg_match('/\s@\s+(.+)$/i', $line, $x)) {
+        return trim(preg_replace('/\s+(Field|Location).*$/i', '', trim($x[1])), " \t\n\r\0\x0B,-—|");
+    }
+
+    if (preg_match('/^(.+?)\bvs\.?\b(.+)$/i', $line, $x)) {
+        $a = trim($x[1]);
+        $b = trim($x[2]);
+        if ($ourTeam !== '') {
+            if (stripos($a, $ourTeam) !== false) {
+                return trim(preg_replace('/\s+(Field|@).*$/i', '', $b), " \t,-");
+            }
+            if (stripos($b, $ourTeam) !== false) {
+                return trim(preg_replace('/\s+(Field|@).*$/i', '', $a), " \t,-");
+            }
+        }
+
+        return trim($b, " \t,-");
+    }
+
+    if ($ourTeam !== '' && stripos($work, $ourTeam) !== false) {
+        $rest = trim(str_ireplace($ourTeam, '', $work));
+        $rest = trim(preg_replace('/^[\s\-–@|]+/', '', $rest));
+
+        return $rest !== '' ? $rest : null;
+    }
+
+    return null;
+}
+
+/**
+ * @param list<array{datetime:string,opponent:string,line?:string}> $games
+ */
+function save_parsed_schedule_games(array $games): bool {
+    $path = schedule_parsed_json_path();
+    $dir = dirname($path);
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+    $payload = [
+        'imported_at' => date('c'),
+        'games' => array_map(static function ($g) {
+            $row = [
+                'datetime' => $g['datetime'],
+                'opponent' => $g['opponent'],
+            ];
+            if (!empty($g['field'])) {
+                $row['field'] = $g['field'];
+            }
+
+            return $row;
+        }, $games),
+    ];
+
+    return @file_put_contents($path, json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) !== false;
+}
+
+/** Next upcoming row from pasted schedule file. */
+function load_next_from_parsed_schedule(): ?array {
+    $path = schedule_parsed_json_path();
+    if (!is_readable($path)) {
+        return null;
+    }
+    $raw = @file_get_contents($path);
+    if ($raw === false || $raw === '') {
+        return null;
+    }
+    $j = json_decode($raw, true);
+    if (!is_array($j) || empty($j['games']) || !is_array($j['games'])) {
+        return null;
+    }
+    $games = $j['games'];
+    usort($games, static function ($a, $b) {
+        return strcmp((string) ($a['datetime'] ?? ''), (string) ($b['datetime'] ?? ''));
+    });
+    $now = time();
+    foreach ($games as $g) {
+        if (empty($g['datetime']) || empty($g['opponent'])) {
+            continue;
+        }
+        $ts = strtotime((string) $g['datetime']);
+        if ($ts === false || $ts <= $now) {
+            continue;
+        }
+
+        return [
+            'game_id' => 'schedule-paste',
+            'opponent' => trim((string) $g['opponent']),
+            'date' => date('Y-m-d H:i:s', $ts),
+            'field' => isset($g['field']) ? (string) $g['field'] : '',
+            'source' => 'paste',
+        ];
+    }
+
+    return null;
+}
