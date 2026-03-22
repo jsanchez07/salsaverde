@@ -61,12 +61,29 @@ function get_next_match_h2h(mysqli $con): ?array {
     }
 
     if ($next === null) {
-        $nextQuery = "SELECT game_id, date, opponent, field FROM games WHERE date > NOW() ORDER BY date ASC LIMIT 1";
+        $nextQuery = "SELECT game_id, date, opponent, field FROM games
+                      WHERE date >= DATE_SUB(NOW(), INTERVAL 1 DAY)
+                      ORDER BY date ASC
+                      LIMIT 100";
         $nextResult = mysqli_query($con, $nextQuery);
-        if (!$nextResult || mysqli_num_rows($nextResult) === 0) {
+        if (!$nextResult) {
             return null;
         }
-        $next = mysqli_fetch_assoc($next);
+        $rows = [];
+        while ($row = mysqli_fetch_assoc($nextResult)) {
+            $rows[] = $row;
+        }
+        $picked = schedule_pick_next_banner_row($rows, static function ($r) {
+            return (string) ($r['date'] ?? '');
+        });
+        if ($picked === null) {
+            $fallback = mysqli_query($con, "SELECT game_id, date, opponent, field FROM games WHERE date > NOW() ORDER BY date ASC LIMIT 1");
+            if (!$fallback || mysqli_num_rows($fallback) === 0) {
+                return null;
+            }
+            $picked = mysqli_fetch_assoc($fallback);
+        }
+        $next = $picked;
         $source = 'database';
     }
 

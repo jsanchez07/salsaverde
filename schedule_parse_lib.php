@@ -1,8 +1,9 @@
 <?php
 /**
  * Parse pasted schedule text (from league site, email, or spreadsheet copy).
- * Saves all extracted future rows to data/schedule_parsed.json — next game is
- * the earliest datetime > now, so one paste per season is enough.
+ * Saves all extracted future rows to data/schedule_parsed.json. The home
+ * banner uses the earliest game whose “window” has not ended: America/Chicago
+ * kickoff + 2 hours (see schedule_pick_next_banner_row).
  */
 
 function schedule_parsed_json_path(): string {
@@ -414,7 +415,71 @@ function save_parsed_schedule_games(array $games): bool {
     return @file_put_contents($path, json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) !== false;
 }
 
-/** Next upcoming row from pasted schedule file. */
+/**
+ * Parse a stored kickoff string as America/Chicago (handles DST as CDT).
+ * Used so the “Up next” banner stays on today’s game until kickoff + 2 hours Central.
+ */
+function schedule_kickoff_chicago_from_string(string $raw): ?DateTimeImmutable {
+    $tz = new DateTimeZone('America/Chicago');
+    $t = trim($raw);
+    if ($t === '') {
+        return null;
+    }
+    $d = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $t, $tz);
+    if ($d !== false) {
+        return $d;
+    }
+    $d = DateTimeImmutable::createFromFormat('Y-m-d\TH:i:s', $t, $tz);
+    if ($d !== false) {
+        return $d;
+    }
+    try {
+        return new DateTimeImmutable($t, $tz);
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+function schedule_now_chicago(): DateTimeImmutable {
+    return new DateTimeImmutable('now', new DateTimeZone('America/Chicago'));
+}
+
+/** True until kickoff + 2 hours in America/Chicago (banner still shows that opponent). */
+function schedule_game_banner_still_active(?DateTimeImmutable $kickoffChicago): bool {
+    if ($kickoffChicago === null) {
+        return false;
+    }
+    $until = $kickoffChicago->add(new DateInterval('PT2H'));
+
+    return schedule_now_chicago() < $until;
+}
+
+/**
+ * Earliest game (rows must be sorted by kickoff ascending) whose banner window has not ended.
+ *
+ * @param list<array<string,mixed>> $rows
+ * @param callable(array<string,mixed>):string $getDateStr
+ * @return array<string,mixed>|null
+ */
+function schedule_pick_next_banner_row(array $rows, callable $getDateStr): ?array {
+    foreach ($rows as $row) {
+        $ds = $getDateStr($row);
+        if ($ds === null || $ds === '') {
+            continue;
+        }
+        $kick = schedule_kickoff_chicago_from_string((string) $ds);
+        if ($kick === null) {
+            continue;
+        }
+        if (schedule_game_banner_still_active($kick)) {
+            return $row;
+        }
+    }
+
+    return null;
+}
+
+/** Next row from pasted schedule for the home banner (through kickoff + 2h America/Chicago). */
 function load_next_from_parsed_schedule(): ?array {
     $path = schedule_parsed_json_path();
     if (!is_readable($path)) {
@@ -432,24 +497,23 @@ function load_next_from_parsed_schedule(): ?array {
     usort($games, static function ($a, $b) {
         return strcmp((string) ($a['datetime'] ?? ''), (string) ($b['datetime'] ?? ''));
     });
-    $now = time();
-    foreach ($games as $g) {
-        if (empty($g['datetime']) || empty($g['opponent'])) {
-            continue;
-        }
-        $ts = strtotime((string) $g['datetime']);
-        if ($ts === false || $ts <= $now) {
-            continue;
-        }
 
-        return [
-            'game_id' => 'schedule-paste',
-            'opponent' => trim((string) $g['opponent']),
-            'date' => date('Y-m-d H:i:s', $ts),
-            'field' => isset($g['field']) ? (string) $g['field'] : '',
-            'source' => 'paste',
-        ];
+    $picked = schedule_pick_next_banner_row($games, static function ($g) {
+        return (string) ($g['datetime'] ?? '');
+    });
+
+    if ($picked === null || empty($picked['opponent'])) {
+        return null;
     }
 
-    return null;
+    $kick = schedule_kickoff_chicago_from_string((string) $picked['datetime']);
+    $dateOut = $kick !== null ? $kick->format('Y-m-d H:i:s') : date('Y-m-d H:i:s', strtotime((string) $picked['datetime']));
+
+    return [
+        'game_id' => 'schedule-paste',
+        'opponent' => trim((string) $picked['opponent']),
+        'date' => $dateOut,
+        'field' => isset($picked['field']) ? (string) $picked['field'] : '',
+        'source' => 'paste',
+    ];
 }

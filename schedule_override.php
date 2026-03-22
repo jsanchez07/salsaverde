@@ -10,6 +10,8 @@
  * JSON shape: opponent (required), datetime or date (required), field (optional).
  */
 
+require_once __DIR__ . '/schedule_parse_lib.php';
+
 function schedule_override_json_path(): string {
     return __DIR__ . '/data/schedule_next_override.json';
 }
@@ -33,11 +35,8 @@ function load_schedule_next_override(): ?array {
     if ($dtRaw === '') {
         return null;
     }
-    $ts = strtotime((string) $dtRaw);
-    if ($ts === false) {
-        return null;
-    }
-    if ($ts <= time()) {
+    $kick = schedule_kickoff_chicago_from_string((string) $dtRaw);
+    if ($kick === null || !schedule_game_banner_still_active($kick)) {
         return null;
     }
     $field = isset($j['field']) ? (string) $j['field'] : '';
@@ -45,7 +44,7 @@ function load_schedule_next_override(): ?array {
     return [
         'game_id' => 'override-json',
         'opponent' => $opponent,
-        'date' => date('Y-m-d H:i:s', $ts),
+        'date' => $kick->format('Y-m-d H:i:s'),
         'field' => $field,
         'source' => 'override',
     ];
