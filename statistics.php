@@ -243,9 +243,9 @@
             </div>
             <div id="best-connection-card" class="insight-card insight-card--chemistry">
                 <h2 class="insight-card__title">Team connections</h2>
-                <h3 class="insight-card__subtitle">Busiest pair</h3>
+                <h3 class="insight-card__subtitle" id="busiest-pair-subtitle">Busiest pair</h3>
                 <p id="best-connection-summary" class="insight-card__body" aria-live="polite"></p>
-                <h3 class="insight-card__subtitle">Linked with most teammates</h3>
+                <h3 class="insight-card__subtitle" id="most-teammates-subtitle">Linked with most teammates</h3>
                 <p id="most-unique-connections-summary" class="insight-card__body" aria-live="polite"></p>
             </div>
             <div id="chemistry-filter-container"  class="list-filter">

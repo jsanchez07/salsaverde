@@ -423,7 +423,8 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    function getBestAssistPairForSeason(season) {
+    /** All unordered pairs tied for the most goal↔assist links in the season filter. */
+    function getBestAssistPairsForSeason(season) {
         const rows = season === 'all'
             ? statsData
             : statsData.filter(stat => getSeason(stat.date) === season);
@@ -437,22 +438,34 @@ document.addEventListener('DOMContentLoaded', function() {
             const key = `${first}\0${second}`;
             pairCounts.set(key, (pairCounts.get(key) || 0) + 1);
         });
-        let bestKey = null;
         let bestCount = 0;
-        pairCounts.forEach((count, key) => {
+        pairCounts.forEach((count) => {
             if (count > bestCount) {
                 bestCount = count;
-                bestKey = key;
             }
         });
-        if (!bestKey || bestCount === 0) {
-            return null;
+        if (bestCount === 0) {
+            return [];
         }
-        const [p1, p2] = bestKey.split('\0');
-        return { player1: p1, player2: p2, count: bestCount };
+        const pairs = [];
+        pairCounts.forEach((count, key) => {
+            if (count === bestCount) {
+                const [p1, p2] = key.split('\0');
+                pairs.push({ player1: p1, player2: p2, count });
+            }
+        });
+        pairs.sort((a, b) => {
+            const ka = `${a.player1}\0${a.player2}`;
+            const kb = `${b.player1}\0${b.player2}`;
+
+            return ka.localeCompare(kb);
+        });
+
+        return pairs;
     }
 
-    function getMostDiverseConnectorForSeason(season) {
+    /** All players tied for the highest count of distinct teammates in goal↔assist links. */
+    function getMostDiverseConnectorsForSeason(season) {
         const rows = season === 'all'
             ? statsData
             : statsData.filter(stat => getSeason(stat.date) === season);
@@ -466,15 +479,24 @@ document.addEventListener('DOMContentLoaded', function() {
             partners.get(scorer).add(assist);
             partners.get(assist).add(scorer);
         });
-        let bestPlayer = null;
         let bestCount = 0;
-        partners.forEach((set, player) => {
+        partners.forEach((set) => {
             if (set.size > bestCount) {
                 bestCount = set.size;
-                bestPlayer = player;
             }
         });
-        return bestPlayer !== null ? { player: bestPlayer, uniqueCount: bestCount } : null;
+        if (bestCount === 0) {
+            return [];
+        }
+        const tied = [];
+        partners.forEach((set, player) => {
+            if (set.size === bestCount) {
+                tied.push({ player, uniqueCount: bestCount });
+            }
+        });
+        tied.sort((a, b) => a.player.localeCompare(b.player));
+
+        return tied;
     }
 
     function insightCardRosterPhotoSrc(playerName) {
@@ -502,38 +524,58 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function updateBestConnectionDisplay(season) {
         const el = document.getElementById('best-connection-summary');
+        const busiestSubtitle = document.getElementById('busiest-pair-subtitle');
         if (!el) return;
-        const best = getBestAssistPairForSeason(season);
-        if (!best) {
+        const bestPairs = getBestAssistPairsForSeason(season);
+        if (bestPairs.length === 0) {
             el.textContent = 'No goal + assist pairs in this season selection.';
+            if (busiestSubtitle) {
+                busiestSubtitle.textContent = 'Busiest pair';
+            }
         } else {
             el.textContent = '';
-            const line = document.createElement('span');
-            line.className = 'insight-card__connection-line';
-            line.appendChild(makeInsightCardPlayerChip(best.player1));
-            line.appendChild(document.createTextNode(' \u2194 '));
-            line.appendChild(makeInsightCardPlayerChip(best.player2));
-            line.appendChild(document.createTextNode(
-                ` — ${best.count} linked goal${best.count === 1 ? '' : 's'}`
-            ));
-            el.appendChild(line);
+            if (busiestSubtitle) {
+                busiestSubtitle.textContent = bestPairs.length > 1 ? 'Busiest Pairs' : 'Busiest pair';
+            }
+            bestPairs.forEach((best) => {
+                const line = document.createElement('span');
+                line.className = 'insight-card__connection-line';
+                line.appendChild(makeInsightCardPlayerChip(best.player1));
+                line.appendChild(document.createTextNode(' \u2194 '));
+                line.appendChild(makeInsightCardPlayerChip(best.player2));
+                line.appendChild(document.createTextNode(
+                    ` — ${best.count} linked goal${best.count === 1 ? '' : 's'}`
+                ));
+                el.appendChild(line);
+            });
         }
 
         const diverseEl = document.getElementById('most-unique-connections-summary');
+        const mostTeammatesSubtitle = document.getElementById('most-teammates-subtitle');
         if (!diverseEl) return;
-        const diverse = getMostDiverseConnectorForSeason(season);
-        if (!diverse) {
+        const diverseList = getMostDiverseConnectorsForSeason(season);
+        if (diverseList.length === 0) {
             diverseEl.textContent = 'No assist links in this season selection.';
+            if (mostTeammatesSubtitle) {
+                mostTeammatesSubtitle.textContent = 'Linked with most teammates';
+            }
             return;
         }
+        if (mostTeammatesSubtitle) {
+            mostTeammatesSubtitle.textContent = diverseList.length > 1
+                ? 'Players linked with most teammates'
+                : 'Linked with most teammates';
+        }
         diverseEl.textContent = '';
-        const line2 = document.createElement('span');
-        line2.className = 'insight-card__connection-line';
-        line2.appendChild(makeInsightCardPlayerChip(diverse.player));
-        line2.appendChild(document.createTextNode(
-            ` — ${diverse.uniqueCount} different teammate${diverse.uniqueCount === 1 ? '' : 's'}`
-        ));
-        diverseEl.appendChild(line2);
+        diverseList.forEach((d) => {
+            const line2 = document.createElement('span');
+            line2.className = 'insight-card__connection-line';
+            line2.appendChild(makeInsightCardPlayerChip(d.player));
+            line2.appendChild(document.createTextNode(
+                ` — ${d.uniqueCount} different teammate${d.uniqueCount === 1 ? '' : 's'}`
+            ));
+            diverseEl.appendChild(line2);
+        });
     }
 
     // Event listener for season filter
@@ -878,7 +920,6 @@ document.addEventListener('DOMContentLoaded', function() {
                         var label = this.data.labels[item[0].index];
                         showIndividualModal(label);
                     },
-                aspectRatio: 1,
                 plugins: {
                     tooltip: {
                         callbacks: {
@@ -918,8 +959,10 @@ document.addEventListener('DOMContentLoaded', function() {
             },
         };
 
-        if(window.matchMedia("(max-width: 1024px)").matches){
-            config.options.aspectRatio = 0.7;
+        // Match goals chart: a fixed aspectRatio (previously 1 / 0.7 on mobile) squeezed the pie
+        // when the top legend grew with “All seasons”; goals uses 0.5 on narrow viewports only.
+        if (window.matchMedia('(max-width: 1024px)').matches) {
+            config.options.aspectRatio = 0.5;
         }
 
         // Destroy the previous chart instance if it exists
