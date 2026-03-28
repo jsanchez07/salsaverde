@@ -363,7 +363,21 @@ document.addEventListener('DOMContentLoaded', function() {
                     showIndividualModal(player.player_name);
                 });
                 const nameCell = row.insertCell(0);
-                nameCell.textContent = player.player_name;
+                nameCell.className = 'player-total-stats__name-cell';
+                const avatar = document.createElement('img');
+                avatar.className = 'player-stats-row__avatar';
+                avatar.alt = '';
+                avatar.loading = 'lazy';
+                avatar.src = `all_time_roster/${String(player.player_name).replace(/ /g, '_')}.webp`;
+                avatar.onerror = function() {
+                    this.onerror = null;
+                    this.src = 'all_time_roster/Default.jpg';
+                };
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'player-stats-row__name';
+                nameSpan.textContent = player.player_name;
+                nameCell.appendChild(avatar);
+                nameCell.appendChild(nameSpan);
                 row.insertCell(1).textContent = player.goal_contributions;
                 row.insertCell(2).textContent = player.goals;
                 row.insertCell(3).textContent = player.assists;
@@ -775,8 +789,8 @@ document.addEventListener('DOMContentLoaded', function() {
             [g, 'Goals'],
             [a, 'Assists'],
             [gc, 'Goal contributions'],
-            [y, 'Yellow'],
-            [r, 'Red']
+            [y, 'Yellow cards'],
+            [r, 'Red cards']
         ].forEach(([val, lab]) => {
             const li = document.createElement('li');
             const sp = document.createElement('span');
