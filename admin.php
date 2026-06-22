@@ -99,7 +99,7 @@ ini_set('display_errors', 1);
             <a href="index.php#schedule">Schedule</a>
             <a href="gallery.html">Gallery</a>
             <a href="standings.html">Standings</a>
-            <a href="roster.html">Roster</a>
+            <a href="roster.php">Roster</a>
             <a href="statistics.php">Statistics</a>
             <a href="contact.html">Resources</a>
         </div>

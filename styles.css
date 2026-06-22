@@ -1497,6 +1497,70 @@ footer p {
     letter-spacing: 0.06em;
 }
 
+.lineup-note {
+    font-size: 0.78rem;
+    color: #6b7280;
+    text-align: center;
+    margin: 0 0 12px;
+    font-style: italic;
+}
+
+.lineup-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.lineup-controls__formation {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: #374151;
+    font-weight: 600;
+}
+
+.lineup-controls__formation select {
+    font-size: 0.85rem;
+    padding: 5px 10px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    color: #111827;
+    cursor: pointer;
+    outline: none;
+}
+
+.lineup-controls__formation select:focus {
+    border-color: #145214;
+}
+
+#lineup-shuffle-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 16px;
+    background: #145214;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+#lineup-shuffle-btn:hover {
+    background: #1a7a1a;
+}
+
+#lineup-shuffle-btn:active {
+    background: #0f3d0f;
+}
+
 .pitch {
     position: relative;
     width: 100%;
@@ -1772,17 +1836,17 @@ footer p {
 
 @media (max-width: 640px) {
     .pitch__player img {
-        width: 36px;
-        height: 36px;
+        width: 48px;
+        height: 48px;
     }
 
     .pitch__player-name {
-        font-size: 0.55rem;
-        max-width: 50px;
+        font-size: 0.6rem;
+        max-width: 58px;
     }
 
     .pitch__player-pos-badge {
-        font-size: 0.44rem;
+        font-size: 0.46rem;
         padding: 1px 4px;
     }
 }

@@ -39,6 +39,19 @@
                 <div class="lineup-header">
                     <span class="lineup-formation-badge" id="lineup-formation-badge">4-4-2</span>
                 </div>
+                <p class="lineup-note">Randomly assembled from player positions — changes every shuffle</p>
+                <div class="lineup-controls">
+                    <div class="lineup-controls__formation">
+                        <label for="lineup-formation-select">Formation</label>
+                        <select id="lineup-formation-select">
+                            <option value="4-4-2">4-4-2</option>
+                            <option value="4-3-3">4-3-3</option>
+                            <option value="4-2-3-1">4-2-3-1</option>
+                            <option value="5-3-2">5-3-2</option>
+                        </select>
+                    </div>
+                    <button id="lineup-shuffle-btn" type="button">&#x21BA; New Lineup</button>
+                </div>
                 <div class="pitch" id="lineup-pitch" aria-label="Team formation on pitch">
                     <div class="pitch__center-line"></div>
                     <div class="pitch__center-circle"></div>
@@ -133,15 +146,14 @@
 
             const lineupData = await lineupRes.json();
             const rosterFiles = await filesRes.json();
-            const { formation, players } = lineupData;
+            const { formation: defaultFormation, players } = lineupData;
 
-            const slots = FORMATIONS[formation] || FORMATIONS['4-4-2'];
-            document.getElementById('lineup-formation-badge').textContent = formation;
+            // Set formation select to the admin's saved default
+            const formationSelect = document.getElementById('lineup-formation-select');
+            formationSelect.value = defaultFormation;
 
-            // Weights by position priority index: primary=9, secondary=3, occasional=1
+            // Build weighted pools once — these don't change on shuffle
             const WEIGHTS = [9, 3, 1];
-
-            // Build weighted pools by position+gender: posPool[pos][gender] = [{player, weight}, ...]
             const posPool = {};
             players.forEach(p => {
                 const positions = p.position
@@ -157,118 +169,123 @@
                 });
             });
 
-            const usedPlayerIds = new Set();
+            // Render the pitch for a given formation — safe to call multiple times
+            function renderLineup(formation) {
+                const pitch = document.getElementById('lineup-pitch');
+                pitch.querySelectorAll('.pitch__player').forEach(el => el.remove());
+                document.getElementById('lineup-formation-badge').textContent = formation;
 
-            // Weighted random pick — ignores already-used players
-            function pick(pos, gender) {
-                const candidates = (posPool[pos]?.[gender] || [])
-                    .filter(c => !usedPlayerIds.has(c.player.player_id));
-                if (!candidates.length) return null;
-                const total = candidates.reduce((sum, c) => sum + c.weight, 0);
-                let r = Math.random() * total;
-                for (const c of candidates) {
-                    r -= c.weight;
-                    if (r <= 0) return c.player;
+                const slots = FORMATIONS[formation] || FORMATIONS['4-4-2'];
+                const usedPlayerIds = new Set();
+
+                function pick(pos, gender) {
+                    const candidates = (posPool[pos]?.[gender] || [])
+                        .filter(c => !usedPlayerIds.has(c.player.player_id));
+                    if (!candidates.length) return null;
+                    const total = candidates.reduce((sum, c) => sum + c.weight, 0);
+                    let r = Math.random() * total;
+                    for (const c of candidates) {
+                        r -= c.weight;
+                        if (r <= 0) return c.player;
+                    }
+                    return candidates[candidates.length - 1].player;
                 }
-                return candidates[candidates.length - 1].player;
+
+                function renderSlot(slot, player) {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'pitch__player' + (player ? '' : ' pitch__player--empty');
+                    wrap.style.left = slot.x + '%';
+                    wrap.style.top  = slot.y + '%';
+
+                    const imgEl = document.createElement('img');
+                    if (player) {
+                        const src = getPlayerImage(player.player_name, rosterFiles);
+                        imgEl.src = src || 'images/salsa_verde_logo_tiny.webp';
+                        imgEl.alt = player.player_name;
+                    } else {
+                        imgEl.src = 'images/salsa_verde_logo_tiny.webp';
+                        imgEl.alt = slot.pos + ' — no player assigned';
+                    }
+                    wrap.appendChild(imgEl);
+
+                    const nameEl = document.createElement('span');
+                    nameEl.className = 'pitch__player-name';
+                    nameEl.textContent = player ? player.player_name.split(' ')[0] : '—';
+                    wrap.appendChild(nameEl);
+
+                    const badge = document.createElement('span');
+                    badge.className = 'pitch__player-pos-badge';
+                    badge.textContent = slot.pos;
+                    wrap.appendChild(badge);
+
+                    pitch.appendChild(wrap);
+                }
+
+                // GK — no gender constraint
+                slots.filter(s => s.pos === 'GK').forEach(slot => {
+                    const player = pick('GK', 'F') || pick('GK', 'M') || null;
+                    if (player) usedPlayerIds.add(player.player_id);
+                    renderSlot(slot, player);
+                });
+
+                // Field slots — target 5F + 5M
+                // Process female-only / male-only positions first so they consume
+                // the gender budget before the flexible shuffle runs.
+                const fieldSlots = slots.filter(s => s.pos !== 'GK');
+                const withIdx    = fieldSlots.map((slot, origIdx) => ({ slot, origIdx }));
+
+                const forcedF  = withIdx.filter(s => (posPool[s.slot.pos]?.['F'] || []).length > 0 && (posPool[s.slot.pos]?.['M'] || []).length === 0);
+                const forcedM  = withIdx.filter(s => (posPool[s.slot.pos]?.['M'] || []).length > 0 && (posPool[s.slot.pos]?.['F'] || []).length === 0);
+                const flexible = withIdx
+                    .filter(s => (posPool[s.slot.pos]?.['F'] || []).length > 0 && (posPool[s.slot.pos]?.['M'] || []).length > 0)
+                    .sort(() => Math.random() - 0.5);
+
+                const slotOrder  = [...forcedF, ...forcedM, ...flexible];
+                const assignments = new Array(fieldSlots.length).fill(null);
+                let femaleNeeded = 5, maleNeeded = 5;
+
+                slotOrder.forEach(({ slot, origIdx }, processIdx) => {
+                    const slotsLeft = fieldSlots.length - processIdx;
+                    let player = null;
+
+                    if (femaleNeeded >= slotsLeft) {
+                        player = pick(slot.pos, 'F') || pick(slot.pos, 'M') || null;
+                    } else if (maleNeeded >= slotsLeft) {
+                        player = pick(slot.pos, 'M') || pick(slot.pos, 'F') || null;
+                    } else if (femaleNeeded > maleNeeded) {
+                        player = pick(slot.pos, 'F') || pick(slot.pos, 'M') || null;
+                    } else if (maleNeeded > femaleNeeded) {
+                        player = pick(slot.pos, 'M') || pick(slot.pos, 'F') || null;
+                    } else {
+                        const preferF = Math.random() < 0.5;
+                        player = preferF
+                            ? (pick(slot.pos, 'F') || pick(slot.pos, 'M') || null)
+                            : (pick(slot.pos, 'M') || pick(slot.pos, 'F') || null);
+                    }
+
+                    if (player) {
+                        usedPlayerIds.add(player.player_id);
+                        if ((player.gender || 'M') === 'F') femaleNeeded--;
+                        else maleNeeded--;
+                    }
+                    assignments[origIdx] = player;
+                });
+
+                fieldSlots.forEach((slot, idx) => renderSlot(slot, assignments[idx]));
             }
 
-            // Separate GK and field slots — gender balance applies to field only (5F + 5M)
-            const gkSlots    = slots.filter(s => s.pos === 'GK');
-            const fieldSlots = slots.filter(s => s.pos !== 'GK');
-            let femaleNeeded = 5;
-            let maleNeeded   = 5;
+            // Initial render using the admin's saved formation
+            renderLineup(defaultFormation);
 
-            function renderSlot(slot, player) {
-                const wrap = document.createElement('div');
-                wrap.className = 'pitch__player' + (player ? '' : ' pitch__player--empty');
-                wrap.style.left = slot.x + '%';
-                wrap.style.top  = slot.y + '%';
-
-                const imgEl = document.createElement('img');
-                if (player) {
-                    const src = getPlayerImage(player.player_name, rosterFiles);
-                    imgEl.src = src || 'images/salsa_verde_logo_tiny.webp';
-                    imgEl.alt = player.player_name;
-                } else {
-                    imgEl.src = 'images/salsa_verde_logo_tiny.webp';
-                    imgEl.alt = slot.pos + ' — no player assigned';
-                }
-                wrap.appendChild(imgEl);
-
-                const nameEl = document.createElement('span');
-                nameEl.className = 'pitch__player-name';
-                nameEl.textContent = player ? player.player_name.split(' ')[0] : '—';
-                wrap.appendChild(nameEl);
-
-                const badge = document.createElement('span');
-                badge.className = 'pitch__player-pos-badge';
-                badge.textContent = slot.pos;
-                wrap.appendChild(badge);
-
-                document.getElementById('lineup-pitch').appendChild(wrap);
-            }
-
-            // Fill GK slots (no gender constraint)
-            gkSlots.forEach(slot => {
-                const player = pick('GK', 'F') || pick('GK', 'M') || null;
-                if (player) usedPlayerIds.add(player.player_id);
-                renderSlot(slot, player);
+            // Shuffle button — re-run random selection, keep current formation
+            document.getElementById('lineup-shuffle-btn').addEventListener('click', () => {
+                renderLineup(formationSelect.value);
             });
 
-            // Fill field slots with gender balance: target 5F + 5M
-            //
-            // Some positions (LB, RB on this team) have ZERO male candidates.
-            // If those slots are processed late — after the female budget is spent —
-            // the fallback to male breaks the 5+5 balance.
-            //
-            // Fix: split slots into two groups based on the total position pool:
-            //   1. "forced" slots where only one gender has any candidates at all
-            //      → process these FIRST so they consume the gender budget upfront
-            //   2. "flexible" slots where both genders have candidates
-            //      → shuffle these for variety, process second
-            //
-            // Within each group the flexible slots are shuffled for randomness.
-            const withIdx = fieldSlots.map((slot, origIdx) => ({ slot, origIdx }));
-
-            const forcedF   = withIdx.filter(s => (posPool[s.slot.pos]?.['F'] || []).length > 0 && (posPool[s.slot.pos]?.['M'] || []).length === 0);
-            const forcedM   = withIdx.filter(s => (posPool[s.slot.pos]?.['M'] || []).length > 0 && (posPool[s.slot.pos]?.['F'] || []).length === 0);
-            const flexible  = withIdx.filter(s => (posPool[s.slot.pos]?.['F'] || []).length > 0 && (posPool[s.slot.pos]?.['M'] || []).length > 0)
-                                     .sort(() => Math.random() - 0.5);
-
-            // Process forced-gender slots first, then shuffled flexible slots
-            const slotOrder = [...forcedF, ...forcedM, ...flexible];
-            const assignments = new Array(fieldSlots.length).fill(null);
-
-            slotOrder.forEach(({ slot, origIdx }, processIdx) => {
-                const slotsLeft = fieldSlots.length - processIdx;
-                let player = null;
-
-                if (femaleNeeded >= slotsLeft) {
-                    player = pick(slot.pos, 'F') || pick(slot.pos, 'M') || null;
-                } else if (maleNeeded >= slotsLeft) {
-                    player = pick(slot.pos, 'M') || pick(slot.pos, 'F') || null;
-                } else if (femaleNeeded > maleNeeded) {
-                    player = pick(slot.pos, 'F') || pick(slot.pos, 'M') || null;
-                } else if (maleNeeded > femaleNeeded) {
-                    player = pick(slot.pos, 'M') || pick(slot.pos, 'F') || null;
-                } else {
-                    const preferF = Math.random() < 0.5;
-                    player = preferF
-                        ? (pick(slot.pos, 'F') || pick(slot.pos, 'M') || null)
-                        : (pick(slot.pos, 'M') || pick(slot.pos, 'F') || null);
-                }
-
-                if (player) {
-                    usedPlayerIds.add(player.player_id);
-                    if ((player.gender || 'M') === 'F') femaleNeeded--;
-                    else maleNeeded--;
-                }
-                assignments[origIdx] = player;
+            // Formation picker — change is local only, not saved to the server
+            formationSelect.addEventListener('change', () => {
+                renderLineup(formationSelect.value);
             });
-
-            // Render in original slot order so everyone appears at the right pitch position
-            fieldSlots.forEach((slot, idx) => renderSlot(slot, assignments[idx]));
 
             // Squad list — driven by roster PHOTOS so no one with a picture gets left out.
             // DB data (positions, gender) is merged in where available.
