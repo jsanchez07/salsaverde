@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="A list of the players on the Salsa Verde Roster">
+    <meta name="description" content="Salsa Verde soccer team lineup and roster">
     <title>Salsa Verde Roster</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="others.css">
@@ -31,74 +31,343 @@
     <main>
         <section id="roster">
             <div class="section-header">
-            <h1>OUR TEAM</h1>
+                <h1>OUR TEAM</h1>
             </div>
-            <div class="roster-grid">
-                <script>
-                    document.addEventListener('DOMContentLoaded', function() {
-                        document.addEventListener('click', function(e) {
-                            if (!e.target.closest('.roster-item')) {
-                                document.querySelectorAll('.roster-item.is-picked').forEach(function(el) {
-                                    el.classList.remove('is-picked');
-                                });
-                            }
-                        });
 
-                        fetch('list_roster_files.php')
-                            .then(response => response.json())
-                            .then(files => {
-                                const rosterContainer = document.querySelector('.roster-grid');
-                                files.forEach(file => {
-                                    let playerName = file.split('.')[0];
+            <!-- Pitch -->
+            <div class="lineup-container">
+                <div class="lineup-header">
+                    <span class="lineup-formation-badge" id="lineup-formation-badge">4-4-2</span>
+                </div>
+                <div class="pitch" id="lineup-pitch" aria-label="Team formation on pitch">
+                    <div class="pitch__center-line"></div>
+                    <div class="pitch__center-circle"></div>
+                    <div class="pitch__center-dot"></div>
+                    <div class="pitch__penalty-area pitch__penalty-area--top"></div>
+                    <div class="pitch__goal-area pitch__goal-area--top"></div>
+                    <div class="pitch__penalty-area pitch__penalty-area--bottom"></div>
+                    <div class="pitch__goal-area pitch__goal-area--bottom"></div>
+                </div>
+            </div>
 
-                                    if (!file.includes('.DS_Store')) {
-                                        const rosterItem = document.createElement('div');
-                                        rosterItem.className = 'roster-item';
-
-                                        const img = document.createElement('img');
-                                        img.src = 'roster/' + file;
-                                        img.alt = 'Player ' + playerName;
-
-                                        const p = document.createElement('p');
-                                        playerName = playerName.replace(/_/g, ' ');
-                                        p.textContent = playerName;
-
-                                        const sunflowerContainer = document.createElement('div');
-                                        sunflowerContainer.className = 'sunflower-name';
-                                        const sunflower = document.createElement('img');
-                                        sunflower.src = 'images/sunflower.webp';
-                                        sunflower.alt = 'Sunflower';
-
-                                        if (playerName === 'Marisol') {
-                                            sunflowerContainer.appendChild(sunflower);
-                                            sunflowerContainer.appendChild(p);
-                                            rosterItem.appendChild(img);
-                                            rosterItem.appendChild(sunflowerContainer);
-                                        } else {
-                                            rosterItem.appendChild(img);
-                                            rosterItem.appendChild(p);
-                                        }
-
-                                        rosterItem.addEventListener('click', function(e) {
-                                            e.stopPropagation();
-                                            var wasPicked = rosterItem.classList.contains('is-picked');
-                                            document.querySelectorAll('.roster-item.is-picked').forEach(function(el) {
-                                                el.classList.remove('is-picked');
-                                            });
-                                            if (!wasPicked) {
-                                                rosterItem.classList.add('is-picked');
-                                            }
-                                        });
-
-                                        rosterContainer.appendChild(rosterItem);
-                                    }
-                                });
-                            })
-                            .catch(error => console.error('Error fetching roster files:', error));
-                    });
-                </script>
+            <!-- Roster list -->
+            <div class="roster-list-container">
+                <h2 class="roster-list-title">SQUAD</h2>
+                <div class="roster-list" id="roster-list"></div>
             </div>
         </section>
     </main>
+
+    <script>
+    const FORMATIONS = {
+        '4-4-2': [
+            { pos: 'GK', x: 50, y: 84 },
+            { pos: 'LB', x: 12, y: 65 },
+            { pos: 'CB', x: 37, y: 65 },
+            { pos: 'CB', x: 63, y: 65 },
+            { pos: 'RB', x: 88, y: 65 },
+            { pos: 'LM', x: 12, y: 41 },
+            { pos: 'CM', x: 37, y: 41 },
+            { pos: 'CM', x: 63, y: 41 },
+            { pos: 'RM', x: 88, y: 41 },
+            { pos: 'ST', x: 33, y: 16 },
+            { pos: 'ST', x: 67, y: 16 },
+        ],
+        '4-3-3': [
+            { pos: 'GK',  x: 50, y: 84 },
+            { pos: 'LB',  x: 12, y: 65 },
+            { pos: 'CB',  x: 37, y: 65 },
+            { pos: 'CB',  x: 63, y: 65 },
+            { pos: 'RB',  x: 88, y: 65 },
+            { pos: 'CM',  x: 25, y: 43 },
+            { pos: 'CM',  x: 50, y: 43 },
+            { pos: 'CM',  x: 75, y: 43 },
+            { pos: 'LW',  x: 14, y: 17 },
+            { pos: 'ST',  x: 50, y: 14 },
+            { pos: 'RW',  x: 86, y: 17 },
+        ],
+        '4-2-3-1': [
+            { pos: 'GK',  x: 50, y: 84 },
+            { pos: 'LB',  x: 12, y: 65 },
+            { pos: 'CB',  x: 37, y: 65 },
+            { pos: 'CB',  x: 63, y: 65 },
+            { pos: 'RB',  x: 88, y: 65 },
+            { pos: 'CDM', x: 38, y: 52 },
+            { pos: 'CDM', x: 62, y: 52 },
+            { pos: 'LW',  x: 14, y: 34 },
+            { pos: 'CAM', x: 50, y: 34 },
+            { pos: 'RW',  x: 86, y: 34 },
+            { pos: 'ST',  x: 50, y: 15 },
+        ],
+        '5-3-2': [
+            { pos: 'GK',  x: 50, y: 84 },
+            { pos: 'LB',  x:  9, y: 65 },
+            { pos: 'CB',  x: 28, y: 65 },
+            { pos: 'CB',  x: 50, y: 65 },
+            { pos: 'CB',  x: 72, y: 65 },
+            { pos: 'RB',  x: 91, y: 65 },
+            { pos: 'CM',  x: 25, y: 42 },
+            { pos: 'CM',  x: 50, y: 42 },
+            { pos: 'CM',  x: 75, y: 42 },
+            { pos: 'ST',  x: 33, y: 16 },
+            { pos: 'ST',  x: 67, y: 16 },
+        ],
+    };
+
+    function getPlayerImage(playerName, rosterFiles) {
+        const norm = playerName.toLowerCase().replace(/\s+/g, '_');
+        const match = rosterFiles.find(f => {
+            if (f.includes('.DS_Store')) return false;
+            const base = f.replace(/^\d+/, '').replace(/\.webp$/i, '').toLowerCase();
+            return base === norm;
+        });
+        return match ? 'roster/' + match : null;
+    }
+
+    document.addEventListener('DOMContentLoaded', async function () {
+        try {
+            const [lineupRes, filesRes] = await Promise.all([
+                fetch('get_lineup.php'),
+                fetch('list_roster_files.php'),
+            ]);
+
+            const lineupData = await lineupRes.json();
+            const rosterFiles = await filesRes.json();
+            const { formation, players } = lineupData;
+
+            const slots = FORMATIONS[formation] || FORMATIONS['4-4-2'];
+            document.getElementById('lineup-formation-badge').textContent = formation;
+
+            // Weights by position priority index: primary=9, secondary=3, occasional=1
+            const WEIGHTS = [9, 3, 1];
+
+            // Build weighted pools by position+gender: posPool[pos][gender] = [{player, weight}, ...]
+            const posPool = {};
+            players.forEach(p => {
+                const positions = p.position
+                    ? p.position.split(',').map(s => s.trim()).filter(Boolean)
+                    : [];
+                const gender = p.gender || 'M';
+                positions.forEach((pos, idx) => {
+                    if (!posPool[pos]) posPool[pos] = { M: [], F: [] };
+                    posPool[pos][gender].push({
+                        player: p,
+                        weight: WEIGHTS[Math.min(idx, WEIGHTS.length - 1)],
+                    });
+                });
+            });
+
+            const usedPlayerIds = new Set();
+
+            // Weighted random pick — ignores already-used players
+            function pick(pos, gender) {
+                const candidates = (posPool[pos]?.[gender] || [])
+                    .filter(c => !usedPlayerIds.has(c.player.player_id));
+                if (!candidates.length) return null;
+                const total = candidates.reduce((sum, c) => sum + c.weight, 0);
+                let r = Math.random() * total;
+                for (const c of candidates) {
+                    r -= c.weight;
+                    if (r <= 0) return c.player;
+                }
+                return candidates[candidates.length - 1].player;
+            }
+
+            // Separate GK and field slots — gender balance applies to field only (5F + 5M)
+            const gkSlots    = slots.filter(s => s.pos === 'GK');
+            const fieldSlots = slots.filter(s => s.pos !== 'GK');
+            let femaleNeeded = 5;
+            let maleNeeded   = 5;
+
+            function renderSlot(slot, player) {
+                const wrap = document.createElement('div');
+                wrap.className = 'pitch__player' + (player ? '' : ' pitch__player--empty');
+                wrap.style.left = slot.x + '%';
+                wrap.style.top  = slot.y + '%';
+
+                const imgEl = document.createElement('img');
+                if (player) {
+                    const src = getPlayerImage(player.player_name, rosterFiles);
+                    imgEl.src = src || 'images/salsa_verde_logo_tiny.webp';
+                    imgEl.alt = player.player_name;
+                } else {
+                    imgEl.src = 'images/salsa_verde_logo_tiny.webp';
+                    imgEl.alt = slot.pos + ' — no player assigned';
+                }
+                wrap.appendChild(imgEl);
+
+                const nameEl = document.createElement('span');
+                nameEl.className = 'pitch__player-name';
+                nameEl.textContent = player ? player.player_name.split(' ')[0] : '—';
+                wrap.appendChild(nameEl);
+
+                const badge = document.createElement('span');
+                badge.className = 'pitch__player-pos-badge';
+                badge.textContent = slot.pos;
+                wrap.appendChild(badge);
+
+                document.getElementById('lineup-pitch').appendChild(wrap);
+            }
+
+            // Fill GK slots (no gender constraint)
+            gkSlots.forEach(slot => {
+                const player = pick('GK', 'F') || pick('GK', 'M') || null;
+                if (player) usedPlayerIds.add(player.player_id);
+                renderSlot(slot, player);
+            });
+
+            // Fill field slots with gender balance: target 5F + 5M
+            //
+            // Some positions (LB, RB on this team) have ZERO male candidates.
+            // If those slots are processed late — after the female budget is spent —
+            // the fallback to male breaks the 5+5 balance.
+            //
+            // Fix: split slots into two groups based on the total position pool:
+            //   1. "forced" slots where only one gender has any candidates at all
+            //      → process these FIRST so they consume the gender budget upfront
+            //   2. "flexible" slots where both genders have candidates
+            //      → shuffle these for variety, process second
+            //
+            // Within each group the flexible slots are shuffled for randomness.
+            const withIdx = fieldSlots.map((slot, origIdx) => ({ slot, origIdx }));
+
+            const forcedF   = withIdx.filter(s => (posPool[s.slot.pos]?.['F'] || []).length > 0 && (posPool[s.slot.pos]?.['M'] || []).length === 0);
+            const forcedM   = withIdx.filter(s => (posPool[s.slot.pos]?.['M'] || []).length > 0 && (posPool[s.slot.pos]?.['F'] || []).length === 0);
+            const flexible  = withIdx.filter(s => (posPool[s.slot.pos]?.['F'] || []).length > 0 && (posPool[s.slot.pos]?.['M'] || []).length > 0)
+                                     .sort(() => Math.random() - 0.5);
+
+            // Process forced-gender slots first, then shuffled flexible slots
+            const slotOrder = [...forcedF, ...forcedM, ...flexible];
+            const assignments = new Array(fieldSlots.length).fill(null);
+
+            slotOrder.forEach(({ slot, origIdx }, processIdx) => {
+                const slotsLeft = fieldSlots.length - processIdx;
+                let player = null;
+
+                if (femaleNeeded >= slotsLeft) {
+                    player = pick(slot.pos, 'F') || pick(slot.pos, 'M') || null;
+                } else if (maleNeeded >= slotsLeft) {
+                    player = pick(slot.pos, 'M') || pick(slot.pos, 'F') || null;
+                } else if (femaleNeeded > maleNeeded) {
+                    player = pick(slot.pos, 'F') || pick(slot.pos, 'M') || null;
+                } else if (maleNeeded > femaleNeeded) {
+                    player = pick(slot.pos, 'M') || pick(slot.pos, 'F') || null;
+                } else {
+                    const preferF = Math.random() < 0.5;
+                    player = preferF
+                        ? (pick(slot.pos, 'F') || pick(slot.pos, 'M') || null)
+                        : (pick(slot.pos, 'M') || pick(slot.pos, 'F') || null);
+                }
+
+                if (player) {
+                    usedPlayerIds.add(player.player_id);
+                    if ((player.gender || 'M') === 'F') femaleNeeded--;
+                    else maleNeeded--;
+                }
+                assignments[origIdx] = player;
+            });
+
+            // Render in original slot order so everyone appears at the right pitch position
+            fieldSlots.forEach((slot, idx) => renderSlot(slot, assignments[idx]));
+
+            // Squad list — driven by roster PHOTOS so no one with a picture gets left out.
+            // DB data (positions, gender) is merged in where available.
+            const dbByName = {};
+            players.forEach(p => { dbByName[p.player_name.toLowerCase()] = p; });
+
+            const posOrder = ['GK', 'RB', 'CB', 'LB', 'CDM', 'CM', 'CAM', 'RM', 'LM', 'RW', 'LW', 'ST', 'CF', ''];
+
+            const squadPlayers = rosterFiles
+                .filter(f => !f.includes('.DS_Store') && f.replace(/\.webp$/i, '').toLowerCase() !== 'marisol')
+                .map(f => {
+                    const rawName = f.replace(/\.webp$/i, '').replace(/_/g, ' ');
+                    const db = dbByName[rawName.toLowerCase()] || null;
+                    return {
+                        player_name: db ? db.player_name : rawName,
+                        position:    db ? db.position : '',
+                        imgFile:     f,
+                    };
+                })
+                .sort((a, b) => {
+                    const firstPos = p => p.position ? p.position.split(',')[0].trim() : '';
+                    const ai = posOrder.indexOf(firstPos(a));
+                    const bi = posOrder.indexOf(firstPos(b));
+                    const an = ai === -1 ? posOrder.length - 1 : ai;
+                    const bn = bi === -1 ? posOrder.length - 1 : bi;
+                    if (an !== bn) return an - bn;
+                    return a.player_name.localeCompare(b.player_name);
+                });
+
+            const listEl = document.getElementById('roster-list');
+            squadPlayers.forEach(player => {
+                const item = document.createElement('div');
+                item.className = 'roster-list-item';
+
+                const img = document.createElement('img');
+                img.src = 'roster/' + player.imgFile;
+                img.alt = player.player_name;
+                img.className = 'roster-list-item__img';
+
+                const info = document.createElement('div');
+                info.className = 'roster-list-item__info';
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'roster-list-item__name';
+                nameSpan.textContent = player.player_name;
+                info.appendChild(nameSpan);
+
+                if (player.position) {
+                    player.position.split(',').map(s => s.trim()).filter(Boolean).forEach(pos => {
+                        const badge = document.createElement('span');
+                        badge.className = 'roster-list-item__pos';
+                        badge.textContent = pos;
+                        info.appendChild(badge);
+                    });
+                }
+
+                item.appendChild(img);
+                item.appendChild(info);
+                listEl.appendChild(item);
+            });
+
+            // Memorial entry — always shown if her photo exists in the roster folder
+            const marisolFile = rosterFiles.find(f => f.replace(/\.webp$/i, '').toLowerCase() === 'marisol');
+            if (marisolFile) {
+                const divider = document.createElement('div');
+                divider.className = 'roster-list-memorial-divider';
+                listEl.appendChild(divider);
+
+                const card = document.createElement('div');
+                card.className = 'roster-list-item roster-list-item--memorial';
+
+                const mImg = document.createElement('img');
+                mImg.src = 'roster/' + marisolFile;
+                mImg.alt = 'Marisol';
+                mImg.className = 'roster-list-item__img';
+
+                const mInfo = document.createElement('div');
+                mInfo.className = 'roster-list-item__info';
+
+                const mName = document.createElement('span');
+                mName.className = 'roster-list-item__name';
+                mName.textContent = 'Marisol';
+
+                const sf = document.createElement('img');
+                sf.src = 'images/sunflower.webp';
+                sf.alt = 'Sunflower';
+                sf.className = 'roster-list-item__sunflower';
+
+                mInfo.appendChild(mName);
+                mInfo.appendChild(sf);
+                card.appendChild(mImg);
+                card.appendChild(mInfo);
+                listEl.appendChild(card);
+            }
+
+        } catch (e) {
+            console.error('Failed to load lineup:', e);
+        }
+    });
+    </script>
 </body>
 </html>

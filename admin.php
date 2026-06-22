@@ -415,6 +415,39 @@ ini_set('display_errors', 1);
             }
             ?>
             </div>
+        <!----------------------------- Manage Lineup ---------------------------------->
+        <div id="manage-lineup-header">
+            <h2>Manage Lineup</h2>
+        </div>
+        <div id="manage-lineup">
+            <div class="manage-lineup-formation-row">
+                <label for="lineup-formation-select" class="manage-lineup-label">Formation</label>
+                <select id="lineup-formation-select" class="manage-lineup-formation-select">
+                    <option value="4-4-2">4-4-2</option>
+                    <option value="4-3-3">4-3-3</option>
+                    <option value="4-2-3-1">4-2-3-1</option>
+                    <option value="5-3-2">5-3-2</option>
+                </select>
+            </div>
+            <p class="manage-lineup-hint">Click positions in order of priority — ① = primary (almost always), ② = secondary (sometimes), ③ = occasional. Click an active position again to remove it. The pitch uses weighted random selection, so primary positions win most of the time.</p>
+            <div id="manage-lineup-players-table-wrap">
+                <table id="manage-lineup-players-table">
+                    <thead>
+                        <tr>
+                            <th>Player</th>
+                            <th>Gender</th>
+                            <th>Position(s)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="manage-lineup-players-body"></tbody>
+                </table>
+            </div>
+            <div class="manage-lineup-save-row">
+                <button type="button" id="manage-lineup-save-btn">Save Lineup</button>
+                <span id="manage-lineup-status" class="manage-lineup-status" aria-live="polite"></span>
+            </div>
+        </div>
+
         <!----------------------------- Modal ------------------------------------------>
         <div id="edit-modal" class="modal" style="display:none">
             <div class="modal-content">
@@ -485,5 +518,142 @@ ini_set('display_errors', 1);
         </div>
         </section>
     </main>
+
+    <script>
+    (function () {
+        const POSITIONS = ['GK', 'RB', 'CB', 'LB', 'CDM', 'CM', 'CAM', 'RM', 'LM', 'RW', 'LW', 'ST', 'CF'];
+
+        async function loadLineup() {
+            const res  = await fetch('get_lineup.php');
+            const data = await res.json();
+
+            const formationSel = document.getElementById('lineup-formation-select');
+            if (data.formation) {
+                const opt = [...formationSel.options].find(o => o.value === data.formation);
+                if (opt) formationSel.value = data.formation;
+            }
+
+            const tbody = document.getElementById('manage-lineup-players-body');
+            tbody.innerHTML = '';
+
+            (data.players || []).forEach(player => {
+                const tr = document.createElement('tr');
+
+                const tdName = document.createElement('td');
+                tdName.textContent = player.player_name;
+                tdName.className   = 'manage-lineup-player-name';
+
+                const tdPos  = document.createElement('td');
+                const chips  = document.createElement('div');
+                chips.className        = 'pos-chips';
+                chips.dataset.playerId = player.player_id;
+
+                // Ordered array — index 0 = primary (highest weight)
+                let activePositions = player.position
+                    ? player.position.split(',').map(s => s.trim()).filter(Boolean)
+                    : [];
+
+                const RANK = ['①','②','③','④','⑤'];
+
+                function refreshChips() {
+                    chips.querySelectorAll('.pos-chip').forEach(btn => {
+                        const idx = activePositions.indexOf(btn.dataset.pos);
+                        if (idx >= 0) {
+                            btn.classList.add('pos-chip--active');
+                            btn.textContent = btn.dataset.pos + (RANK[idx] || '');
+                        } else {
+                            btn.classList.remove('pos-chip--active');
+                            btn.textContent = btn.dataset.pos;
+                        }
+                    });
+                }
+
+                POSITIONS.forEach(pos => {
+                    const btn = document.createElement('button');
+                    btn.type         = 'button';
+                    btn.className    = 'pos-chip';
+                    btn.dataset.pos  = pos;
+                    btn.addEventListener('click', () => {
+                        const idx = activePositions.indexOf(pos);
+                        if (idx >= 0) activePositions.splice(idx, 1);
+                        else          activePositions.push(pos);
+                        // Store current order back onto the chips container for save to read
+                        chips.dataset.positions = activePositions.join(',');
+                        refreshChips();
+                    });
+                    chips.appendChild(btn);
+                });
+
+                chips.dataset.positions = activePositions.join(',');
+                refreshChips();
+
+                // Gender column
+                const tdGender  = document.createElement('td');
+                const genderWrap = document.createElement('div');
+                genderWrap.className        = 'gender-chips';
+                genderWrap.dataset.playerId = player.player_id;
+
+                ['F', 'M'].forEach(g => {
+                    const btn = document.createElement('button');
+                    btn.type      = 'button';
+                    btn.className = 'gender-chip' + (player.gender === g ? ' gender-chip--active' : '');
+                    btn.textContent = g;
+                    btn.dataset.gender = g;
+                    btn.addEventListener('click', () => {
+                        genderWrap.querySelectorAll('.gender-chip').forEach(b => b.classList.remove('gender-chip--active'));
+                        btn.classList.add('gender-chip--active');
+                    });
+                    genderWrap.appendChild(btn);
+                });
+
+                tdGender.appendChild(genderWrap);
+                tdPos.appendChild(chips);
+                tr.appendChild(tdName);
+                tr.appendChild(tdGender);
+                tr.appendChild(tdPos);
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('manage-lineup-save-btn').addEventListener('click', async function () {
+            const formation = document.getElementById('lineup-formation-select').value;
+            const groups    = document.querySelectorAll('.pos-chips');
+            const players   = [...groups].map(posGroup => {
+                const pid         = posGroup.dataset.playerId;
+                const position    = posGroup.dataset.positions || '';
+                const genderGroup = document.querySelector(`.gender-chips[data-player-id="${pid}"]`);
+                const genderActive = genderGroup?.querySelector('.gender-chip--active');
+                return { player_id: pid, position, gender: genderActive?.dataset.gender || '' };
+            });
+
+            const statusEl = document.getElementById('manage-lineup-status');
+            statusEl.textContent = 'Saving…';
+            statusEl.className   = 'manage-lineup-status';
+
+            try {
+                const res  = await fetch('save_lineup.php', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ formation, players }),
+                });
+                const data = await res.json();
+                if (data.success) {
+                    statusEl.textContent = 'Saved!';
+                    statusEl.className   = 'manage-lineup-status manage-lineup-status--ok';
+                } else {
+                    statusEl.textContent = 'Error: ' + (data.error || 'unknown');
+                    statusEl.className   = 'manage-lineup-status manage-lineup-status--err';
+                }
+            } catch (e) {
+                statusEl.textContent = 'Failed to save.';
+                statusEl.className   = 'manage-lineup-status manage-lineup-status--err';
+            }
+
+            setTimeout(() => { statusEl.textContent = ''; }, 3500);
+        });
+
+        loadLineup();
+    })();
+    </script>
 </body>
 </html>

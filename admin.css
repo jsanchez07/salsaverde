@@ -49,7 +49,8 @@
 .admin-page #add-player-stats-form-header,
 .admin-page #games-list-header,
 .admin-page #manage-stats-list-header,
-.admin-page #manage-players-list-header {
+.admin-page #manage-players-list-header,
+.admin-page #manage-lineup-header {
     margin: 2rem 0 0.75rem;
     font-size: 1.15rem;
     font-weight: 700;
@@ -69,6 +70,7 @@
 .admin-page #add-player-stats-form,
 .admin-page #manage-stats-big-container,
 .admin-page #manage-players,
+.admin-page #manage-lineup,
 .admin-page .admin-schedule-import {
     background: #fff;
     border: 1px solid #e5e7eb;
@@ -488,3 +490,169 @@
         -webkit-overflow-scrolling: touch;
     }
 }
+
+/* ===== Manage Lineup ===== */
+
+.admin-page .manage-lineup-formation-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+}
+
+.admin-page .manage-lineup-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.admin-page .manage-lineup-formation-select {
+    width: 100%;
+    max-width: 16rem;
+    box-sizing: border-box;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.65rem;
+    font-size: 1rem;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    background: #fafafa;
+}
+
+.admin-page .manage-lineup-hint {
+    font-size: 0.85rem;
+    color: #4b5563;
+    margin: 0 0 1rem;
+    line-height: 1.45;
+}
+
+.admin-page #manage-lineup-players-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    margin-bottom: 1rem;
+    max-height: 480px;
+    overflow-y: auto;
+}
+
+.admin-page #manage-lineup-players-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-page #manage-lineup-players-table thead th {
+    position: sticky;
+    top: 0;
+    background: #145214;
+    color: #fff;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+    z-index: 1;
+}
+
+.admin-page #manage-lineup-players-table tbody tr:nth-child(odd) {
+    background: #f0fdf4;
+}
+
+.admin-page #manage-lineup-players-table td {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.admin-page .manage-lineup-player-name {
+    font-weight: 500;
+    color: #145214;
+}
+
+.admin-page .gender-chips {
+    display: flex;
+    gap: 4px;
+}
+
+.admin-page .gender-chip {
+    width: 32px;
+    height: 28px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    background: #f3f4f6;
+    color: #6b7280;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.admin-page .gender-chip[data-gender="F"].gender-chip--active {
+    background: #db2777;
+    color: #fff;
+    border-color: #be185d;
+}
+
+.admin-page .gender-chip[data-gender="M"].gender-chip--active {
+    background: #2563eb;
+    color: #fff;
+    border-color: #1d4ed8;
+}
+
+.admin-page .pos-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.admin-page .pos-chip {
+    padding: 3px 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    background: #f3f4f6;
+    color: #6b7280;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.admin-page .pos-chip--active {
+    background: #228b22;
+    color: #fff;
+    border-color: #1a6b1a;
+}
+
+.admin-page .manage-lineup-save-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.admin-page #manage-lineup-save-btn {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 12px;
+    border: none;
+    background: #228b22;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(34, 139, 34, 0.25);
+}
+
+.admin-page #manage-lineup-save-btn:hover {
+    background: #1a6b1a;
+}
+
+.admin-page .manage-lineup-status {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.admin-page .manage-lineup-status--ok  { color: #15803d; }
+.admin-page .manage-lineup-status--err { color: #dc2626; }
