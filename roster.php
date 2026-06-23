@@ -180,9 +180,25 @@ $v = max(filemtime('styles.css'), filemtime('others.css'), filemtime('scripts.js
                 const slots = FORMATIONS[formation] || FORMATIONS['4-4-2'];
                 const usedPlayerIds = new Set();
 
+                // RM/LM players are eligible for RW/LW slots and vice versa
+                const POS_ALIASES = {
+                    'LW': ['LW', 'LM'], 'RW': ['RW', 'RM'],
+                    'LM': ['LM', 'LW'], 'RM': ['RM', 'RW'],
+                    'ST': ['ST', 'CF'],  'CF': ['CF', 'ST'],
+                };
+
                 function pick(pos, gender) {
-                    const candidates = (posPool[pos]?.[gender] || [])
-                        .filter(c => !usedPlayerIds.has(c.player.player_id));
+                    const aliases = POS_ALIASES[pos] || [pos];
+                    const seenIds = new Set();
+                    const candidates = [];
+                    for (const p of aliases) {
+                        for (const c of (posPool[p]?.[gender] || [])) {
+                            if (!usedPlayerIds.has(c.player.player_id) && !seenIds.has(c.player.player_id)) {
+                                seenIds.add(c.player.player_id);
+                                candidates.push(c);
+                            }
+                        }
+                    }
                     if (!candidates.length) return null;
                     const total = candidates.reduce((sum, c) => sum + c.weight, 0);
                     let r = Math.random() * total;
@@ -191,6 +207,11 @@ $v = max(filemtime('styles.css'), filemtime('others.css'), filemtime('scripts.js
                         if (r <= 0) return c.player;
                     }
                     return candidates[candidates.length - 1].player;
+                }
+
+                function hasAny(pos, gender) {
+                    const aliases = POS_ALIASES[pos] || [pos];
+                    return aliases.some(p => (posPool[p]?.[gender] || []).length > 0);
                 }
 
                 function renderSlot(slot, player) {
@@ -236,10 +257,10 @@ $v = max(filemtime('styles.css'), filemtime('others.css'), filemtime('scripts.js
                 const fieldSlots = slots.filter(s => s.pos !== 'GK');
                 const withIdx    = fieldSlots.map((slot, origIdx) => ({ slot, origIdx }));
 
-                const forcedF  = withIdx.filter(s => (posPool[s.slot.pos]?.['F'] || []).length > 0 && (posPool[s.slot.pos]?.['M'] || []).length === 0);
-                const forcedM  = withIdx.filter(s => (posPool[s.slot.pos]?.['M'] || []).length > 0 && (posPool[s.slot.pos]?.['F'] || []).length === 0);
+                const forcedF  = withIdx.filter(s =>  hasAny(s.slot.pos, 'F') && !hasAny(s.slot.pos, 'M'));
+                const forcedM  = withIdx.filter(s =>  hasAny(s.slot.pos, 'M') && !hasAny(s.slot.pos, 'F'));
                 const flexible = withIdx
-                    .filter(s => (posPool[s.slot.pos]?.['F'] || []).length > 0 && (posPool[s.slot.pos]?.['M'] || []).length > 0)
+                    .filter(s => hasAny(s.slot.pos, 'F') && hasAny(s.slot.pos, 'M'))
                     .sort(() => Math.random() - 0.5);
 
                 const slotOrder   = [...forcedF, ...forcedM, ...flexible];
