@@ -41,7 +41,7 @@ $v = max(filemtime('styles.css'), filemtime('others.css'), filemtime('scripts.js
                 <div class="lineup-header">
                     <span class="lineup-formation-badge" id="lineup-formation-badge">4-4-2</span>
                 </div>
-                <p class="lineup-note">Randomly assembled from player positions — changes every shuffle</p>
+                <p class="lineup-note" id="lineup-note">Randomly assembled from player positions — changes every shuffle</p>
                 <div class="lineup-controls">
                     <div class="lineup-controls__formation">
                         <label for="lineup-formation-select">Formation</label>
@@ -150,6 +150,61 @@ $v = max(filemtime('styles.css'), filemtime('others.css'), filemtime('scripts.js
             const rosterFiles = await filesRes.json();
             const { formation: defaultFormation, players } = lineupData;
 
+            const lineupNote = document.getElementById('lineup-note');
+            let selectedEl = null;         // pitch player selected first
+            let selectedSquadItem = null;  // squad player selected first
+            const onFieldIds = new Set();
+
+            function updateSquadState() {
+                document.querySelectorAll('#roster-list .roster-list-item[data-player-id]').forEach(item => {
+                    item.classList.toggle('roster-list-item--on-field', onFieldIds.has(item.dataset.playerId));
+                });
+            }
+
+            function clearAllSelections() {
+                if (selectedEl) { selectedEl.classList.remove('pitch__player--selected'); selectedEl = null; }
+                if (selectedSquadItem) { selectedSquadItem.classList.remove('roster-list-item--selected'); selectedSquadItem = null; }
+                document.body.classList.remove('sub-active');
+                lineupNote.textContent = 'Randomly assembled from player positions — changes every shuffle';
+            }
+
+            function animatePitchIn(el) {
+                el.classList.remove('pitch__player--swap-in');
+                void el.offsetWidth;
+                el.classList.add('pitch__player--swap-in');
+                el.addEventListener('animationend', () => el.classList.remove('pitch__player--swap-in'), { once: true });
+            }
+
+            function flashSquadItem(el) {
+                el.classList.remove('roster-list-item--tapped');
+                void el.offsetWidth;
+                el.classList.add('roster-list-item--tapped');
+                el.addEventListener('animationend', () => el.classList.remove('roster-list-item--tapped'), { once: true });
+            }
+
+            function replaceOnPitch(pitchEl, player) {
+                const removedId = pitchEl.dataset.playerId;
+                const pitchImg  = pitchEl.querySelector('img');
+                const pitchName = pitchEl.querySelector('.pitch__player-name');
+                pitchImg.src  = getPlayerImage(player.player_name, rosterFiles) || 'images/salsa_verde_logo_tiny.webp';
+                pitchImg.alt  = player.player_name;
+                pitchName.textContent = player.player_name.split(' ')[0];
+                pitchEl.dataset.playerId = player.player_id;
+                pitchEl.classList.remove('pitch__player--selected', 'pitch__player--empty');
+                animatePitchIn(pitchEl);
+                if (removedId) onFieldIds.delete(removedId);
+                onFieldIds.add(player.player_id);
+                updateSquadState();
+            }
+
+            function swapPitchPlayers(elA, elB) {
+                const imgA = elA.querySelector('img'), nameA = elA.querySelector('.pitch__player-name');
+                const imgB = elB.querySelector('img'), nameB = elB.querySelector('.pitch__player-name');
+                const tmp = { src: imgA.src, alt: imgA.alt, id: elA.dataset.playerId, name: nameA.textContent };
+                imgA.src = imgB.src; imgA.alt = imgB.alt; elA.dataset.playerId = elB.dataset.playerId; nameA.textContent = nameB.textContent;
+                imgB.src = tmp.src;  imgB.alt = tmp.alt;  elB.dataset.playerId = tmp.id;               nameB.textContent = tmp.name;
+            }
+
             // Set formation select to the admin's saved default
             const formationSelect = document.getElementById('lineup-formation-select');
             formationSelect.value = defaultFormation;
@@ -176,6 +231,8 @@ $v = max(filemtime('styles.css'), filemtime('others.css'), filemtime('scripts.js
                 const pitch = document.getElementById('lineup-pitch');
                 pitch.querySelectorAll('.pitch__player').forEach(el => el.remove());
                 document.getElementById('lineup-formation-badge').textContent = formation;
+
+                clearAllSelections();
 
                 const slots = FORMATIONS[formation] || FORMATIONS['4-4-2'];
                 const usedPlayerIds = new Set();
@@ -219,6 +276,7 @@ $v = max(filemtime('styles.css'), filemtime('others.css'), filemtime('scripts.js
                     wrap.className = 'pitch__player' + (player ? '' : ' pitch__player--empty');
                     wrap.style.left = slot.x + '%';
                     wrap.style.top  = slot.y + '%';
+                    if (player) wrap.dataset.playerId = player.player_id;
 
                     const imgEl = document.createElement('img');
                     if (player) {
@@ -241,6 +299,39 @@ $v = max(filemtime('styles.css'), filemtime('others.css'), filemtime('scripts.js
                     badge.textContent = slot.pos;
                     wrap.appendChild(badge);
 
+                    if (player) {
+                        wrap.addEventListener('click', () => {
+                            if (selectedSquadItem) {
+                                // Squad-first: place selected squad player into this slot
+                                if (selectedSquadItem.classList.contains('roster-list-item--on-field')) {
+                                    // On-field squad player selected — swap their pitch positions
+                                    const otherEl = document.querySelector(`.pitch__player[data-player-id="${selectedSquadItem.dataset.playerId}"]`);
+                                    if (otherEl && otherEl !== wrap) {
+                                        swapPitchPlayers(otherEl, wrap);
+                                        animatePitchIn(otherEl);
+                                        animatePitchIn(wrap);
+                                    }
+                                } else {
+                                    replaceOnPitch(wrap, selectedSquadItem._player);
+                                }
+                                flashSquadItem(selectedSquadItem);
+                                clearAllSelections();
+                            } else if (!selectedEl) {
+                                wrap.classList.add('pitch__player--selected');
+                                selectedEl = wrap;
+                                document.body.classList.add('sub-active');
+                                lineupNote.textContent = 'Tap another player or squad member to swap';
+                            } else if (selectedEl === wrap) {
+                                clearAllSelections();
+                            } else {
+                                swapPitchPlayers(selectedEl, wrap);
+                                animatePitchIn(selectedEl);
+                                animatePitchIn(wrap);
+                                clearAllSelections();
+                            }
+                        });
+                    }
+
                     pitch.appendChild(wrap);
                 }
 
@@ -259,20 +350,50 @@ $v = max(filemtime('styles.css'), filemtime('others.css'), filemtime('scripts.js
 
                 const forcedF  = withIdx.filter(s =>  hasAny(s.slot.pos, 'F') && !hasAny(s.slot.pos, 'M'));
                 const forcedM  = withIdx.filter(s =>  hasAny(s.slot.pos, 'M') && !hasAny(s.slot.pos, 'F'));
-                const flexible = withIdx
-                    .filter(s => hasAny(s.slot.pos, 'F') && hasAny(s.slot.pos, 'M'))
-                    .sort(() => Math.random() - 0.5);
 
-                const slotOrder   = [...forcedF, ...forcedM, ...flexible];
+                // Count unique female candidates for a position (with aliases)
+                function countFemale(pos) {
+                    const aliases = POS_ALIASES[pos] || [pos];
+                    const seen = new Set();
+                    for (const p of aliases) for (const c of (posPool[p]?.['F'] || [])) seen.add(c.player.player_id);
+                    return seen.size;
+                }
+
+                // Positions with ≤1 female candidate (e.g. CM where only Morgan qualifies) are
+                // male-preferred: try male first, yield female only when MUST-FEMALE mode forces it.
+                // This lets RB/LB/LM/RM/ST supply the 5 females so Morgan competes for those
+                // slots instead of always landing at CM.
+                const lowFFlexible = withIdx
+                    .filter(s => hasAny(s.slot.pos, 'F') && hasAny(s.slot.pos, 'M') && countFemale(s.slot.pos) <= 1)
+                    .map(s => ({ ...s, pref: 'M' }));
+
+                const highFFlexible = withIdx
+                    .filter(s => hasAny(s.slot.pos, 'F') && hasAny(s.slot.pos, 'M') && countFemale(s.slot.pos) > 1)
+                    .sort(() => Math.random() - 0.5)
+                    .map(s => ({ ...s, pref: 'neutral' }));
+
+                const slotOrder = [
+                    ...forcedF.map(s => ({ ...s, pref: 'neutral' })),
+                    ...forcedM.map(s => ({ ...s, pref: 'neutral' })),
+                    ...lowFFlexible,
+                    ...highFFlexible,
+                ];
                 const assignments = new Array(fieldSlots.length).fill(null);
                 let femaleNeeded = 5, maleNeeded = 5;
 
-                slotOrder.forEach(({ slot, origIdx }, processIdx) => {
+                slotOrder.forEach(({ slot, origIdx, pref }, processIdx) => {
                     const slotsLeft = fieldSlots.length - processIdx;
                     let player = null;
 
                     if (femaleNeeded >= slotsLeft) {
+                        // MUST-FEMALE: every remaining slot needs a female to hit 5
                         player = pick(slot.pos, 'F') || pick(slot.pos, 'M') || null;
+                    } else if (pref === 'M') {
+                        // Male-preferred (scarce female pool like CM): 75% male, 25% female
+                        const tryF = Math.random() < 0.25;
+                        player = tryF
+                            ? (pick(slot.pos, 'F') || pick(slot.pos, 'M') || null)
+                            : (pick(slot.pos, 'M') || pick(slot.pos, 'F') || null);
                     } else if (maleNeeded >= slotsLeft) {
                         player = pick(slot.pos, 'M') || pick(slot.pos, 'F') || null;
                     } else if (femaleNeeded > maleNeeded) {
@@ -295,6 +416,11 @@ $v = max(filemtime('styles.css'), filemtime('others.css'), filemtime('scripts.js
                 });
 
                 fieldSlots.forEach((slot, idx) => renderSlot(slot, assignments[idx]));
+
+                // Rebuild on-field set and sync squad visual state
+                onFieldIds.clear();
+                pitch.querySelectorAll('.pitch__player[data-player-id]').forEach(el => onFieldIds.add(el.dataset.playerId));
+                updateSquadState();
             }
 
             // Initial render using the admin's saved formation
@@ -324,6 +450,7 @@ $v = max(filemtime('styles.css'), filemtime('others.css'), filemtime('scripts.js
                     const db = dbByName[rawName.toLowerCase()] || null;
                     return {
                         player_name: db ? db.player_name : rawName,
+                        player_id:   db ? db.player_id   : '',
                         position:    db ? db.position : '',
                         imgFile:     f,
                     };
@@ -367,8 +494,81 @@ $v = max(filemtime('styles.css'), filemtime('others.css'), filemtime('scripts.js
 
                 item.appendChild(img);
                 item.appendChild(info);
+
+                if (player.player_id) {
+                    item.dataset.playerId = player.player_id;
+                    item._player = player;
+                    item.addEventListener('click', () => {
+                        // === PITCH-FIRST: a pitch player was already selected ===
+                        if (selectedEl) {
+                            if (item.classList.contains('roster-list-item--on-field')) {
+                                const otherEl = document.querySelector(`.pitch__player[data-player-id="${player.player_id}"]`);
+                                if (otherEl && otherEl !== selectedEl) {
+                                    swapPitchPlayers(selectedEl, otherEl);
+                                    animatePitchIn(selectedEl);
+                                    animatePitchIn(otherEl);
+                                    flashSquadItem(item);
+                                    clearAllSelections();
+                                }
+                            } else {
+                                replaceOnPitch(selectedEl, player);
+                                flashSquadItem(item);
+                                clearAllSelections();
+                            }
+                            return;
+                        }
+
+                        // === SQUAD-FIRST: handle squad item selection ===
+                        if (selectedSquadItem === item) {
+                            clearAllSelections();
+                            return;
+                        }
+
+                        if (selectedSquadItem) {
+                            if (item.classList.contains('roster-list-item--on-field')) {
+                                if (selectedSquadItem.classList.contains('roster-list-item--on-field')) {
+                                    // Both on field — swap their pitch positions
+                                    const elA = document.querySelector(`.pitch__player[data-player-id="${selectedSquadItem.dataset.playerId}"]`);
+                                    const elB = document.querySelector(`.pitch__player[data-player-id="${player.player_id}"]`);
+                                    if (elA && elB) {
+                                        swapPitchPlayers(elA, elB);
+                                        animatePitchIn(elA);
+                                        animatePitchIn(elB);
+                                        flashSquadItem(item);
+                                        flashSquadItem(selectedSquadItem);
+                                    }
+                                    clearAllSelections();
+                                } else {
+                                    // Selected off-field, clicked on-field — bring selected player in
+                                    const pitchEl = document.querySelector(`.pitch__player[data-player-id="${player.player_id}"]`);
+                                    if (pitchEl) {
+                                        replaceOnPitch(pitchEl, selectedSquadItem._player);
+                                        flashSquadItem(selectedSquadItem);
+                                        clearAllSelections();
+                                    }
+                                }
+                            } else {
+                                // Both off-field — switch selection to this player
+                                selectedSquadItem.classList.remove('roster-list-item--selected');
+                                item.classList.add('roster-list-item--selected');
+                                selectedSquadItem = item;
+                            }
+                            return;
+                        }
+
+                        // Nothing selected — select this squad player as incoming
+                        item.classList.add('roster-list-item--selected');
+                        selectedSquadItem = item;
+                        document.body.classList.add('sub-active');
+                        lineupNote.textContent = 'Tap a pitch player or squad member to swap';
+                    });
+                }
+
                 listEl.appendChild(item);
             });
+
+            // Initial squad on-field sync (first renderLineup ran before items existed)
+            updateSquadState();
 
             // Memorial entry — always shown if her photo exists in the roster folder
             const marisolFile = rosterFiles.find(f => f.replace(/\.webp$/i, '').toLowerCase() === 'marisol');

@@ -86,7 +86,7 @@ if ($con) {
       
         <section id="schedule">
             <div id="schedule-iframe-container" title="team-schedule">
-                <iframe id="schedule-iframe" title="team-schedule" loading="lazy" src="https://www.acsasoccer.org/schedules/?divisionId=1099&periodId=255&seasonId=undefined&teamId=1EB40393B703199D"></iframe>
+                <iframe id="schedule-iframe" title="team-schedule" loading="lazy" src="https://www.acsasoccer.org/schedule/?season_id=383&round_id=704&division_ids=363&group_ids=9638"></iframe>
             </div>
             <div id="social-media">
                 <a href="https://www.instagram.com/salsaverde_fc/" target="_blank" title="Instagram"><img src="images/Instagram_icon.png" alt="Instagram">salsaverde_fc</a>
