@@ -1323,7 +1323,7 @@ footer p {
 
 #schedule-iframe{
     width: 100%;
-    height: 2675px;
+    height: 2700px;
     border: none;
 }
 
@@ -2485,15 +2485,15 @@ footer p {
      * on some engines and shrinks content into a corner with huge empty space.
      */
     #schedule-iframe-container {
-        width: 368px;
-        height: 1713px;
+        width: 374px;
+        height: 1422px;
         padding: 0;
         overflow: hidden;
     }
 
     #schedule-iframe {
         width: 634px;
-        height: 2900px;
+        height: 2410px;
         border: 1px solid black;
         -ms-zoom: 0.59;
         -moz-transform: scale(0.59);
@@ -2509,8 +2509,8 @@ footer p {
     /* Landscape: a bit more zoom + matching box size (same scroll-on-page idea). */
     @media (orientation: landscape) {
         #schedule-iframe-container {
-            width: 432px;
-            height: 1885px;
+            width: 412px;
+            height: 1567px;
         }
 
         #schedule-iframe {
@@ -2524,8 +2524,8 @@ footer p {
 
     @media (orientation: landscape) and (max-height: 450px) {
         #schedule-iframe-container {
-            width: 400px;
-            height: 1740px;
+            width: 380px;
+            height: 1446px;
         }
 
         #schedule-iframe {

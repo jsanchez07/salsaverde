@@ -373,10 +373,10 @@ ini_set('display_errors', 1);
         </div>
             <div id="admin-schedule-import" class="admin-schedule-import">
                 <h2>Import schedule (paste)</h2>
-                <p class="admin-schedule-import__help">Copy the league schedule table from the site (tabs preserved). Paste the <strong>whole season</strong> once — we keep future kickoffs and show the <strong>next</strong> game on the home/stats preview until that time passes. Re-pasting replaces the saved list.</p>
+                <p class="admin-schedule-import__help">Select the schedule on the ACSA site and copy it as plain text (works straight from the grid view — team names may show up doubled, that's fine), or paste a tabbed table. Paste the <strong>whole season</strong> once — we keep future kickoffs and show the <strong>next</strong> game on the home/stats preview until that time passes. Re-pasting replaces the saved list.</p>
                 <form action="import_schedule_paste.php" method="post" class="admin-schedule-import__form">
                     <label for="schedule_paste">Schedule text</label>
-                    <textarea id="schedule_paste" name="schedule_paste" rows="12" cols="80" placeholder="Tabbed rows: Time, Home, Result, Visitor, … with Week N - Saturday, February 14 lines between weeks. Or one line per game: 03/22/2025 10:00 AM Salsa Verde vs Opponent FC"></textarea>
+                    <textarea id="schedule_paste" name="schedule_paste" rows="12" cols="80" placeholder="Copy/paste straight from the ACSA schedule page (e.g. Saturday, September 12, 2026 / Thunder Bunnies / Salsa Verde / 2:00 pm / OCSC 4 / Division 4 / Match). Or tabbed rows: Time, Home, Result, Visitor, … with Week N - Saturday, February 14 lines between weeks. Or one line per game: 03/22/2025 10:00 AM Salsa Verde vs Opponent FC"></textarea>
                     <div class="admin-schedule-import__row">
                         <label for="our_team">Our team (for table paste — picks the other club as opponent):</label>
                         <input type="text" id="our_team" name="our_team" value="Salsa Verde" size="32">

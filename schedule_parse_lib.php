@@ -245,6 +245,128 @@ function parse_schedule_paste_acsa_table(
 }
 
 /**
+ * A team name as it appears in the ACSA grid-card view, copy-pasted as plain
+ * text, shows up doubled (once for the badge's alt text, once for the
+ * visible label) — e.g. "Thunder BunniesThunder Bunnies". Undo that.
+ */
+function schedule_dedupe_doubled_team_name(string $s): string {
+    $s = trim($s);
+    $len = strlen($s);
+    if ($len > 0 && $len % 2 === 0) {
+        $half = $len / 2;
+        $a = trim(substr($s, 0, $half));
+        $b = trim(substr($s, $half));
+        if ($a !== '' && $a === $b) {
+            return $a;
+        }
+    }
+    if (preg_match('/^(.+?)\s+\1$/u', $s, $m)) {
+        return $m[1];
+    }
+
+    return $s;
+}
+
+/**
+ * ACSA grid-card view, copy-pasted as plain text (e.g. selecting the whole
+ * schedule page and copying): repeating blocks of
+ *   Saturday, September 12, 2026
+ *   Thunder BunniesThunder Bunnies
+ *   Salsa VerdeSalsa Verde
+ *   2:00 pm
+ *   OCSC 4
+ *   Division 4
+ *   Match
+ * with blank lines in between that browsers may or may not preserve.
+ *
+ * @return list<array{datetime:string,opponent:string,field:string,line:string}>
+ */
+function parse_schedule_paste_acsa_card_text(string $raw, string $ourTeamFilter): array {
+    $normalized = $raw;
+    $normalized = preg_replace('/<br\s*\/?>/i', "\n", $normalized);
+    $normalized = html_entity_decode(strip_tags($normalized), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $lines = array_values(array_filter(
+        array_map('trim', preg_split('/\R/u', $normalized)),
+        static fn ($l) => $l !== ''
+    ));
+
+    $dateLineRe = '/^(?:Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday),\s*([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})\s*$/i';
+    $timeLineRe = '/^(\d{1,2}):(\d{2})\s*([AaPp][Mm])$/';
+
+    $found = [];
+    $n = count($lines);
+    $i = 0;
+    while ($i < $n) {
+        if (!preg_match($dateLineRe, $lines[$i], $dm)) {
+            $i++;
+            continue;
+        }
+        $monthNum = schedule_month_num_from_name($dm[1]);
+        $day = (int) $dm[2];
+        $year = (int) $dm[3];
+        $dateLine = $lines[$i];
+        $i++;
+
+        if ($monthNum === null) {
+            continue;
+        }
+
+        $teamLines = [];
+        while ($i < $n && !preg_match($timeLineRe, $lines[$i]) && !preg_match($dateLineRe, $lines[$i])) {
+            $teamLines[] = $lines[$i];
+            $i++;
+        }
+
+        if ($i >= $n || !preg_match($timeLineRe, $lines[$i], $tm)) {
+            continue;
+        }
+        $hour = (int) $tm[1];
+        $minute = (int) $tm[2];
+        $ap = strtoupper($tm[3]);
+        if ($ap === 'PM' && $hour < 12) {
+            $hour += 12;
+        }
+        if ($ap === 'AM' && $hour === 12) {
+            $hour = 0;
+        }
+        $i++;
+
+        $venue = '';
+        if ($i < $n && !preg_match($dateLineRe, $lines[$i])) {
+            $venue = $lines[$i];
+            $i++;
+        }
+        while ($i < $n && !preg_match($dateLineRe, $lines[$i])) {
+            $i++;
+        }
+
+        if (count($teamLines) < 2 || $ourTeamFilter === '') {
+            continue;
+        }
+        $home = schedule_dedupe_doubled_team_name($teamLines[0]);
+        $visitor = schedule_dedupe_doubled_team_name($teamLines[1]);
+        $opponent = schedule_opponent_from_home_visitor($home, $visitor, $ourTeamFilter);
+        if ($opponent === null || $opponent === '') {
+            continue;
+        }
+
+        $ts = mktime($hour, $minute, 0, $monthNum, $day, $year);
+        if ($ts === false || $ts <= 0) {
+            continue;
+        }
+
+        $found[] = [
+            'datetime' => date('Y-m-d H:i:s', $ts),
+            'opponent' => $opponent,
+            'field' => $venue,
+            'line' => $dateLine,
+        ];
+    }
+
+    return $found;
+}
+
+/**
  * @return list<array{datetime:string,opponent:string,line:string}>
  */
 function parse_schedule_paste(
@@ -254,6 +376,11 @@ function parse_schedule_paste(
     ?int $scheduleBaseYear = null,
     ?string $firstBlockDateYmd = null
 ): array {
+    $cardText = parse_schedule_paste_acsa_card_text($raw, $ourTeamFilter);
+    if ($cardText !== []) {
+        return schedule_dedup_and_sort_games($cardText);
+    }
+
     $acsa = parse_schedule_paste_acsa_table($raw, $ourTeamFilter, $requireOurTeamInLine, $scheduleBaseYear, $firstBlockDateYmd);
     if ($acsa !== []) {
         return schedule_dedup_and_sort_games($acsa);
