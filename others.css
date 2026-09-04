@@ -178,3 +178,136 @@ body > main {
     color: #006400;
     font-weight: 600;
 }
+
+/* Standings table (standings.php) — same grid-table pattern as
+   #player-total-stats (statistics page): a real <table> with display:grid
+   rows so columns line up without JS, green header, zebra striping, hover. */
+#standings-table-container {
+    width: 100%;
+    max-width: 50rem;
+    margin: 0 auto 40px;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+.standings-empty {
+    text-align: center;
+    margin: 40px 0;
+    font-size: 1.1rem;
+    color: #555;
+}
+
+#standings-table {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    border: 0;
+    border-spacing: 0;
+    font-size: 1rem;
+}
+
+#standings-table thead,
+#standings-table tbody {
+    display: block;
+    width: 100%;
+}
+
+#standings-table thead tr,
+#standings-table tbody tr {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 0.5fr) minmax(0, 2.2fr)
+        minmax(0, 0.55fr) minmax(0, 0.55fr) minmax(0, 0.55fr) minmax(0, 0.6fr)
+        minmax(0, 0.6fr) minmax(0, 0.6fr) minmax(0, 0.6fr) minmax(0, 0.7fr);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#standings-table th {
+    background-color: #228B22;
+    color: white;
+    border: 2px solid white;
+    padding: 0.45rem 0.35rem;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    box-sizing: border-box;
+}
+
+#standings-table td {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 0.35rem;
+    text-align: center;
+    min-width: 0;
+    box-sizing: border-box;
+    font-size: 0.95rem;
+}
+
+.standings-table__team-col {
+    justify-content: flex-start !important;
+    gap: 8px;
+    text-align: left;
+}
+
+.standings-table__team-col span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.standings-table__logo {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 4px;
+}
+
+#standings-table tbody tr:nth-child(odd) {
+    background-color: #ddffdd;
+}
+
+#standings-table tbody tr:hover {
+    background-color: #006400;
+    color: white;
+}
+
+/* Salsa Verde's own row, highlighted regardless of striping/hover */
+.standings-table__row--us {
+    background-color: #9EF0BF !important;
+    font-weight: 700;
+}
+
+.standings-table__row--us:hover {
+    background-color: #006400 !important;
+    color: white;
+}
+
+@media (max-width: 700px) {
+    /* Drop GF/GA/GD on narrow screens — 10 columns is too cramped, and
+       these are the least essential (W/D/L/GP/PPG tell the story). */
+    #standings-table thead tr,
+    #standings-table tbody tr {
+        grid-template-columns:
+            minmax(0, 0.5fr) minmax(0, 2fr)
+            minmax(0, 0.6fr) minmax(0, 0.6fr) minmax(0, 0.6fr) minmax(0, 0.65fr)
+            minmax(0, 0.75fr);
+    }
+
+    /* #standings-table td already sets display:flex at higher specificity
+       (id+tag beats a single class) — needs to match that specificity to
+       actually win and hide these. */
+    #standings-table th.standings-table__optional,
+    #standings-table td.standings-table__optional {
+        display: none;
+    }
+
+    #standings-table th,
+    #standings-table td {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.25rem;
+    }
+}

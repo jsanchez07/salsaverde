@@ -32,7 +32,7 @@ if ($con) {
         <a href="index.php#about" onclick="toggleMenu()">About</a>
         <a href="index.php#schedule" onclick="toggleMenu()">Schedule</a>
         <a href="gallery.html">Gallery</a>
-        <a href="standings.html">Standings</a>
+        <a href="standings.php">Standings</a>
         <a href="roster.php">Roster</a>
         <a href="statistics.php">Statistics</a>
         <a href="contact.html">Resources</a>

@@ -2,3 +2,4 @@
 dbConfig.php
 data/schedule_next_override.json
 data/schedule_parsed.json
+data/standings_parsed.json
