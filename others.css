@@ -183,18 +183,17 @@ body > main {
    #player-total-stats (statistics page): a real <table> with display:grid
    rows so columns line up without JS, green header, zebra striping, hover.
    Fixed-width columns (not fr units) on purpose: the table has a real
-   natural width (835px), and on anything too narrow to fit that,
-   #standings-table-container scrolls horizontally instead of
+   natural width (890px, including PTS), and on anything too narrow to fit
+   that, #standings-table-container scrolls horizontally instead of
    squeezing/hiding columns — same behavior as the actual ACSA site's own
-   table. max-width here matches 900px (same as #schedule-iframe-container
-   elsewhere on the site) specifically so it's wide enough to fit the whole
-   835px table with room to spare on any normal desktop window — the table
-   was overflowing this container by ~75px before, invisibly (no visible
-   scrollbar in a static view, easy to miss), which made the last column
-   look cut off/misaligned rather than just "needs a scroll". */
+   table. max-width is wide enough to fit the whole table with room to
+   spare on any normal desktop window — a too-narrow container here
+   previously caused invisible overflow (no visible scrollbar in a static
+   view), which made the last column look cut off/misaligned rather than
+   just "needs a scroll". */
 #standings-table-container {
     width: 100%;
-    max-width: 900px;
+    max-width: 950px;
     margin: 0 auto 40px;
     padding: 0 20px;
     box-sizing: border-box;
@@ -228,7 +227,7 @@ body > main {
 #standings-table tbody tr {
     display: grid;
     width: max-content;
-    grid-template-columns: 40px 200px 50px 50px 50px 55px 55px 55px 55px 65px 160px;
+    grid-template-columns: 40px 200px 50px 50px 50px 55px 55px 55px 55px 55px 65px 160px;
     box-sizing: border-box;
 }
 

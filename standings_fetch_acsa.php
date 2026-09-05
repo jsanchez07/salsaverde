@@ -41,7 +41,7 @@ function fetch_acsa_standings_html(string $seasonId, string $divisionId, string 
 }
 
 /**
- * @return list<array{rank:int,team:string,logo:string,w:int,d:int,l:int,gp:int,gf:int,ga:int,gd:int,ppg:string,last5:list<array{result:string,label:string}>}>
+ * @return list<array{rank:int,team:string,logo:string,w:int,d:int,l:int,gp:int,gf:int,ga:int,gd:int,pts:int,ppg:string,last5:list<array{result:string,label:string}>}>
  */
 function parse_acsa_standings_html(string $html): array {
     $doc = new DOMDocument();
@@ -93,17 +93,23 @@ function parse_acsa_standings_html(string $html): array {
             }
         }
 
+        $w = (int) $cell('at-stnd-w');
+        $d = (int) $cell('at-stnd-d');
+
         $rows[] = [
             'rank' => (int) $cell('at-stnd-nm'),
             'team' => $team,
             'logo' => $logo,
-            'w' => (int) $cell('at-stnd-w'),
-            'd' => (int) $cell('at-stnd-d'),
+            'w' => $w,
+            'd' => $d,
             'l' => (int) $cell('at-stnd-l'),
             'gp' => (int) $cell('at-stnd-gp'),
             'gf' => (int) $cell('at-stnd-gf'),
             'ga' => (int) $cell('at-stnd-ga'),
             'gd' => (int) $cell('at-stnd-gd'),
+            // ACSA's table doesn't provide total points, only points-per-game
+            // (ppg) — a win is 3 points, a draw is 1, a loss is 0.
+            'pts' => ($w * 3) + $d,
             'ppg' => $cell('at-stnd-ppg'),
             'last5' => $last5,
         ];
@@ -113,7 +119,7 @@ function parse_acsa_standings_html(string $html): array {
 }
 
 /**
- * @return list<array{rank:int,team:string,logo:string,w:int,d:int,l:int,gp:int,gf:int,ga:int,gd:int,ppg:string,last5:list<array{result:string,label:string}>}>
+ * @return list<array{rank:int,team:string,logo:string,w:int,d:int,l:int,gp:int,gf:int,ga:int,gd:int,pts:int,ppg:string,last5:list<array{result:string,label:string}>}>
  */
 function fetch_and_parse_acsa_standings(string $seasonId, string $divisionId, string $roundId): array {
     $html = fetch_acsa_standings_html($seasonId, $divisionId, $roundId);
@@ -129,7 +135,7 @@ function standings_parsed_json_path(): string {
 }
 
 /**
- * @param list<array{rank:int,team:string,logo:string,w:int,d:int,l:int,gp:int,gf:int,ga:int,gd:int,ppg:string,last5:list<array{result:string,label:string}>}> $rows
+ * @param list<array{rank:int,team:string,logo:string,w:int,d:int,l:int,gp:int,gf:int,ga:int,gd:int,pts:int,ppg:string,last5:list<array{result:string,label:string}>}> $rows
  */
 function save_parsed_standings(array $rows): bool {
     $path = standings_parsed_json_path();
@@ -146,7 +152,7 @@ function save_parsed_standings(array $rows): bool {
 }
 
 /**
- * @return list<array{rank:int,team:string,logo:string,w:int,d:int,l:int,gp:int,gf:int,ga:int,gd:int,ppg:string,last5:list<array{result:string,label:string}>}>
+ * @return list<array{rank:int,team:string,logo:string,w:int,d:int,l:int,gp:int,gf:int,ga:int,gd:int,pts:int,ppg:string,last5:list<array{result:string,label:string}>}>
  */
 function load_parsed_standings(): array {
     $path = standings_parsed_json_path();

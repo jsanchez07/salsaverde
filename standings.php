@@ -56,6 +56,7 @@ $standingsRows = load_parsed_standings();
                             <th>GF</th>
                             <th>GA</th>
                             <th>GD</th>
+                            <th>PTS</th>
                             <th>PPG</th>
                             <th>Last 5</th>
                         </tr>
@@ -78,6 +79,7 @@ $standingsRows = load_parsed_standings();
                             <td><?php echo (int) $row['gf']; ?></td>
                             <td><?php echo (int) $row['ga']; ?></td>
                             <td><?php echo (int) $row['gd']; ?></td>
+                            <td><?php echo (int) $row['pts']; ?></td>
                             <td><?php echo htmlspecialchars((string) $row['ppg']); ?></td>
                             <td class="standings-table__last5">
                                 <?php foreach (($row['last5'] ?? []) as $game) { ?>
