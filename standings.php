@@ -53,10 +53,11 @@ $standingsRows = load_parsed_standings();
                             <th>D</th>
                             <th>L</th>
                             <th>GP</th>
-                            <th class="standings-table__optional">GF</th>
-                            <th class="standings-table__optional">GA</th>
-                            <th class="standings-table__optional">GD</th>
+                            <th>GF</th>
+                            <th>GA</th>
+                            <th>GD</th>
                             <th>PPG</th>
+                            <th>Last 5</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -74,10 +75,15 @@ $standingsRows = load_parsed_standings();
                             <td><?php echo (int) $row['d']; ?></td>
                             <td><?php echo (int) $row['l']; ?></td>
                             <td><?php echo (int) $row['gp']; ?></td>
-                            <td class="standings-table__optional"><?php echo (int) $row['gf']; ?></td>
-                            <td class="standings-table__optional"><?php echo (int) $row['ga']; ?></td>
-                            <td class="standings-table__optional"><?php echo (int) $row['gd']; ?></td>
+                            <td><?php echo (int) $row['gf']; ?></td>
+                            <td><?php echo (int) $row['ga']; ?></td>
+                            <td><?php echo (int) $row['gd']; ?></td>
                             <td><?php echo htmlspecialchars((string) $row['ppg']); ?></td>
+                            <td class="standings-table__last5">
+                                <?php foreach (($row['last5'] ?? []) as $game) { ?>
+                                <span class="standings-last5__pill standings-last5__pill--<?php echo htmlspecialchars((string) $game['result']); ?>"><?php echo htmlspecialchars((string) $game['label']); ?></span>
+                                <?php } ?>
+                            </td>
                         </tr>
                         <?php } ?>
                     </tbody>

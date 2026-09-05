@@ -181,13 +181,19 @@ body > main {
 
 /* Standings table (standings.php) — same grid-table pattern as
    #player-total-stats (statistics page): a real <table> with display:grid
-   rows so columns line up without JS, green header, zebra striping, hover. */
+   rows so columns line up without JS, green header, zebra striping, hover.
+   Fixed-width columns (not fr units) on purpose: the table has a real
+   natural width, and #standings-table-container scrolls horizontally
+   instead of squeezing/hiding columns on narrow screens — same behavior
+   as the actual ACSA site's own table. */
 #standings-table-container {
     width: 100%;
     max-width: 50rem;
     margin: 0 auto 40px;
     padding: 0 20px;
     box-sizing: border-box;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .standings-empty {
@@ -200,7 +206,7 @@ body > main {
 #standings-table {
     display: flex;
     flex-direction: column;
-    width: 100%;
+    width: max-content;
     border: 0;
     border-spacing: 0;
     font-size: 1rem;
@@ -209,17 +215,14 @@ body > main {
 #standings-table thead,
 #standings-table tbody {
     display: block;
-    width: 100%;
+    width: max-content;
 }
 
 #standings-table thead tr,
 #standings-table tbody tr {
     display: grid;
-    grid-template-columns:
-        minmax(0, 0.5fr) minmax(0, 2.2fr)
-        minmax(0, 0.55fr) minmax(0, 0.55fr) minmax(0, 0.55fr) minmax(0, 0.6fr)
-        minmax(0, 0.6fr) minmax(0, 0.6fr) minmax(0, 0.6fr) minmax(0, 0.7fr);
-    width: 100%;
+    width: max-content;
+    grid-template-columns: 40px 200px 50px 50px 50px 55px 55px 55px 55px 65px 160px;
     box-sizing: border-box;
 }
 
@@ -233,6 +236,7 @@ body > main {
     font-weight: 700;
     letter-spacing: 0.02em;
     box-sizing: border-box;
+    white-space: nowrap;
 }
 
 #standings-table td {
@@ -266,6 +270,35 @@ body > main {
     border-radius: 4px;
 }
 
+.standings-table__last5 {
+    gap: 3px;
+}
+
+.standings-last5__pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+}
+
+.standings-last5__pill--win {
+    background-color: #2e9e3f;
+}
+
+.standings-last5__pill--draw {
+    background-color: #9a9a9a;
+}
+
+.standings-last5__pill--lose {
+    background-color: #d9453d;
+}
+
 #standings-table tbody tr:nth-child(odd) {
     background-color: #ddffdd;
 }
@@ -287,24 +320,6 @@ body > main {
 }
 
 @media (max-width: 700px) {
-    /* Drop GF/GA/GD on narrow screens — 10 columns is too cramped, and
-       these are the least essential (W/D/L/GP/PPG tell the story). */
-    #standings-table thead tr,
-    #standings-table tbody tr {
-        grid-template-columns:
-            minmax(0, 0.5fr) minmax(0, 2fr)
-            minmax(0, 0.6fr) minmax(0, 0.6fr) minmax(0, 0.6fr) minmax(0, 0.65fr)
-            minmax(0, 0.75fr);
-    }
-
-    /* #standings-table td already sets display:flex at higher specificity
-       (id+tag beats a single class) — needs to match that specificity to
-       actually win and hide these. */
-    #standings-table th.standings-table__optional,
-    #standings-table td.standings-table__optional {
-        display: none;
-    }
-
     #standings-table th,
     #standings-table td {
         font-size: 0.8rem;

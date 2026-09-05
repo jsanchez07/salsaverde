@@ -41,7 +41,7 @@ function fetch_acsa_standings_html(string $seasonId, string $divisionId, string 
 }
 
 /**
- * @return list<array{rank:int,team:string,logo:string,w:int,d:int,l:int,gp:int,gf:int,ga:int,gd:int,ppg:string}>
+ * @return list<array{rank:int,team:string,logo:string,w:int,d:int,l:int,gp:int,gf:int,ga:int,gd:int,ppg:string,last5:list<array{result:string,label:string}>}>
  */
 function parse_acsa_standings_html(string $html): array {
     $doc = new DOMDocument();
@@ -74,6 +74,25 @@ function parse_acsa_standings_html(string $html): array {
             continue;
         }
 
+        $last5 = [];
+        $last5Node = $xpath->query('.//td[contains(@class,"at-stnd-last_5")]', $tr)->item(0);
+        if ($last5Node !== null) {
+            $spans = $xpath->query('.//span', $last5Node);
+            foreach ($spans as $span) {
+                $classAttr = $span->getAttribute('class');
+                if (strpos($classAttr, 'last-games-win') !== false) {
+                    $result = 'win';
+                } elseif (strpos($classAttr, 'last-games-draw') !== false) {
+                    $result = 'draw';
+                } elseif (strpos($classAttr, 'last-games-lose') !== false) {
+                    $result = 'lose';
+                } else {
+                    continue;
+                }
+                $last5[] = ['result' => $result, 'label' => trim($span->textContent)];
+            }
+        }
+
         $rows[] = [
             'rank' => (int) $cell('at-stnd-nm'),
             'team' => $team,
@@ -86,6 +105,7 @@ function parse_acsa_standings_html(string $html): array {
             'ga' => (int) $cell('at-stnd-ga'),
             'gd' => (int) $cell('at-stnd-gd'),
             'ppg' => $cell('at-stnd-ppg'),
+            'last5' => $last5,
         ];
     }
 
@@ -93,7 +113,7 @@ function parse_acsa_standings_html(string $html): array {
 }
 
 /**
- * @return list<array{rank:int,team:string,logo:string,w:int,d:int,l:int,gp:int,gf:int,ga:int,gd:int,ppg:string}>
+ * @return list<array{rank:int,team:string,logo:string,w:int,d:int,l:int,gp:int,gf:int,ga:int,gd:int,ppg:string,last5:list<array{result:string,label:string}>}>
  */
 function fetch_and_parse_acsa_standings(string $seasonId, string $divisionId, string $roundId): array {
     $html = fetch_acsa_standings_html($seasonId, $divisionId, $roundId);
@@ -109,7 +129,7 @@ function standings_parsed_json_path(): string {
 }
 
 /**
- * @param list<array{rank:int,team:string,logo:string,w:int,d:int,l:int,gp:int,gf:int,ga:int,gd:int,ppg:string}> $rows
+ * @param list<array{rank:int,team:string,logo:string,w:int,d:int,l:int,gp:int,gf:int,ga:int,gd:int,ppg:string,last5:list<array{result:string,label:string}>}> $rows
  */
 function save_parsed_standings(array $rows): bool {
     $path = standings_parsed_json_path();
@@ -126,7 +146,7 @@ function save_parsed_standings(array $rows): bool {
 }
 
 /**
- * @return list<array{rank:int,team:string,logo:string,w:int,d:int,l:int,gp:int,gf:int,ga:int,gd:int,ppg:string}>
+ * @return list<array{rank:int,team:string,logo:string,w:int,d:int,l:int,gp:int,gf:int,ga:int,gd:int,ppg:string,last5:list<array{result:string,label:string}>}>
  */
 function load_parsed_standings(): array {
     $path = standings_parsed_json_path();
