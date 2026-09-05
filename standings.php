@@ -47,7 +47,7 @@ $standingsRows = load_parsed_standings();
                 <table id="standings-table">
                     <thead>
                         <tr>
-                            <th>#</th>
+                            <th class="standings-table__rank-col">#</th>
                             <th class="standings-table__team-col">Team</th>
                             <th>W</th>
                             <th>D</th>
@@ -65,7 +65,7 @@ $standingsRows = load_parsed_standings();
                         <?php foreach ($standingsRows as $row) { ?>
                         <?php $isUs = strcasecmp(trim((string) $row['team']), $acsaOurTeam) === 0; ?>
                         <tr class="<?php echo $isUs ? 'standings-table__row--us' : ''; ?>">
-                            <td><?php echo (int) $row['rank']; ?></td>
+                            <td class="standings-table__rank-col"><?php echo (int) $row['rank']; ?></td>
                             <td class="standings-table__team-col">
                                 <?php if (!empty($row['logo'])) { ?>
                                 <img class="standings-table__logo" src="<?php echo htmlspecialchars((string) $row['logo']); ?>" alt="">

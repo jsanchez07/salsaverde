@@ -199,6 +199,12 @@ body > main {
     box-sizing: border-box;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+    /* Without this, rubber-band/bounce overscroll (trackpad or touch) lets
+       you scroll a hair past the true left/right edge, and the sticky #/
+       Team columns don't perfectly track that elastic overshoot — showing
+       a sliver of the next scrolling column bleeding through on the wrong
+       side. Contain the scroll to its real bounds so that can't happen. */
+    overscroll-behavior-x: contain;
 }
 
 .standings-empty {
@@ -255,10 +261,27 @@ body > main {
     font-size: 0.95rem;
 }
 
+/* # and Team stay put while the stat columns scroll underneath — the
+   header's own green background (#standings-table th, higher specificity
+   via id+tag) still wins there, so only the body cells need an explicit
+   background here to stay opaque over the scrolling content behind them. */
+.standings-table__rank-col,
 .standings-table__team-col {
+    position: sticky;
+    z-index: 2;
+    background-color: #fff;
+}
+
+.standings-table__rank-col {
+    left: 0;
+}
+
+.standings-table__team-col {
+    left: 40px;
     justify-content: flex-start !important;
     gap: 8px;
     text-align: left;
+    box-shadow: 2px 0 4px rgba(0, 0, 0, 0.12);
 }
 
 .standings-table__team-col span {
@@ -308,26 +331,69 @@ body > main {
     background-color: #ddffdd;
 }
 
-#standings-table tbody tr:hover {
-    background-color: #006400;
-    color: white;
+#standings-table tbody tr:nth-child(odd) .standings-table__rank-col,
+#standings-table tbody tr:nth-child(odd) .standings-table__team-col {
+    background-color: #ddffdd;
 }
 
-/* Salsa Verde's own row, highlighted regardless of striping/hover */
+/* Salsa Verde's own row, highlighted regardless of striping. No hover
+   state on any row here — nothing in this table is clickable. */
 .standings-table__row--us {
-    background-color: #9EF0BF !important;
+    background-color: #0B7A3B !important;
+    color: #fff;
     font-weight: 700;
 }
 
-.standings-table__row--us:hover {
-    background-color: #006400 !important;
-    color: white;
+.standings-table__row--us .standings-table__rank-col,
+.standings-table__row--us .standings-table__team-col {
+    background-color: #0B7A3B !important;
+    color: #fff;
 }
 
 @media (max-width: 700px) {
+    /* The container's own left/right padding created a gap between the
+       viewport edge and where the sticky columns actually stick (sticky
+       sticks to the *padding* edge, not the true container edge) — nothing
+       opaque covered that gap, so scrolling content not yet fully cleared
+       showed through there. Removing padding on mobile (where scrolling
+       actually happens) closes that gap entirely; desktop keeps its
+       padding since it never needs to scroll. */
+    #standings-table-container {
+        padding: 0;
+    }
+
     #standings-table th,
     #standings-table td {
         font-size: 0.8rem;
         padding: 0.4rem 0.25rem;
+    }
+
+    /* Team column width here is deliberate: 150px is the smallest that
+       fits every real team name this season on one line at 0.72rem with no
+       truncation ("The Vicious Turtles" is the longest, measuring ~107px
+       of text at that size) — teams are fixed for the season, so this
+       isn't guesswork that could break later. */
+    #standings-table thead tr,
+    #standings-table tbody tr {
+        grid-template-columns: 32px 150px 40px 40px 40px 44px 44px 44px 44px 44px 55px 130px;
+    }
+
+    .standings-table__rank-col {
+        left: 0;
+    }
+
+    .standings-table__team-col {
+        left: 32px;
+    }
+
+    .standings-table__team-col span {
+        font-size: 0.72rem;
+        overflow: visible;
+        white-space: nowrap;
+    }
+
+    .standings-table__logo {
+        width: 20px;
+        height: 20px;
     }
 }
