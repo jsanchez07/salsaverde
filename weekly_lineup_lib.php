@@ -291,6 +291,28 @@ function weekly_lineup_active_players(mysqli $con): array {
     return $players;
 }
 
+function weekly_lineup_photos_dir(): string {
+    return __DIR__ . '/data/weekly_lineup_photos';
+}
+
+/**
+ * A photo uploaded through the "add a former player" picker for someone
+ * with no current roster/ photo — stored separately from roster/ itself
+ * (keyed by player_id, not name) since these aren't part of the active
+ * roster, just a one-off picture for the weekly lineup / its shareable link.
+ */
+function weekly_lineup_former_player_photo(string $playerId): ?string {
+    $dir = weekly_lineup_photos_dir();
+    foreach (['webp', 'jpg', 'jpeg', 'png'] as $ext) {
+        $path = $dir . '/' . $playerId . '.' . $ext;
+        if (is_readable($path)) {
+            return 'data/weekly_lineup_photos/' . $playerId . '.' . $ext;
+        }
+    }
+
+    return null;
+}
+
 /**
  * Everyone in the players table who ISN'T currently pictured in roster/ —
  * former players (status='0') and any leftover status='1' rows with no
@@ -313,7 +335,7 @@ function weekly_lineup_inactive_players(mysqli $con): array {
         $players[] = [
             'player_id'   => $row['player_id'],
             'player_name' => $row['player_name'],
-            'photo'       => null,
+            'photo'       => weekly_lineup_former_player_photo($row['player_id']),
             'positions'   => $positionMap[$row['player_id']] ?? [],
         ];
     }
