@@ -4,5 +4,3 @@ data/schedule_next_override.json
 data/schedule_parsed.json
 data/standings_parsed.json
 data/weekly_lineups/*.json
-data/weekly_lineup_photos/*
-!data/weekly_lineup_photos/.gitkeep

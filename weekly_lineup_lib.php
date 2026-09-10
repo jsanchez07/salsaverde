@@ -291,26 +291,39 @@ function weekly_lineup_active_players(mysqli $con): array {
     return $players;
 }
 
-function weekly_lineup_photos_dir(): string {
-    return __DIR__ . '/data/weekly_lineup_photos';
+/**
+ * @return array<string,string> lowercase display name => all_time_roster/ filename
+ */
+function weekly_lineup_all_time_roster_photo_map(): array {
+    $map = [];
+    $dir = __DIR__ . '/all_time_roster';
+    foreach (array_diff(scandir($dir), ['.', '..', '.DS_Store']) as $file) {
+        if (!preg_match('/\.(webp|jpe?g|png)$/i', $file)) {
+            continue;
+        }
+        $base = preg_replace('/\.(webp|jpe?g|png)$/i', '', $file);
+        if (strtolower($base) === 'default') {
+            continue;
+        }
+        $displayName = str_replace('_', ' ', $base);
+        $map[strtolower($displayName)] = $file;
+    }
+
+    return $map;
 }
 
 /**
- * A photo uploaded through the "add a former player" picker for someone
- * with no current roster/ photo — stored separately from roster/ itself
- * (keyed by player_id, not name) since these aren't part of the active
- * roster, just a one-off picture for the weekly lineup / its shareable link.
+ * Same lookup statistics.js already does client-side for players who might
+ * not be on the current active roster — all_time_roster/ has a photo for
+ * (almost) everyone who's ever played, named the same way as roster/
+ * (Player_Name.webp). Falls back to the folder's own Default.jpg, same as
+ * statistics.js does on an image load error.
  */
-function weekly_lineup_former_player_photo(string $playerId): ?string {
-    $dir = weekly_lineup_photos_dir();
-    foreach (['webp', 'jpg', 'jpeg', 'png'] as $ext) {
-        $path = $dir . '/' . $playerId . '.' . $ext;
-        if (is_readable($path)) {
-            return 'data/weekly_lineup_photos/' . $playerId . '.' . $ext;
-        }
-    }
+function weekly_lineup_all_time_roster_photo(string $playerName): string {
+    $map = weekly_lineup_all_time_roster_photo_map();
+    $key = strtolower($playerName);
 
-    return null;
+    return isset($map[$key]) ? 'all_time_roster/' . $map[$key] : 'all_time_roster/Default.jpg';
 }
 
 /**
@@ -335,7 +348,7 @@ function weekly_lineup_inactive_players(mysqli $con): array {
         $players[] = [
             'player_id'   => $row['player_id'],
             'player_name' => $row['player_name'],
-            'photo'       => weekly_lineup_former_player_photo($row['player_id']),
+            'photo'       => weekly_lineup_all_time_roster_photo($row['player_name']),
             'positions'   => $positionMap[$row['player_id']] ?? [],
         ];
     }

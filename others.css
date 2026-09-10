@@ -560,11 +560,6 @@ body > main {
     border: 1px solid #999;
 }
 
-.wl-add-former__row input[type="file"] {
-    max-width: 220px;
-    font-size: 0.8rem;
-}
-
 .wl-chip {
     padding: 0.35rem 0.7rem;
     border-radius: 999px;

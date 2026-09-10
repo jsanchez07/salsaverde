@@ -489,10 +489,8 @@ ini_set('display_errors', 1);
                             <select id="wl-inactive-select">
                                 <option value="">— pick a player —</option>
                             </select>
-                            <input type="file" id="wl-inactive-photo-input" accept="image/*">
                             <button type="button" id="wl-inactive-add-btn">Add</button>
                         </div>
-                        <span id="wl-inactive-status" class="manage-lineup-status" aria-live="polite"></span>
                     </div>
                 </div>
 
@@ -775,9 +773,7 @@ ini_set('display_errors', 1);
         const viewLink        = document.getElementById('wl-view-link');
         const subsPreview     = document.getElementById('wl-subs-preview');
         const inactiveSelect  = document.getElementById('wl-inactive-select');
-        const inactivePhotoInput = document.getElementById('wl-inactive-photo-input');
         const inactiveAddBtn  = document.getElementById('wl-inactive-add-btn');
-        const inactiveStatus  = document.getElementById('wl-inactive-status');
 
         let current = null;
         let selectedPlayerId = null;
@@ -988,37 +984,12 @@ ini_set('display_errors', 1);
             renderAll();
         });
 
-        inactiveAddBtn.addEventListener('click', async function () {
+        inactiveAddBtn.addEventListener('click', function () {
             if (!current || !inactiveSelect.value) return;
             const pid = inactiveSelect.value;
             const idx = (current.inactive_players || []).findIndex(p => p.player_id === pid);
             if (idx === -1) return;
             const [player] = current.inactive_players.splice(idx, 1);
-
-            const photoFile = inactivePhotoInput.files[0];
-            if (photoFile) {
-                inactiveStatus.textContent = 'Uploading photo…';
-                inactiveStatus.className = 'manage-lineup-status';
-                try {
-                    const formData = new FormData();
-                    formData.append('player_id', pid);
-                    formData.append('photo', photoFile);
-                    const res = await fetch('upload_weekly_lineup_photo.php', { method: 'POST', body: formData });
-                    const data = await res.json();
-                    if (data.success) {
-                        player.photo = data.photo;
-                        inactiveStatus.textContent = '';
-                    } else {
-                        inactiveStatus.textContent = 'Photo error: ' + (data.error || 'unknown') + ' — added without a photo.';
-                        inactiveStatus.className = 'manage-lineup-status manage-lineup-status--err';
-                    }
-                } catch (e) {
-                    inactiveStatus.textContent = 'Photo upload failed — added without a photo.';
-                    inactiveStatus.className = 'manage-lineup-status manage-lineup-status--err';
-                }
-                inactivePhotoInput.value = '';
-            }
-
             current.players.push(player);
             if (!current.available_player_ids.includes(pid)) current.available_player_ids.push(pid);
             renderAll();
