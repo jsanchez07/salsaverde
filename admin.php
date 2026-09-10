@@ -20,11 +20,14 @@ ini_set('display_errors', 1);
     //echo "the errors are turned on <br />";
     
     require('dbConfig.php');
-  
+    require_once __DIR__ . '/weekly_lineup_lib.php';
+
     $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
     if(!$con){
         echo("Failed to connect to the database");
     }
+
+    $weeklyLineupWeeks = weekly_lineup_all_weeks();
 
 
     $gamesQuery = "SELECT game_id, date, result, our_score, their_score, field, opponent from games ORDER BY date DESC";
@@ -448,6 +451,80 @@ ini_set('display_errors', 1);
             </div>
         </div>
 
+        <!----------------------------- Weekly Lineup ---------------------------------->
+        <div id="weekly-lineup-header">
+            <h2>Weekly Lineup</h2>
+        </div>
+        <div id="weekly-lineup-admin">
+            <p class="manage-lineup-hint">Pick a game, mark who's available that week, then tap a player below and tap a spot on the pitch to place them as starter (tap again to replace). Tap a filled spot with no one selected to clear it. Anyone available but not starting shows up automatically as a substitute, with their eligible positions (set on the Manage Lineup screen above) shown next to their name.</p>
+
+            <div class="wl-admin-controls">
+                <div class="wl-admin-field">
+                    <label for="wl-week-select">Game</label>
+                    <select id="wl-week-select">
+                        <option value="">— select a game —</option>
+                        <?php foreach ($weeklyLineupWeeks as $w) { ?>
+                        <option value="<?php echo htmlspecialchars($w['week_key']); ?>"><?php echo htmlspecialchars(date('M j', strtotime($w['datetime'])) . ' vs ' . $w['opponent']); ?></option>
+                        <?php } ?>
+                    </select>
+                </div>
+                <div class="wl-admin-field">
+                    <label for="wl-formation-select">Formation</label>
+                    <select id="wl-formation-select">
+                        <option value="4-4-2">4-4-2</option>
+                        <option value="4-3-3">4-3-3</option>
+                        <option value="4-2-3-1">4-2-3-1</option>
+                        <option value="5-3-2">5-3-2</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="wl-admin-body" class="wl-admin-body" style="display:none">
+                <div class="wl-availability">
+                    <h3 class="wl-subheading">Available this week</h3>
+                    <div id="wl-availability-list" class="wl-chip-list"></div>
+                    <div class="wl-add-former">
+                        <label for="wl-inactive-select">Not on the roster? Add a former player for this game</label>
+                        <div class="wl-add-former__row">
+                            <select id="wl-inactive-select">
+                                <option value="">— pick a player —</option>
+                            </select>
+                            <button type="button" id="wl-inactive-add-btn">Add</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wl-builder">
+                    <div class="wl-pitch-wrap">
+                        <div class="pitch" id="wl-pitch" aria-label="Weekly lineup builder pitch">
+                            <div class="pitch__center-line"></div>
+                            <div class="pitch__center-circle"></div>
+                            <div class="pitch__center-dot"></div>
+                            <div class="pitch__penalty-area pitch__penalty-area--top"></div>
+                            <div class="pitch__goal-area pitch__goal-area--top"></div>
+                            <div class="pitch__penalty-area pitch__penalty-area--bottom"></div>
+                            <div class="pitch__goal-area pitch__goal-area--bottom"></div>
+                        </div>
+                    </div>
+                    <div class="wl-assign-panel">
+                        <h3 class="wl-subheading">Tap a player, then tap a pitch spot</h3>
+                        <div id="wl-assign-list" class="wl-chip-list"></div>
+                    </div>
+                </div>
+
+                <div class="wl-subs-section">
+                    <h3 class="wl-subheading">Substitutes</h3>
+                    <div id="wl-subs-preview" class="wl-subs-list"></div>
+                </div>
+
+                <div class="manage-lineup-save-row">
+                    <button type="button" id="wl-save-btn">Save Lineup</button>
+                    <span id="wl-status" class="manage-lineup-status" aria-live="polite"></span>
+                </div>
+                <a id="wl-view-link" class="wl-view-link" href="#" target="_blank" rel="noopener" style="display:none"></a>
+            </div>
+        </div>
+
         <!----------------------------- Modal ------------------------------------------>
         <div id="edit-modal" class="modal" style="display:none">
             <div class="modal-content">
@@ -653,6 +730,301 @@ ini_set('display_errors', 1);
         });
 
         loadLineup();
+    })();
+    </script>
+
+    <script>
+    (function () {
+        const WL_FORMATIONS = {
+            '4-4-2': [
+                { pos: 'GK', x: 50, y: 84 }, { pos: 'LB', x: 12, y: 65 }, { pos: 'CB', x: 37, y: 65 },
+                { pos: 'CB', x: 63, y: 65 }, { pos: 'RB', x: 88, y: 65 }, { pos: 'LM', x: 12, y: 41 },
+                { pos: 'CM', x: 37, y: 41 }, { pos: 'CM', x: 63, y: 41 }, { pos: 'RM', x: 88, y: 41 },
+                { pos: 'ST', x: 33, y: 16 }, { pos: 'ST', x: 67, y: 16 },
+            ],
+            '4-3-3': [
+                { pos: 'GK', x: 50, y: 84 }, { pos: 'LB', x: 12, y: 65 }, { pos: 'CB', x: 37, y: 65 },
+                { pos: 'CB', x: 63, y: 65 }, { pos: 'RB', x: 88, y: 65 }, { pos: 'CM', x: 25, y: 43 },
+                { pos: 'CM', x: 50, y: 43 }, { pos: 'CM', x: 75, y: 43 }, { pos: 'LW', x: 14, y: 17 },
+                { pos: 'ST', x: 50, y: 14 }, { pos: 'RW', x: 86, y: 17 },
+            ],
+            '4-2-3-1': [
+                { pos: 'GK', x: 50, y: 88 }, { pos: 'LB', x: 12, y: 70 }, { pos: 'CB', x: 37, y: 70 },
+                { pos: 'CB', x: 63, y: 70 }, { pos: 'RB', x: 88, y: 70 }, { pos: 'CDM', x: 38, y: 52 },
+                { pos: 'CDM', x: 62, y: 52 }, { pos: 'LW', x: 14, y: 33 }, { pos: 'CAM', x: 50, y: 33 },
+                { pos: 'RW', x: 86, y: 33 }, { pos: 'ST', x: 50, y: 14 },
+            ],
+            '5-3-2': [
+                { pos: 'GK', x: 50, y: 84 }, { pos: 'LB', x: 9, y: 65 }, { pos: 'CB', x: 28, y: 65 },
+                { pos: 'CB', x: 50, y: 65 }, { pos: 'CB', x: 72, y: 65 }, { pos: 'RB', x: 91, y: 65 },
+                { pos: 'CM', x: 25, y: 42 }, { pos: 'CM', x: 50, y: 42 }, { pos: 'CM', x: 75, y: 42 },
+                { pos: 'ST', x: 33, y: 16 }, { pos: 'ST', x: 67, y: 16 },
+            ],
+        };
+
+        const weekSelect      = document.getElementById('wl-week-select');
+        const formationSelect = document.getElementById('wl-formation-select');
+        const adminBody       = document.getElementById('wl-admin-body');
+        const availabilityList = document.getElementById('wl-availability-list');
+        const assignList      = document.getElementById('wl-assign-list');
+        const pitch           = document.getElementById('wl-pitch');
+        const saveBtn         = document.getElementById('wl-save-btn');
+        const statusEl        = document.getElementById('wl-status');
+        const viewLink        = document.getElementById('wl-view-link');
+        const subsPreview     = document.getElementById('wl-subs-preview');
+        const inactiveSelect  = document.getElementById('wl-inactive-select');
+        const inactiveAddBtn  = document.getElementById('wl-inactive-add-btn');
+
+        let current = null;
+        let selectedPlayerId = null;
+
+        function startingIds() {
+            const s = new Set();
+            current.slots.forEach(sl => { if (sl.starter_player_id) s.add(sl.starter_player_id); });
+            return s;
+        }
+
+        function positionsLabel(p) {
+            return (p.positions && p.positions.length) ? p.positions.join(' · ') : '';
+        }
+
+        function appendPositionsBadge(chip, p) {
+            const label = positionsLabel(p);
+            if (!label) return;
+            const span = document.createElement('span');
+            span.className = 'wl-chip__positions';
+            span.textContent = label;
+            chip.appendChild(span);
+        }
+
+        function renderAvailability() {
+            availabilityList.innerHTML = '';
+            current.players.forEach(p => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'wl-chip' + (current.available_player_ids.includes(p.player_id) ? ' wl-chip--active' : '');
+                chip.textContent = p.player_name;
+                appendPositionsBadge(chip, p);
+                chip.addEventListener('click', () => {
+                    const idx = current.available_player_ids.indexOf(p.player_id);
+                    if (idx >= 0) {
+                        current.available_player_ids.splice(idx, 1);
+                        current.slots.forEach(sl => {
+                            if (sl.starter_player_id === p.player_id) sl.starter_player_id = '';
+                        });
+                        if (selectedPlayerId === p.player_id) selectedPlayerId = null;
+                    } else {
+                        current.available_player_ids.push(p.player_id);
+                    }
+                    renderAll();
+                });
+                availabilityList.appendChild(chip);
+            });
+        }
+
+        function renderAssignList() {
+            assignList.innerHTML = '';
+            const starting = startingIds();
+            const available = current.players.filter(p => current.available_player_ids.includes(p.player_id));
+            if (!available.length) {
+                assignList.innerHTML = '<p class="wl-empty-hint">Mark players available above first.</p>';
+                return;
+            }
+            available.forEach(p => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                const isUsed = starting.has(p.player_id);
+                chip.className = 'wl-chip' + (isUsed ? ' wl-chip--used' : '') + (selectedPlayerId === p.player_id ? ' wl-chip--selected' : '');
+                chip.textContent = p.player_name;
+                appendPositionsBadge(chip, p);
+                chip.disabled = isUsed;
+                chip.addEventListener('click', () => {
+                    selectedPlayerId = (selectedPlayerId === p.player_id) ? null : p.player_id;
+                    renderAssignList();
+                    renderPitch();
+                });
+                assignList.appendChild(chip);
+            });
+        }
+
+        // A player already starting elsewhere can't also be placed as a starter
+        // or sub here; a player already subbing elsewhere can still cover more
+        // than one position, so subs are never disabled for being "used".
+        function handleSlotClick(idx) {
+            const slot = current.slots[idx];
+            if (selectedPlayerId) {
+                if (startingIds().has(selectedPlayerId)) { selectedPlayerId = null; renderAll(); return; }
+                slot.starter_player_id = selectedPlayerId;
+                selectedPlayerId = null;
+            } else {
+                slot.starter_player_id = '';
+            }
+            renderAll();
+        }
+
+        function renderPitch() {
+            pitch.querySelectorAll('.pitch__player').forEach(el => el.remove());
+
+            current.slots.forEach((slot, idx) => {
+                const starter = current.players.find(p => p.player_id === slot.starter_player_id) || null;
+
+                const wrap = document.createElement('div');
+                wrap.style.left = slot.x + '%';
+                wrap.style.top  = slot.y + '%';
+                wrap.className = 'pitch__player' + (starter ? '' : ' pitch__player--empty');
+
+                const img = document.createElement('img');
+                img.src = (starter && starter.photo) ? starter.photo : 'images/salsa_verde_logo_tiny.webp';
+                img.alt = starter ? starter.player_name : slot.pos;
+                wrap.appendChild(img);
+
+                const nameEl = document.createElement('span');
+                nameEl.className = 'pitch__player-name';
+                nameEl.textContent = starter ? starter.player_name.split(' ')[0] : '—';
+                wrap.appendChild(nameEl);
+
+                const badge = document.createElement('span');
+                badge.className = 'pitch__player-pos-badge';
+                badge.textContent = slot.pos;
+                wrap.appendChild(badge);
+
+                wrap.addEventListener('click', () => handleSlotClick(idx));
+
+                pitch.appendChild(wrap);
+            });
+        }
+
+        function renderSubsPreview() {
+            const starting = startingIds();
+            const subs = current.players.filter(p =>
+                current.available_player_ids.includes(p.player_id) && !starting.has(p.player_id)
+            );
+            subsPreview.innerHTML = '';
+            if (!subs.length) {
+                subsPreview.innerHTML = '<p class="wl-empty-hint">No subs yet — anyone available but not starting shows up here.</p>';
+                return;
+            }
+            subs.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'wl-sub-card';
+                const img = document.createElement('img');
+                img.className = 'wl-sub-card__img';
+                img.src = p.photo || 'images/salsa_verde_logo_tiny.webp';
+                img.alt = '';
+                card.appendChild(img);
+                const nameEl = document.createElement('span');
+                nameEl.className = 'wl-sub-card__name';
+                nameEl.textContent = p.player_name;
+                card.appendChild(nameEl);
+                if (positionsLabel(p)) {
+                    const posEl = document.createElement('span');
+                    posEl.className = 'wl-positions';
+                    posEl.textContent = positionsLabel(p);
+                    card.appendChild(posEl);
+                }
+                subsPreview.appendChild(card);
+            });
+        }
+
+        function renderInactivePicker() {
+            inactiveSelect.innerHTML = '<option value="">— pick a player —</option>';
+            (current.inactive_players || []).forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.player_id;
+                opt.textContent = p.player_name + (positionsLabel(p) ? ' (' + positionsLabel(p) + ')' : '');
+                inactiveSelect.appendChild(opt);
+            });
+        }
+
+        function renderAll() {
+            renderAvailability();
+            renderAssignList();
+            renderPitch();
+            renderSubsPreview();
+            renderInactivePicker();
+        }
+
+        function updateViewLink() {
+            if (!current) return;
+            viewLink.href = 'weekly_lineup.php?week=' + encodeURIComponent(current.week_key);
+            viewLink.textContent = 'View shareable link: ' + viewLink.href;
+            viewLink.style.display = '';
+        }
+
+        weekSelect.addEventListener('change', async function () {
+            const weekKey = this.value;
+            selectedPlayerId = null;
+            if (!weekKey) {
+                current = null;
+                adminBody.style.display = 'none';
+                viewLink.style.display = 'none';
+                return;
+            }
+            const res = await fetch('get_weekly_lineup.php?week=' + encodeURIComponent(weekKey));
+            const data = await res.json();
+            if (data.error) {
+                alert(data.error);
+                adminBody.style.display = 'none';
+                return;
+            }
+            current = data;
+            formationSelect.value = current.formation;
+            adminBody.style.display = '';
+            renderAll();
+            updateViewLink();
+        });
+
+        formationSelect.addEventListener('change', function () {
+            if (!current) return;
+            current.formation = this.value;
+            current.slots = (WL_FORMATIONS[this.value] || WL_FORMATIONS['4-4-2']).map(s => ({
+                pos: s.pos, x: s.x, y: s.y, starter_player_id: '',
+            }));
+            selectedPlayerId = null;
+            renderAll();
+        });
+
+        inactiveAddBtn.addEventListener('click', function () {
+            if (!current || !inactiveSelect.value) return;
+            const pid = inactiveSelect.value;
+            const idx = (current.inactive_players || []).findIndex(p => p.player_id === pid);
+            if (idx === -1) return;
+            const [player] = current.inactive_players.splice(idx, 1);
+            current.players.push(player);
+            if (!current.available_player_ids.includes(pid)) current.available_player_ids.push(pid);
+            renderAll();
+        });
+
+        saveBtn.addEventListener('click', async function () {
+            if (!current) return;
+            statusEl.textContent = 'Saving…';
+            statusEl.className   = 'manage-lineup-status';
+            try {
+                const res = await fetch('save_weekly_lineup.php', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        week_key:              current.week_key,
+                        formation:             current.formation,
+                        available_player_ids:  current.available_player_ids,
+                        slots:                 current.slots,
+                    }),
+                });
+                const data = await res.json();
+                if (data.success) {
+                    statusEl.textContent = 'Saved!';
+                    statusEl.className   = 'manage-lineup-status manage-lineup-status--ok';
+                    updateViewLink();
+                } else {
+                    statusEl.textContent = 'Error: ' + (data.error || 'unknown');
+                    statusEl.className   = 'manage-lineup-status manage-lineup-status--err';
+                }
+            } catch (e) {
+                statusEl.textContent = 'Failed to save.';
+                statusEl.className   = 'manage-lineup-status manage-lineup-status--err';
+            }
+            setTimeout(() => { statusEl.textContent = ''; }, 3500);
+        });
     })();
     </script>
 </body>

@@ -397,3 +397,203 @@ body > main {
         height: 20px;
     }
 }
+
+/* Weekly lineup (weekly_lineup.php public view + the builder in admin.php) —
+   the pitch shows starters only (one circle per slot, same as roster.php's
+   pitch). Subs aren't tied to a specific slot at all: anyone marked
+   available this week who isn't currently starting is automatically a
+   substitute, listed below the pitch with the positions they're eligible
+   to cover. */
+.wl-subs-section {
+    /* .lineup-container (the pitch) gives itself 16px of side padding, but
+       this section sits outside it directly in <main> (which has none) —
+       without its own padding it runs flush to the viewport edge on mobile. */
+    margin-top: 1.25rem;
+    padding: 0 16px;
+    box-sizing: border-box;
+}
+
+.wl-subs-section__title {
+    margin: 0 0 0.6rem;
+    font-size: 1.1rem;
+    color: #006400;
+}
+
+.wl-subs-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+}
+
+.wl-sub-card {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.7rem 0.35rem 0.35rem;
+    border: 2px solid #228B22;
+    border-radius: 999px;
+    background: #fff;
+}
+
+.wl-sub-card__img {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #1a6b1a;
+}
+
+.wl-sub-card__name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #222;
+    white-space: nowrap;
+}
+
+/* Position badges reused everywhere a player is listed — same priority-tag
+   data as the old Manage Lineup screen, just surfaced here too. */
+.wl-positions {
+    font-size: 0.6rem;
+    color: #666;
+    white-space: nowrap;
+}
+
+.wl-chip__positions {
+    display: block;
+    font-size: 0.62rem;
+    opacity: 0.85;
+    font-weight: 400;
+}
+
+.wl-game-header {
+    text-align: center;
+    margin: 0 0 1.25rem;
+    padding: 0 16px;
+    box-sizing: border-box;
+}
+
+.wl-game-header__opponent {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #006400;
+}
+
+.wl-game-header__meta {
+    font-size: 0.95rem;
+    color: #444;
+    margin-top: 0.2rem;
+}
+
+/* Weekly lineup admin builder (admin.php) */
+.wl-admin-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0.75rem 0 1.25rem;
+}
+
+.wl-admin-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.9rem;
+}
+
+.wl-subheading {
+    margin: 0 0 0.5rem;
+    font-size: 0.95rem;
+    color: #0d4d0d;
+}
+
+.wl-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+}
+
+.wl-add-former {
+    margin: -0.4rem 0 1rem;
+}
+
+.wl-add-former label {
+    display: block;
+    font-size: 0.82rem;
+    color: #555;
+    margin-bottom: 0.3rem;
+}
+
+.wl-add-former__row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.wl-add-former__row select {
+    flex: 1;
+    max-width: 320px;
+    padding: 0.35rem 0.5rem;
+    border-radius: 6px;
+    border: 1px solid #999;
+}
+
+.wl-chip {
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    border: 2px solid #228B22;
+    background: #fff;
+    color: #0d4d0d;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.wl-chip--active {
+    background: #228B22;
+    color: #fff;
+}
+
+.wl-chip--selected {
+    outline: 3px solid #ffb703;
+    outline-offset: 1px;
+}
+
+.wl-chip--used {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.wl-empty-hint {
+    font-size: 0.85rem;
+    color: #666;
+}
+
+.wl-builder {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    align-items: flex-start;
+}
+
+.wl-pitch-wrap {
+    /* .pitch itself is width:100% up to max-width:360px — as a flex item
+       with no explicit width of its own, it has nothing concrete to resolve
+       that percentage against and collapses toward 0. Give it a real box. */
+    flex: 0 0 360px;
+    width: 360px;
+    max-width: 100%;
+}
+
+.wl-assign-panel {
+    flex: 1;
+    min-width: 220px;
+}
+
+.wl-view-link {
+    display: block;
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    color: #006400;
+    font-weight: 600;
+    word-break: break-all;
+}
