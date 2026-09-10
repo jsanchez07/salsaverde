@@ -28,7 +28,6 @@ if ($con) {
     $allInactive = weekly_lineup_inactive_players($con);
     mysqli_close($con);
 
-    $activeIds = array_column($players, 'player_id');
     // A former player already added to this game (from a previous save) needs
     // to stay resolvable even though they're not on the active roster; anyone
     // else inactive is only offered through the "add a former player" picker.

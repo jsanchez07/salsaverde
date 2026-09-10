@@ -216,16 +216,10 @@ function weekly_lineup_position_map(): array {
 }
 
 /**
- * Active players with a roster photo path when one exists, plus their
- * eligible positions. Mirrors get_lineup.php's behavior: any roster/ photo
- * with no matching DB row gets one auto-created here too, so dropping a
- * photo in roster/ is enough to add someone regardless of which page
- * (roster.php or this one) they're first picked up from.
- *
- * @return list<array{player_id:string,player_name:string,photo:?string,positions:list<string>}>
+ * @return array<string,string> lowercase display name => roster/ filename
  */
-function weekly_lineup_active_players(mysqli $con): array {
-    $rosterMap = []; // lowercase display name => filename
+function weekly_lineup_roster_photo_map(): array {
+    $rosterMap = [];
     foreach (array_diff(scandir(__DIR__ . '/roster'), ['.', '..', '.DS_Store']) as $file) {
         if (preg_match('/\.webp$/i', $file)) {
             $base = preg_replace('/^\d+/', '', $file);
@@ -234,6 +228,23 @@ function weekly_lineup_active_players(mysqli $con): array {
             $rosterMap[strtolower($displayName)] = $file;
         }
     }
+
+    return $rosterMap;
+}
+
+/**
+ * Players currently pictured in roster/ — this, not the DB status flag, is
+ * what "on the roster" means everywhere else on the site (roster.php,
+ * get_lineup.php). Any photo with no matching DB row gets one auto-created
+ * here too, so dropping a photo in roster/ is enough to add someone
+ * regardless of which page (roster.php or this one) they're first picked up
+ * from. A DB row with status='1' but no current photo does NOT show up
+ * here — see weekly_lineup_inactive_players() for everyone else.
+ *
+ * @return list<array{player_id:string,player_name:string,photo:?string,positions:list<string>}>
+ */
+function weekly_lineup_active_players(mysqli $con): array {
+    $rosterMap = weekly_lineup_roster_photo_map();
 
     $result = mysqli_query($con, "SELECT player_id, player_name FROM players WHERE status='1' ORDER BY player_name");
     $dbPlayers = []; // lowercase name => row
@@ -263,14 +274,15 @@ function weekly_lineup_active_players(mysqli $con): array {
     $positionMap = weekly_lineup_position_map();
 
     $players = [];
-    foreach ($dbPlayers as $key => $row) {
+    foreach ($rosterMap as $key => $file) {
         if ($key === 'marisol') {
             continue;
         }
+        $row = $dbPlayers[$key];
         $players[] = [
             'player_id'   => $row['player_id'],
             'player_name' => $row['player_name'],
-            'photo'       => isset($rosterMap[$key]) ? 'roster/' . $rosterMap[$key] : null,
+            'photo'       => 'roster/' . $file,
             'positions'   => $positionMap[$row['player_id']] ?? [],
         ];
     }
@@ -280,34 +292,28 @@ function weekly_lineup_active_players(mysqli $con): array {
 }
 
 /**
- * Former players (status='0' — the "Remove Player" list on Manage Players)
- * who could still fill in for one game as a sub. No auto-insert here since
- * they already exist as rows; photo/positions are attached the same way in
- * case either happens to still be around from when they were active.
+ * Everyone in the players table who ISN'T currently pictured in roster/ —
+ * former players (status='0') and any leftover status='1' rows with no
+ * current photo alike. This is the "all-time roster" pool for the "add a
+ * former player" picker; nobody in the DB is ever unreachable from it.
  *
  * @return list<array{player_id:string,player_name:string,photo:?string,positions:list<string>}>
  */
 function weekly_lineup_inactive_players(mysqli $con): array {
-    $rosterMap = [];
-    foreach (array_diff(scandir(__DIR__ . '/roster'), ['.', '..', '.DS_Store']) as $file) {
-        if (preg_match('/\.webp$/i', $file)) {
-            $base = preg_replace('/^\d+/', '', $file);
-            $base = preg_replace('/\.webp$/i', '', $base);
-            $displayName = str_replace('_', ' ', $base);
-            $rosterMap[strtolower($displayName)] = $file;
-        }
-    }
-
+    $rosterMap = weekly_lineup_roster_photo_map();
     $positionMap = weekly_lineup_position_map();
 
-    $result = mysqli_query($con, "SELECT player_id, player_name FROM players WHERE status='0' ORDER BY player_name");
+    $result = mysqli_query($con, "SELECT player_id, player_name FROM players ORDER BY player_name");
     $players = [];
     while ($row = mysqli_fetch_assoc($result)) {
         $key = strtolower($row['player_name']);
+        if (isset($rosterMap[$key]) || $key === 'marisol') {
+            continue;
+        }
         $players[] = [
             'player_id'   => $row['player_id'],
             'player_name' => $row['player_name'],
-            'photo'       => isset($rosterMap[$key]) ? 'roster/' . $rosterMap[$key] : null,
+            'photo'       => null,
             'positions'   => $positionMap[$row['player_id']] ?? [],
         ];
     }
