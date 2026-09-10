@@ -3,7 +3,7 @@
  * Parse pasted schedule text (from league site, email, or spreadsheet copy).
  * Saves all extracted future rows to data/schedule_parsed.json. The home
  * banner uses the earliest game whose “window” has not ended: America/Chicago
- * kickoff + 2 hours (see schedule_pick_next_banner_row).
+ * kickoff + 1.5 hours (see schedule_pick_next_banner_row).
  */
 
 function schedule_parsed_json_path(): string {
@@ -571,12 +571,17 @@ function schedule_now_chicago(): DateTimeImmutable {
     return new DateTimeImmutable('now', new DateTimeZone('America/Chicago'));
 }
 
-/** True until kickoff + 2 hours in America/Chicago (banner still shows that opponent). */
+/**
+ * True until kickoff + 1.5 hours in America/Chicago (banner still shows that
+ * opponent). Games run ~1h45m, so this flips over to the next matchup about
+ * 15 minutes before the current one actually ends — by full time, the site
+ * already shows who's up next.
+ */
 function schedule_game_banner_still_active(?DateTimeImmutable $kickoffChicago): bool {
     if ($kickoffChicago === null) {
         return false;
     }
-    $until = $kickoffChicago->add(new DateInterval('PT2H'));
+    $until = $kickoffChicago->add(new DateInterval('PT1H30M'));
 
     return schedule_now_chicago() < $until;
 }
