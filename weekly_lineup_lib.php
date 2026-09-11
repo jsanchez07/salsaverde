@@ -98,8 +98,10 @@ function weekly_lineup_all_weeks(): array {
         return [];
     }
 
+    $games = schedule_apply_dst_time_adjustment($j['games']);
+
     $weeks = [];
-    foreach ($j['games'] as $game) {
+    foreach ($games as $game) {
         $key = weekly_lineup_week_key((string) ($game['datetime'] ?? ''));
         if ($key === null) {
             continue;

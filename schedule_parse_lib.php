@@ -617,6 +617,45 @@ function schedule_pick_next_banner_row(array $rows, callable $getDateStr): ?arra
     return null;
 }
 
+/**
+ * ACSA's own posted schedule doesn't reflect this yet: starting 2026-11-01,
+ * once DST ends, kickoff times shift a few minutes earlier at each later
+ * slot so the last match of the day doesn't lose daylight (per the club's
+ * own reminder about this — referees start clocks at the new times
+ * regardless of what ACSA's page still says). Applied here on our end since
+ * it's missing from the scraped data. Only matches the exact old kickoff
+ * times, so it automatically stops doing anything once ACSA's own schedule
+ * is updated to already show the adjusted ones — nothing left to match.
+ *
+ * @param list<array<string,mixed>> $games
+ * @return list<array<string,mixed>>
+ */
+function schedule_apply_dst_time_adjustment(array $games): array {
+    $cutoff = '2026-11-01 00:00:00';
+    $map = [
+        ' 10:00:00' => ' 09:55:00',
+        ' 12:00:00' => ' 11:50:00',
+        ' 14:00:00' => ' 13:45:00',
+        ' 16:00:00' => ' 15:40:00',
+    ];
+
+    foreach ($games as &$g) {
+        $dt = (string) ($g['datetime'] ?? '');
+        if ($dt === '' || $dt < $cutoff) {
+            continue;
+        }
+        foreach ($map as $old => $new) {
+            if (str_ends_with($dt, $old)) {
+                $g['datetime'] = substr($dt, 0, -strlen($old)) . $new;
+                break;
+            }
+        }
+    }
+    unset($g);
+
+    return $games;
+}
+
 /** Next row from pasted schedule for the home banner (through kickoff + 2h America/Chicago). */
 function load_next_from_parsed_schedule(): ?array {
     $path = schedule_parsed_json_path();
@@ -631,7 +670,7 @@ function load_next_from_parsed_schedule(): ?array {
     if (!is_array($j) || empty($j['games']) || !is_array($j['games'])) {
         return null;
     }
-    $games = $j['games'];
+    $games = schedule_apply_dst_time_adjustment($j['games']);
     usort($games, static function ($a, $b) {
         return strcmp((string) ($a['datetime'] ?? ''), (string) ($b['datetime'] ?? ''));
     });
@@ -679,7 +718,7 @@ function load_all_from_parsed_schedule(): array {
         return [];
     }
 
-    $games = $j['games'];
+    $games = schedule_apply_dst_time_adjustment($j['games']);
     usort($games, static function ($a, $b) {
         return strcmp((string) ($a['datetime'] ?? ''), (string) ($b['datetime'] ?? ''));
     });
