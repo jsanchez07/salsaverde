@@ -807,27 +807,62 @@ ini_set('display_errors', 1);
             chip.appendChild(span);
         }
 
+        function removeFormerPlayer(p) {
+            const idx = current.players.findIndex(x => x.player_id === p.player_id);
+            if (idx >= 0) current.players.splice(idx, 1);
+            const availIdx = current.available_player_ids.indexOf(p.player_id);
+            if (availIdx >= 0) current.available_player_ids.splice(availIdx, 1);
+            current.slots.forEach(sl => {
+                if (sl.starter_player_id === p.player_id) sl.starter_player_id = '';
+            });
+            if (selectedPlayerId === p.player_id) selectedPlayerId = null;
+
+            const { is_former, ...forDropdown } = p;
+            current.inactive_players = current.inactive_players || [];
+            current.inactive_players.push(forDropdown);
+            current.inactive_players.sort((a, b) => a.player_name.localeCompare(b.player_name));
+
+            renderAll();
+        }
+
         function renderAvailability() {
             availabilityList.innerHTML = '';
             current.players.forEach(p => {
                 const chip = document.createElement('button');
                 chip.type = 'button';
-                chip.className = 'wl-chip' + (current.available_player_ids.includes(p.player_id) ? ' wl-chip--active' : '');
-                chip.textContent = p.player_name;
-                appendPositionsBadge(chip, p);
-                chip.addEventListener('click', () => {
-                    const idx = current.available_player_ids.indexOf(p.player_id);
-                    if (idx >= 0) {
-                        current.available_player_ids.splice(idx, 1);
-                        current.slots.forEach(sl => {
-                            if (sl.starter_player_id === p.player_id) sl.starter_player_id = '';
-                        });
-                        if (selectedPlayerId === p.player_id) selectedPlayerId = null;
-                    } else {
-                        current.available_player_ids.push(p.player_id);
-                    }
-                    renderAll();
-                });
+
+                if (p.is_former) {
+                    // Former players only exist in this game's list because they were
+                    // deliberately added — "click to remove" is more useful here than
+                    // "click to mark unavailable but leave them cluttering the list".
+                    chip.className = 'wl-chip wl-chip--active wl-chip--former';
+                    chip.append(p.player_name + ' ');
+                    const removeMark = document.createElement('span');
+                    removeMark.className = 'wl-chip__remove';
+                    removeMark.textContent = '✕';
+                    chip.appendChild(removeMark);
+                    appendPositionsBadge(chip, p);
+                    chip.title = 'Remove ' + p.player_name + ' from this game';
+                    chip.addEventListener('click', () => removeFormerPlayer(p));
+                } else {
+                    chip.className = 'wl-chip' + (current.available_player_ids.includes(p.player_id) ? ' wl-chip--active' : '');
+                    chip.textContent = p.player_name;
+                    appendPositionsBadge(chip, p);
+                    chip.addEventListener('click', () => {
+                        const idx = current.available_player_ids.indexOf(p.player_id);
+                        if (idx >= 0) {
+                            current.available_player_ids.splice(idx, 1);
+                            current.slots.forEach(sl => {
+                                if (sl.starter_player_id === p.player_id) sl.starter_player_id = '';
+                            });
+                            if (selectedPlayerId === p.player_id) selectedPlayerId = null;
+                        } else {
+                            current.available_player_ids.push(p.player_id);
+                        }
+                        renderAll();
+                    });
+                }
+
                 availabilityList.appendChild(chip);
             });
         }
@@ -1040,6 +1075,7 @@ ini_set('display_errors', 1);
             if (idx === -1) return;
             const [player] = current.inactive_players.splice(idx, 1);
             player.positions = inactivePositions.slice();
+            player.is_former = true;
 
             try {
                 await fetch('save_player_position.php', {

@@ -596,6 +596,19 @@ body > main {
     cursor: not-allowed;
 }
 
+/* A former player only appears here because they were deliberately added for
+   this one game — dashed border + a visible ✕ signal that tapping the chip
+   removes them (and puts them back in the "add a former player" picker)
+   instead of just toggling availability like a normal roster chip. */
+.wl-chip--former {
+    border-style: dashed;
+}
+
+.wl-chip__remove {
+    font-weight: 800;
+    margin-right: 0.15rem;
+}
+
 .wl-empty-hint {
     font-size: 0.85rem;
     color: #666;
