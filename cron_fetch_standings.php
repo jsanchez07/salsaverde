@@ -17,16 +17,18 @@ if (PHP_SAPI !== 'cli') {
 require_once __DIR__ . '/schedule_source_config.php';
 require_once __DIR__ . '/standings_fetch_acsa.php';
 
+$timestamp = '[' . date('Y-m-d H:i:s') . '] ';
+
 $rows = fetch_and_parse_acsa_standings($acsaSeasonId, $acsaStandingsDivisionId, $acsaStandingsRoundId);
 
 if ($rows === []) {
-    fwrite(STDERR, "No standings parsed from ACSA — leaving existing standings_parsed.json untouched.\n");
+    fwrite(STDERR, $timestamp . "No standings parsed from ACSA — leaving existing standings_parsed.json untouched.\n");
     exit(1);
 }
 
 if (!save_parsed_standings($rows)) {
-    fwrite(STDERR, "Failed to write data/standings_parsed.json — check it's writable.\n");
+    fwrite(STDERR, $timestamp . "Failed to write data/standings_parsed.json — check it's writable.\n");
     exit(1);
 }
 
-echo 'Saved ' . count($rows) . " team row(s) to data/standings_parsed.json\n";
+echo $timestamp . 'Saved ' . count($rows) . " team row(s) to data/standings_parsed.json\n";

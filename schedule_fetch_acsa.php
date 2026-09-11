@@ -68,6 +68,7 @@ function parse_acsa_schedule_html(string $html, string $ourTeam): array {
             $homeNode = $xpath->query('.//td[contains(@class,"ateamo-col-home")]', $row)->item(0);
             $visitorNode = $xpath->query('.//td[contains(@class,"ateamo-col-visitor")]', $row)->item(0);
             $venueNode = $xpath->query('.//td[contains(@class,"ateamo-col-venue")]', $row)->item(0);
+            $resultNode = $xpath->query('.//td[contains(@class,"ateamo-col-result")]', $row)->item(0);
             if ($homeNode === null || $visitorNode === null) {
                 continue;
             }
@@ -81,10 +82,17 @@ function parse_acsa_schedule_html(string $html, string $ourTeam): array {
                 continue;
             }
 
+            // Rained-out games stay on their original date on ACSA's page —
+            // no reschedule — with the result cell (normally just "vs" until
+            // played) showing "RAINED OUT" instead.
+            $resultText = $resultNode !== null ? trim($resultNode->textContent) : '';
+            $status = stripos($resultText, 'rain') !== false ? 'rained_out' : null;
+
             $games[] = [
                 'datetime' => $dateAttr,
                 'opponent' => $opponent,
                 'field' => $venueNode !== null ? trim($venueNode->textContent) : '',
+                'status' => $status,
             ];
         }
     }

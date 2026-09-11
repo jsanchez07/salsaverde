@@ -656,3 +656,95 @@
 
 .admin-page .manage-lineup-status--ok  { color: #15803d; }
 .admin-page .manage-lineup-status--err { color: #dc2626; }
+
+/* Schedule import (backup paste tool) — this used to sit inline and take up
+   a big chunk of the admin page even though it's rarely touched (the
+   schedule updates on its own overnight); now it's a small trigger link
+   that opens the same form in a modal instead of crowding the page. */
+.admin-page #admin-schedule-import-trigger {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0.5rem 0 1.25rem;
+}
+
+.admin-page .admin-schedule-import__open-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #006400;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.admin-page .admin-schedule-import__open-hint {
+    font-size: 0.82rem;
+    color: #888;
+}
+
+/* Full-overlay treatment, same pattern as the statistics page's modals
+   (#individualModal etc. in styles.css) — the base .modal class is a small
+   centered box sized for short edit forms and isn't wide enough for this
+   one's textarea, and its generic ".modal label" rule (1.5rem, centered)
+   would otherwise stomp this form's own label styling. */
+#schedule-import-modal.modal {
+    position: fixed;
+    inset: 0;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    padding: 1.25rem;
+    box-sizing: border-box;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(13, 77, 13, 0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: none;
+    box-shadow: none;
+    z-index: 1200;
+    overflow-y: auto;
+}
+
+#schedule-import-modal .modal-content {
+    position: relative;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0;
+    background: transparent;
+}
+
+#schedule-import-modal label {
+    display: block;
+    font-size: inherit;
+    justify-content: flex-start;
+    margin-top: 0;
+}
+
+#schedule-import-modal .close {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.65rem;
+    z-index: 5;
+    width: 2.35rem;
+    height: 2.35rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 50%;
+}

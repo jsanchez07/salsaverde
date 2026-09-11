@@ -18,16 +18,18 @@ if (PHP_SAPI !== 'cli') {
 require_once __DIR__ . '/schedule_source_config.php';
 require_once __DIR__ . '/schedule_fetch_acsa.php';
 
+$timestamp = '[' . date('Y-m-d H:i:s') . '] ';
+
 $games = fetch_and_parse_acsa_schedule($acsaSeasonId, $acsaGroupIds, $acsaOurTeam);
 
 if ($games === []) {
-    fwrite(STDERR, "No games parsed from ACSA — leaving existing schedule_parsed.json untouched.\n");
+    fwrite(STDERR, $timestamp . "No games parsed from ACSA — leaving existing schedule_parsed.json untouched.\n");
     exit(1);
 }
 
 if (!save_parsed_schedule_games($games)) {
-    fwrite(STDERR, "Failed to write data/schedule_parsed.json — check it's writable.\n");
+    fwrite(STDERR, $timestamp . "Failed to write data/schedule_parsed.json — check it's writable.\n");
     exit(1);
 }
 
-echo 'Saved ' . count($games) . " game(s) to data/schedule_parsed.json\n";
+echo $timestamp . 'Saved ' . count($games) . " game(s) to data/schedule_parsed.json\n";

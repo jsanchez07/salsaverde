@@ -534,6 +534,9 @@ function save_parsed_schedule_games(array $games): bool {
             if (!empty($g['field'])) {
                 $row['field'] = $g['field'];
             }
+            if (!empty($g['status'])) {
+                $row['status'] = $g['status'];
+            }
 
             return $row;
         }, $games),
@@ -595,6 +598,9 @@ function schedule_game_banner_still_active(?DateTimeImmutable $kickoffChicago): 
  */
 function schedule_pick_next_banner_row(array $rows, callable $getDateStr): ?array {
     foreach ($rows as $row) {
+        if (($row['status'] ?? null) === 'rained_out') {
+            continue;
+        }
         $ds = $getDateStr($row);
         if ($ds === null || $ds === '') {
             continue;
@@ -648,4 +654,35 @@ function load_next_from_parsed_schedule(): ?array {
         'field' => isset($picked['field']) ? (string) $picked['field'] : '',
         'source' => 'paste',
     ];
+}
+
+/**
+ * Every game from the synced schedule, sorted chronologically, for rendering
+ * the site's own schedule list instead of the ACSA iframe. Deliberately
+ * shows the whole season, past and future — the "Up next" card elsewhere
+ * already highlights the current one, and this list is meant to be the full
+ * picture, not a shrinking to-do list.
+ *
+ * @return list<array{datetime:string,opponent:string,field:string}>
+ */
+function load_all_from_parsed_schedule(): array {
+    $path = schedule_parsed_json_path();
+    if (!is_readable($path)) {
+        return [];
+    }
+    $raw = @file_get_contents($path);
+    if ($raw === false || $raw === '') {
+        return [];
+    }
+    $j = json_decode($raw, true);
+    if (!is_array($j) || empty($j['games']) || !is_array($j['games'])) {
+        return [];
+    }
+
+    $games = $j['games'];
+    usort($games, static function ($a, $b) {
+        return strcmp((string) ($a['datetime'] ?? ''), (string) ($b['datetime'] ?? ''));
+    });
+
+    return $games;
 }

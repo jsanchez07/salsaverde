@@ -170,3 +170,22 @@ function load_parsed_standings(): array {
 
     return $j['rows'];
 }
+
+/**
+ * lowercase team name => crest URL, from the same synced standings data —
+ * lets the schedule list show opponent crests without a second fetch.
+ *
+ * @return array<string,string>
+ */
+function load_team_logo_map(): array {
+    $map = [];
+    foreach (load_parsed_standings() as $row) {
+        $team = trim((string) ($row['team'] ?? ''));
+        $logo = trim((string) ($row['logo'] ?? ''));
+        if ($team !== '' && $logo !== '') {
+            $map[strtolower($team)] = $logo;
+        }
+    }
+
+    return $map;
+}

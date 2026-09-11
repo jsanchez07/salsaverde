@@ -8,11 +8,11 @@ ini_set('display_errors', 1);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Admin - Salsa Verde Soccer Team</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="others.css">
-    <link rel="stylesheet" href="admin.css">
-    <script src="scripts.js" defer></script>
-    <script src="admin.js" defer></script>
+    <link rel="stylesheet" href="styles.css?v=<?php echo filemtime(__DIR__ . '/styles.css'); ?>">
+    <link rel="stylesheet" href="others.css?v=<?php echo filemtime(__DIR__ . '/others.css'); ?>">
+    <link rel="stylesheet" href="admin.css?v=<?php echo filemtime(__DIR__ . '/admin.css'); ?>">
+    <script src="scripts.js?v=<?php echo filemtime(__DIR__ . '/scripts.js'); ?>" defer></script>
+    <script src="admin.js?v=<?php echo filemtime(__DIR__ . '/admin.js'); ?>" defer></script>
 
     <?php
     error_reporting(E_ALL);
@@ -374,50 +374,72 @@ ini_set('display_errors', 1);
             
             </div>
         </div>
-            <div id="admin-schedule-import" class="admin-schedule-import">
-                <h2>Import schedule (paste)</h2>
-                <p class="admin-schedule-import__help">Select the schedule on the ACSA site and copy it as plain text (works straight from the grid view — team names may show up doubled, that's fine), or paste a tabbed table. Paste the <strong>whole season</strong> once — we keep future kickoffs and show the <strong>next</strong> game on the home/stats preview until that time passes. Re-pasting replaces the saved list.</p>
-                <form action="import_schedule_paste.php" method="post" class="admin-schedule-import__form">
-                    <label for="schedule_paste">Schedule text</label>
-                    <textarea id="schedule_paste" name="schedule_paste" rows="12" cols="80" placeholder="Copy/paste straight from the ACSA schedule page (e.g. Saturday, September 12, 2026 / Thunder Bunnies / Salsa Verde / 2:00 pm / OCSC 4 / Division 4 / Match). Or tabbed rows: Time, Home, Result, Visitor, … with Week N - Saturday, February 14 lines between weeks. Or one line per game: 03/22/2025 10:00 AM Salsa Verde vs Opponent FC"></textarea>
-                    <div class="admin-schedule-import__row">
-                        <label for="our_team">Our team (for table paste — picks the other club as opponent):</label>
-                        <input type="text" id="our_team" name="our_team" value="Salsa Verde" size="32">
-                    </div>
-                    <div class="admin-schedule-import__row">
-                        <label for="schedule_base_year">Season year (optional):</label>
-                        <input type="number" id="schedule_base_year" name="schedule_base_year" min="2000" max="2100" step="1" placeholder="e.g. 2026" size="8">
-                        <span class="admin-schedule-import__hint">Used for <code>Week … February 14</code> lines that have no year.</span>
-                    </div>
-                    <div class="admin-schedule-import__row">
-                        <label for="schedule_first_block_date">First block date (optional):</label>
-                        <input type="date" id="schedule_first_block_date" name="schedule_first_block_date">
-                        <span class="admin-schedule-import__hint">If the first game rows appear <em>above</em> the first <code>Week N - …</code> line, set that Saturday’s date here.</span>
-                    </div>
-                    <div class="admin-schedule-import__row">
-                        <label>
-                            <input type="checkbox" name="all_lines" value="1" id="all_lines">
-                            Parse <strong>all</strong> table rows (ignore “line must mention our team” — still uses Home/Visitor + team name above to find the opponent)
-                        </label>
-                    </div>
-                    <button type="submit" class="admin-schedule-import__submit">Parse and save</button>
-                </form>
-            <?php
-            if (!empty($_GET['schedule_import'])) {
-                $si = $_GET['schedule_import'];
-                $cnt = isset($_GET['count']) ? (int) $_GET['count'] : 0;
-                if ($si === 'ok') {
-                    echo '<p class="admin-schedule-flash admin-schedule-flash--ok">Saved <strong>' . $cnt . '</strong> game(s). The next upcoming match on the home page will use this list until that kickoff passes.</p>';
-                } elseif ($si === 'empty') {
-                    echo '<p class="admin-schedule-flash admin-schedule-flash--err">Paste was empty.</p>';
-                } elseif ($si === 'no_rows') {
-                    echo '<p class="admin-schedule-flash admin-schedule-flash--err">No games could be parsed. For <strong>table paste</strong>, use tab-separated rows with <strong>Week … Month D</strong> lines. If the first rows are above the first Week line, set <strong>First block date</strong>. Or paste one line per game with a date and <strong>vs Opponent</strong>.</p>';
-                } elseif ($si === 'write_fail') {
-                    echo '<p class="admin-schedule-flash admin-schedule-flash--err">Could not save the schedule file. Check that the <code>data</code> folder is writable on the server.</p>';
-                }
-            }
-            ?>
+            <div id="admin-schedule-import-trigger">
+                <button type="button" id="schedule-import-open-btn" class="admin-schedule-import__open-link">Import schedule (backup) &rarr;</button>
+                <span class="admin-schedule-import__open-hint">The schedule normally updates on its own overnight — this is only for pasting it in by hand if that ever breaks.</span>
             </div>
+
+            <div id="schedule-import-modal" class="modal" style="<?php echo !empty($_GET['schedule_import']) ? 'display:block;' : 'display:none;'; ?>">
+                <div class="modal-content">
+                    <span class="close" id="schedule-import-close">&times;</span>
+                    <div id="admin-schedule-import" class="admin-schedule-import">
+                        <h2>Import schedule (paste)</h2>
+                        <p class="admin-schedule-import__help">Select the schedule on the ACSA site and copy it as plain text (works straight from the grid view — team names may show up doubled, that's fine), or paste a tabbed table. Paste the <strong>whole season</strong> once — we keep future kickoffs and show the <strong>next</strong> game on the home/stats preview until that time passes. Re-pasting replaces the saved list.</p>
+                        <form action="import_schedule_paste.php" method="post" class="admin-schedule-import__form">
+                            <label for="schedule_paste">Schedule text</label>
+                            <textarea id="schedule_paste" name="schedule_paste" rows="12" cols="80" placeholder="Copy/paste straight from the ACSA schedule page (e.g. Saturday, September 12, 2026 / Thunder Bunnies / Salsa Verde / 2:00 pm / OCSC 4 / Division 4 / Match). Or tabbed rows: Time, Home, Result, Visitor, … with Week N - Saturday, February 14 lines between weeks. Or one line per game: 03/22/2025 10:00 AM Salsa Verde vs Opponent FC"></textarea>
+                            <div class="admin-schedule-import__row">
+                                <label for="our_team">Our team (for table paste — picks the other club as opponent):</label>
+                                <input type="text" id="our_team" name="our_team" value="Salsa Verde" size="32">
+                            </div>
+                            <div class="admin-schedule-import__row">
+                                <label for="schedule_base_year">Season year (optional):</label>
+                                <input type="number" id="schedule_base_year" name="schedule_base_year" min="2000" max="2100" step="1" placeholder="e.g. 2026" size="8">
+                                <span class="admin-schedule-import__hint">Used for <code>Week … February 14</code> lines that have no year.</span>
+                            </div>
+                            <div class="admin-schedule-import__row">
+                                <label for="schedule_first_block_date">First block date (optional):</label>
+                                <input type="date" id="schedule_first_block_date" name="schedule_first_block_date">
+                                <span class="admin-schedule-import__hint">If the first game rows appear <em>above</em> the first <code>Week N - …</code> line, set that Saturday’s date here.</span>
+                            </div>
+                            <div class="admin-schedule-import__row">
+                                <label>
+                                    <input type="checkbox" name="all_lines" value="1" id="all_lines">
+                                    Parse <strong>all</strong> table rows (ignore “line must mention our team” — still uses Home/Visitor + team name above to find the opponent)
+                                </label>
+                            </div>
+                            <button type="submit" class="admin-schedule-import__submit">Parse and save</button>
+                        </form>
+                    <?php
+                    if (!empty($_GET['schedule_import'])) {
+                        $si = $_GET['schedule_import'];
+                        $cnt = isset($_GET['count']) ? (int) $_GET['count'] : 0;
+                        if ($si === 'ok') {
+                            echo '<p class="admin-schedule-flash admin-schedule-flash--ok">Saved <strong>' . $cnt . '</strong> game(s). The next upcoming match on the home page will use this list until that kickoff passes.</p>';
+                        } elseif ($si === 'empty') {
+                            echo '<p class="admin-schedule-flash admin-schedule-flash--err">Paste was empty.</p>';
+                        } elseif ($si === 'no_rows') {
+                            echo '<p class="admin-schedule-flash admin-schedule-flash--err">No games could be parsed. For <strong>table paste</strong>, use tab-separated rows with <strong>Week … Month D</strong> lines. If the first rows are above the first Week line, set <strong>First block date</strong>. Or paste one line per game with a date and <strong>vs Opponent</strong>.</p>';
+                        } elseif ($si === 'write_fail') {
+                            echo '<p class="admin-schedule-flash admin-schedule-flash--err">Could not save the schedule file. Check that the <code>data</code> folder is writable on the server.</p>';
+                        }
+                    }
+                    ?>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+            (function () {
+                const modal   = document.getElementById('schedule-import-modal');
+                const openBtn = document.getElementById('schedule-import-open-btn');
+                const closeEl = document.getElementById('schedule-import-close');
+                openBtn.addEventListener('click', () => { modal.style.display = 'block'; });
+                closeEl.addEventListener('click', () => { modal.style.display = 'none'; });
+                window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+            })();
+            </script>
+
         <!----------------------------- Manage Lineup ---------------------------------->
         <div id="manage-lineup-header">
             <h2>Manage Lineup</h2>

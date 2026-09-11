@@ -1,11 +1,31 @@
 <?php
 require_once __DIR__ . '/dbConfig.php';
 require_once __DIR__ . '/opponent_h2h.php';
-$con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
+require_once __DIR__ . '/schedule_source_config.php';
+require_once __DIR__ . '/standings_fetch_acsa.php';
+// mysqli throws on connection failure by default (PHP 8.1+) instead of
+// returning false — without this try/catch, a momentary DB blip took down
+// the entire homepage instead of just skipping the "Up next" banner. The @
+// matters too: a bare failed connection also prints a warning, and any
+// output before <!DOCTYPE html> forces the browser into quirks mode, which
+// silently collapses the whole flex layout (main ends up 0 width) — a much
+// worse symptom than the missing banner this is already designed to handle.
+try {
+    $con = @mysqli_connect($localhost, $DBusername, $DBpassword, $database);
+} catch (mysqli_sql_exception $e) {
+    $con = false;
+}
 $nextMatchH2h = ($con) ? get_next_match_h2h($con) : null;
 if ($con) {
     mysqli_close($con);
 }
+
+$scheduleGames = load_all_from_parsed_schedule();
+$nextGameTimestamp = isset($nextMatchH2h['next']['date']) ? strtotime((string) $nextMatchH2h['next']['date']) : null;
+$teamLogos = load_team_logo_map();
+$acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode($acsaSeasonId)
+    . '&division_ids=' . urlencode($acsaStandingsDivisionId)
+    . '&group_ids=' . urlencode($acsaGroupIds);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -68,9 +88,47 @@ if ($con) {
             <div class="section-header">
                 <h1>SCHEDULE</h1>
             </div>
-            <div id="schedule-iframe-container" title="team-schedule">
-                <iframe id="schedule-iframe" title="team-schedule" loading="lazy" src="https://www.acsasoccer.org/schedule/?season_id=385&division_ids=363&group_ids=9638"></iframe>
+            <?php if ($scheduleGames === []) { ?>
+            <p class="schedule-empty">The schedule isn't available right now — check back soon, or see it on <a href="<?php echo htmlspecialchars($acsaScheduleUrl); ?>" target="_blank" rel="noopener">ACSA</a>.</p>
+            <?php } else { ?>
+            <p class="schedule-add-all"><a href="schedule_ics.php" download>&#128197; Add full schedule to calendar</a></p>
+            <div class="schedule-list">
+                <?php foreach ($scheduleGames as $game) {
+                    $isRainedOut = ($game['status'] ?? null) === 'rained_out';
+                    $ts = strtotime((string) $game['datetime']);
+                    $isNext = !$isRainedOut && $nextGameTimestamp !== null && $ts === $nextGameTimestamp;
+                    $logo = $teamLogos[strtolower((string) $game['opponent'])] ?? null;
+                    $icsHref = 'schedule_ics.php?dt=' . urlencode((string) $game['datetime']);
+                ?>
+                <div class="schedule-game<?php echo $isNext ? ' schedule-game--next' : ''; ?><?php echo $isRainedOut ? ' schedule-game--rained-out' : ''; ?>">
+                    <div class="schedule-game__date">
+                        <span class="schedule-game__weekday"><?php echo htmlspecialchars(date('D', $ts)); ?></span>
+                        <span class="schedule-game__day"><?php echo htmlspecialchars(date('j', $ts)); ?></span>
+                        <span class="schedule-game__month"><?php echo htmlspecialchars(date('M', $ts)); ?></span>
+                    </div>
+                    <?php if ($logo !== null) { ?>
+                    <img class="schedule-game__logo" src="<?php echo htmlspecialchars($logo); ?>" alt="">
+                    <?php } ?>
+                    <div class="schedule-game__info">
+                        <div class="schedule-game__opponent">vs <?php echo htmlspecialchars((string) $game['opponent']); ?></div>
+                        <?php if ($isRainedOut) { ?>
+                        <div class="schedule-game__rained-out">Rained out</div>
+                        <?php } else { ?>
+                        <div class="schedule-game__time"><?php echo htmlspecialchars(date('g:i A', $ts)); ?></div>
+                        <?php if (!empty($game['field'])) { ?><div class="schedule-game__field"><?php echo htmlspecialchars((string) $game['field']); ?></div><?php } ?>
+                        <?php } ?>
+                    </div>
+                    <div class="schedule-game__side">
+                        <?php if ($isNext) { ?><span class="schedule-game__badge">NEXT</span><?php } ?>
+                        <?php if (!$isRainedOut) { ?>
+                        <a class="schedule-game__cal" href="<?php echo htmlspecialchars($icsHref); ?>" download title="Add this match to your calendar">&#128197;</a>
+                        <?php } ?>
+                    </div>
+                </div>
+                <?php } ?>
             </div>
+            <p class="schedule-backup-link"><a href="<?php echo htmlspecialchars($acsaScheduleUrl); ?>" target="_blank" rel="noopener">View on ACSA &rarr;</a></p>
+            <?php } ?>
         </section>
 
         <section id="about" class="about--compact">
