@@ -491,6 +491,10 @@ ini_set('display_errors', 1);
                             </select>
                             <button type="button" id="wl-inactive-add-btn">Add</button>
                         </div>
+                        <div id="wl-inactive-pos-wrap" class="wl-inactive-pos-wrap" style="display:none">
+                            <span class="wl-inactive-pos-label">Positions they can sub at (click in priority order):</span>
+                            <div id="wl-inactive-pos-chips" class="pos-chips"></div>
+                        </div>
                     </div>
                 </div>
 
@@ -774,9 +778,15 @@ ini_set('display_errors', 1);
         const subsPreview     = document.getElementById('wl-subs-preview');
         const inactiveSelect  = document.getElementById('wl-inactive-select');
         const inactiveAddBtn  = document.getElementById('wl-inactive-add-btn');
+        const inactivePosWrap  = document.getElementById('wl-inactive-pos-wrap');
+        const inactivePosChips = document.getElementById('wl-inactive-pos-chips');
+
+        const POSITIONS = ['GK', 'RB', 'CB', 'LB', 'CDM', 'CM', 'CAM', 'RM', 'LM', 'RW', 'LW', 'ST', 'CF'];
+        const RANK = ['①','②','③','④','⑤'];
 
         let current = null;
         let selectedPlayerId = null;
+        let inactivePositions = [];
 
         function startingIds() {
             const s = new Set();
@@ -934,7 +944,46 @@ ini_set('display_errors', 1);
                 opt.textContent = p.player_name + (positionsLabel(p) ? ' (' + positionsLabel(p) + ')' : '');
                 inactiveSelect.appendChild(opt);
             });
+            inactivePosWrap.style.display = 'none';
+            inactivePositions = [];
         }
+
+        function renderInactivePosChips() {
+            inactivePosChips.innerHTML = '';
+            POSITIONS.forEach(pos => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'pos-chip';
+                btn.dataset.pos = pos;
+                const idx = inactivePositions.indexOf(pos);
+                if (idx >= 0) {
+                    btn.classList.add('pos-chip--active');
+                    btn.textContent = pos + (RANK[idx] || '');
+                } else {
+                    btn.textContent = pos;
+                }
+                btn.addEventListener('click', () => {
+                    const i = inactivePositions.indexOf(pos);
+                    if (i >= 0) inactivePositions.splice(i, 1);
+                    else          inactivePositions.push(pos);
+                    renderInactivePosChips();
+                });
+                inactivePosChips.appendChild(btn);
+            });
+        }
+
+        inactiveSelect.addEventListener('change', function () {
+            const pid = this.value;
+            if (!pid) {
+                inactivePosWrap.style.display = 'none';
+                inactivePositions = [];
+                return;
+            }
+            const player = (current.inactive_players || []).find(p => p.player_id === pid);
+            inactivePositions = (player && player.positions) ? player.positions.slice() : [];
+            inactivePosWrap.style.display = '';
+            renderInactivePosChips();
+        });
 
         function renderAll() {
             renderAvailability();
@@ -984,12 +1033,25 @@ ini_set('display_errors', 1);
             renderAll();
         });
 
-        inactiveAddBtn.addEventListener('click', function () {
+        inactiveAddBtn.addEventListener('click', async function () {
             if (!current || !inactiveSelect.value) return;
             const pid = inactiveSelect.value;
             const idx = (current.inactive_players || []).findIndex(p => p.player_id === pid);
             if (idx === -1) return;
             const [player] = current.inactive_players.splice(idx, 1);
+            player.positions = inactivePositions.slice();
+
+            try {
+                await fetch('save_player_position.php', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ player_id: pid, position: player.positions.join(',') }),
+                });
+            } catch (e) {
+                // Position tags are a nice-to-have here — still add the player
+                // to this game even if saving their tags failed.
+            }
+
             current.players.push(player);
             if (!current.available_player_ids.includes(pid)) current.available_player_ids.push(pid);
             renderAll();

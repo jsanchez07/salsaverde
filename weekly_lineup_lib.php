@@ -216,6 +216,43 @@ function weekly_lineup_position_map(): array {
 }
 
 /**
+ * Upserts one player's eligible-position tags into data/lineup.json — the
+ * same file the Manage Lineup screen edits. Used for former players added
+ * through the "all-time roster" picker, since they never appear on that
+ * screen (it only lists the active roster) and would otherwise always show
+ * up with no positions set.
+ */
+function weekly_lineup_save_player_position(string $playerId, string $positionCsv): bool {
+    $path = __DIR__ . '/data/lineup.json';
+    $data = ['formation' => '4-4-2', 'players' => []];
+    if (is_readable($path)) {
+        $raw = @file_get_contents($path);
+        $decoded = json_decode((string) $raw, true);
+        if (is_array($decoded)) {
+            $data = $decoded;
+        }
+    }
+    if (!isset($data['players']) || !is_array($data['players'])) {
+        $data['players'] = [];
+    }
+
+    $found = false;
+    foreach ($data['players'] as &$p) {
+        if (($p['player_id'] ?? '') === $playerId) {
+            $p['position'] = $positionCsv;
+            $found = true;
+            break;
+        }
+    }
+    unset($p);
+    if (!$found) {
+        $data['players'][] = ['player_id' => $playerId, 'position' => $positionCsv, 'gender' => ''];
+    }
+
+    return @file_put_contents($path, json_encode($data)) !== false;
+}
+
+/**
  * @return array<string,string> lowercase display name => roster/ filename
  */
 function weekly_lineup_roster_photo_map(): array {
