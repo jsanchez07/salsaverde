@@ -780,6 +780,10 @@ body > main {
     background: #9ca3af;
 }
 
+.schedule-game--past {
+    opacity: 0.6;
+}
+
 .schedule-game__rained-out {
     display: inline-block;
     margin-top: 2px;

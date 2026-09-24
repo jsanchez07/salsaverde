@@ -97,10 +97,11 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
                     $isRainedOut = ($game['status'] ?? null) === 'rained_out';
                     $ts = strtotime((string) $game['datetime']);
                     $isNext = !$isRainedOut && $nextGameTimestamp !== null && $ts === $nextGameTimestamp;
+                    $isPast = !$isRainedOut && !$isNext && $ts < time();
                     $logo = $teamLogos[strtolower((string) $game['opponent'])] ?? null;
                     $icsHref = 'schedule_ics.php?dt=' . urlencode((string) $game['datetime']);
                 ?>
-                <div class="schedule-game<?php echo $isNext ? ' schedule-game--next' : ''; ?><?php echo $isRainedOut ? ' schedule-game--rained-out' : ''; ?>">
+                <div class="schedule-game<?php echo $isNext ? ' schedule-game--next' : ''; ?><?php echo $isRainedOut ? ' schedule-game--rained-out' : ''; ?><?php echo $isPast ? ' schedule-game--past' : ''; ?>">
                     <div class="schedule-game__date">
                         <span class="schedule-game__weekday"><?php echo htmlspecialchars(date('D', $ts)); ?></span>
                         <span class="schedule-game__day"><?php echo htmlspecialchars(date('j', $ts)); ?></span>
