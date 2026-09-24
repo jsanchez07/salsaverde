@@ -18,9 +18,16 @@
     
     require('dbConfig.php');
     require_once __DIR__ . '/opponent_h2h.php';
+    require_once __DIR__ . '/lineup_attendance_lib.php';
+    require_once __DIR__ . '/lineup_insights_lib.php';
 
     $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
     $nextMatchH2h = null;
+    $attendanceImpact = [];
+    $attendanceStreaks = [];
+    $squadDepthTrend = [];
+    $squadSizeSplit = null;
+    $scoringImpact = [];
     if (!$con) {
         echo("Failed to connect to the database");
     }
@@ -74,6 +81,11 @@
 
     if ($con) {
         $nextMatchH2h = get_next_match_h2h($con);
+        $attendanceImpact = compute_lineup_attendance_impact($con);
+        $attendanceStreaks = compute_attendance_streaks($con);
+        $squadDepthTrend = compute_squad_depth_trend($con);
+        $squadSizeSplit = compute_squad_size_split($con);
+        $scoringImpact = compute_scoring_impact($attendanceImpact);
     }
 
     // Function to check if there are games in a given season
@@ -258,8 +270,13 @@
         <div id="graph-container"></div>
             <script src="https://d3js.org/d3.v6.min.js"></script>
         </div>
-        
-            
+        <?php echo render_lineup_attendance_html($attendanceImpact); ?>
+        <?php
+            echo render_squad_depth_trend_html($squadDepthTrend);
+            echo render_squad_size_split_html($squadSizeSplit);
+            echo render_scoring_impact_html($scoringImpact);
+            echo render_attendance_streaks_html($attendanceStreaks);
+        ?>
         </section>
         <div id="chemistryModal" class="modal">
             <div class="modal-content">

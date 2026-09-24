@@ -1,0 +1,250 @@
+<?php
+
+/**
+ * Attendance vs. result: for each player, how the team did in games they
+ * were marked present for vs. games they were marked unavailable for, using
+ * the full weekly attendance list (not just starters) since late arrivals
+ * get added to available_player_ids the same as everyone else. Only games
+ * with both a saved weekly lineup (lineup_appearances) and an entered result
+ * (games) count — most of the season predates this feature, so early games
+ * are simply absent from the split until more weeks accumulate.
+ */
+
+require_once __DIR__ . '/weekly_lineup_lib.php';
+
+/**
+ * @return array<string,array{our_score:int,their_score:int,result:string}>
+ */
+function lineup_attendance_games_by_week_key(mysqli $con): array {
+    $result = mysqli_query($con, 'SELECT date, our_score, their_score, result FROM games');
+    $byWeekKey = [];
+    while ($row = mysqli_fetch_assoc($result)) {
+        $weekKey = weekly_lineup_week_key((string) $row['date']);
+        if ($weekKey === null) {
+            continue;
+        }
+        $byWeekKey[$weekKey] = [
+            'our_score'   => (int) $row['our_score'],
+            'their_score' => (int) $row['their_score'],
+            'result'      => (string) $row['result'],
+        ];
+    }
+
+    return $byWeekKey;
+}
+
+/**
+ * @return list<array{
+ *   player_id:string, player_name:string,
+ *   present:array{games:int,wins:int,draws:int,losses:int,goals_for:int,goals_against:int},
+ *   unavailable:array{games:int,wins:int,draws:int,losses:int,goals_for:int,goals_against:int}
+ * }>
+ */
+function compute_lineup_attendance_impact(mysqli $con): array {
+    $gamesByWeekKey = lineup_attendance_games_by_week_key($con);
+    if ($gamesByWeekKey === []) {
+        return [];
+    }
+
+    $blank = static fn() => ['games' => 0, 'wins' => 0, 'draws' => 0, 'losses' => 0, 'goals_for' => 0, 'goals_against' => 0];
+
+    $stats = [];
+    $result = mysqli_query($con, 'SELECT week_key, player_id, status FROM lineup_appearances');
+    while ($row = mysqli_fetch_assoc($result)) {
+        $game = $gamesByWeekKey[$row['week_key']] ?? null;
+        if ($game === null) {
+            continue;
+        }
+
+        $playerId = $row['player_id'];
+        if (!isset($stats[$playerId])) {
+            $stats[$playerId] = ['present' => $blank(), 'unavailable' => $blank()];
+        }
+
+        $bucket = $row['status'] === 'present' ? 'present' : 'unavailable';
+        $stats[$playerId][$bucket]['games']++;
+        $stats[$playerId][$bucket]['goals_for'] += $game['our_score'];
+        $stats[$playerId][$bucket]['goals_against'] += $game['their_score'];
+        if ($game['result'] === '3') {
+            $stats[$playerId][$bucket]['wins']++;
+        } elseif ($game['result'] === '1') {
+            $stats[$playerId][$bucket]['draws']++;
+        } else {
+            $stats[$playerId][$bucket]['losses']++;
+        }
+    }
+
+    if ($stats === []) {
+        return [];
+    }
+
+    $ids = "'" . implode("','", array_map(static fn($id) => mysqli_real_escape_string($con, $id), array_keys($stats))) . "'";
+    $namesResult = mysqli_query($con, "SELECT player_id, player_name FROM players WHERE player_id IN ($ids)");
+    $names = [];
+    while ($row = mysqli_fetch_assoc($namesResult)) {
+        $names[$row['player_id']] = $row['player_name'];
+    }
+
+    $rows = [];
+    foreach ($stats as $playerId => $splits) {
+        $rows[] = [
+            'player_id'   => $playerId,
+            'player_name' => $names[$playerId] ?? $playerId,
+            'present'     => $splits['present'],
+            'unavailable' => $splits['unavailable'],
+        ];
+    }
+    usort($rows, static fn($a, $b) => strcmp($a['player_name'], $b['player_name']));
+
+    return $rows;
+}
+
+function lineup_attendance_record_str(array $split): string {
+    return $split['wins'] . '-' . $split['draws'] . '-' . $split['losses'];
+}
+
+function lineup_attendance_diff_str(array $split): string {
+    $diff = $split['goals_for'] - $split['goals_against'];
+
+    return ($diff > 0 ? '+' : '') . $diff;
+}
+
+function lineup_attendance_points(array $split): int {
+    return $split['wins'] * 3 + $split['draws'];
+}
+
+function lineup_attendance_ppg(array $split): ?float {
+    return $split['games'] > 0 ? lineup_attendance_points($split) / $split['games'] : null;
+}
+
+/**
+ * Picks two headline facts out of the full per-player breakdown: who's shown
+ * up the most, and whose presence/absence correlates with the biggest swing
+ * in points-per-game. Both are returned as a list of everyone tied for the
+ * top spot — with a squad this small, ties are the common case, not an edge
+ * case, so silently picking one name would misrepresent the data. The swing
+ * pick only considers players with at least one game in both buckets —
+ * otherwise "swing" is just "the one game they were in," which isn't a
+ * comparison.
+ *
+ * @param list<array> $rows from compute_lineup_attendance_impact()
+ * @return array{leaders:list<array>,leader_games:int,swings:list<array>,swing_delta:?float}
+ */
+function compute_lineup_attendance_highlights(array $rows): array {
+    $leaderGames = 0;
+    foreach ($rows as $row) {
+        $leaderGames = max($leaderGames, $row['present']['games']);
+    }
+    $leaders = $leaderGames > 0
+        ? array_values(array_filter($rows, static fn($row) => $row['present']['games'] === $leaderGames))
+        : [];
+
+    $swingDelta = null;
+    $candidates = [];
+    foreach ($rows as $row) {
+        $present = $row['present'];
+        $missed = $row['unavailable'];
+        if ($present['games'] === 0 || $missed['games'] === 0) {
+            continue;
+        }
+        $delta = lineup_attendance_ppg($present) - lineup_attendance_ppg($missed);
+        $candidates[] = ['row' => $row, 'delta' => $delta];
+        if ($swingDelta === null || abs($delta) > abs($swingDelta)) {
+            $swingDelta = $delta;
+        }
+    }
+    $swings = $swingDelta === null
+        ? []
+        : array_values(array_map(
+            static fn($c) => $c['row'],
+            array_filter($candidates, static fn($c) => abs($c['delta']) === abs($swingDelta))
+        ));
+
+    return ['leaders' => $leaders, 'leader_games' => $leaderGames, 'swings' => $swings, 'swing_delta' => $swingDelta];
+}
+
+/**
+ * @param list<array> $rows
+ */
+function lineup_attendance_name_list(array $rows): string {
+    return implode(', ', array_map(static fn($row) => $row['player_name'], $rows));
+}
+
+/**
+ * @param list<array> $rows from compute_lineup_attendance_impact()
+ */
+function render_lineup_attendance_html(array $rows): string {
+    if ($rows === []) {
+        return '<div class="insight-card insight-card--attendance" role="region" aria-label="Attendance impact">'
+            . '<h2 class="insight-card__title">Attendance impact</h2>'
+            . '<p class="insight-card__body">Not enough weeks with both a saved lineup and an entered result yet — this fills in as more weeks are recorded.</p>'
+            . '</div>';
+    }
+
+    $highlights = compute_lineup_attendance_highlights($rows);
+    $body = '';
+
+    if ($highlights['leaders'] !== []) {
+        $leaders = $highlights['leaders'];
+        $names = array_map(static fn($row) => htmlspecialchars($row['player_name']), $leaders);
+        if (count($leaders) === 1) {
+            $body .= '<p class="insight-card__body">Most weeks shown up: <strong>' . $names[0]
+                . '</strong> (' . $highlights['leader_games'] . ' games).</p>';
+        } else {
+            $body .= '<div class="insight-card__body">Tied for most weeks shown up (' . $highlights['leader_games'] . ' games): '
+                . '<details class="attendance-inline-details"><summary>' . count($leaders) . ' players</summary>' . implode(', ', $names) . '</details></div>';
+        }
+    }
+
+    if ($highlights['swings'] !== []) {
+        $swings = $highlights['swings'];
+        if (count($swings) === 1) {
+            $swing = $swings[0];
+            $present = $swing['present'];
+            $missed = $swing['unavailable'];
+            $body .= '<p class="insight-card__body">Biggest swing: with <strong>' . htmlspecialchars($swing['player_name'])
+                . '</strong> on the field the team is <strong>' . lineup_attendance_record_str($present) . '</strong> (diff '
+                . lineup_attendance_diff_str($present) . '), vs <strong>' . lineup_attendance_record_str($missed)
+                . '</strong> (diff ' . lineup_attendance_diff_str($missed) . ') without them.</p>';
+        } else {
+            $parts = array_map(static function ($row) {
+                return htmlspecialchars($row['player_name']) . ' (' . lineup_attendance_record_str($row['present'])
+                    . ' present vs ' . lineup_attendance_record_str($row['unavailable']) . ' missed)';
+            }, $swings);
+            $body .= '<div class="insight-card__body">Tied for biggest swing: '
+                . '<details class="attendance-inline-details"><summary>' . count($swings) . ' players</summary>' . implode('; ', $parts) . '</details></div>';
+        }
+    } else {
+        $body .= '<p class="insight-card__body">Not enough games yet where a player was both present and absent to compare a swing — check back after a few more weeks.</p>';
+    }
+
+    $body .= '<p class="insight-card__hint">Small sample sizes early in the season — treat these as a trend, not a verdict.</p>';
+
+    $tableRows = '';
+    foreach ($rows as $row) {
+        $present = $row['present'];
+        $missed = $row['unavailable'];
+        if ($present['games'] === 0 && $missed['games'] === 0) {
+            continue;
+        }
+        $tableRows .= '<tr>'
+            . '<td>' . htmlspecialchars($row['player_name']) . '</td>'
+            . '<td>' . $present['games'] . '</td><td>' . lineup_attendance_record_str($present) . '</td><td>' . lineup_attendance_diff_str($present) . '</td>'
+            . '<td>' . $missed['games'] . '</td><td>' . lineup_attendance_record_str($missed) . '</td><td>' . lineup_attendance_diff_str($missed) . '</td>'
+            . '</tr>';
+    }
+
+    return '<div class="insight-card insight-card--attendance" role="region" aria-label="Attendance impact">'
+        . '<h2 class="insight-card__title">Attendance impact</h2>'
+        . $body
+        . '<details class="attendance-impact-details">'
+        . '<summary>See all players</summary>'
+        . '<div class="attendance-impact-table-wrap"><table class="attendance-impact-table">'
+        . '<thead><tr>'
+        . '<th>Player</th>'
+        . '<th>Present (GP)</th><th>Record</th><th>Diff</th>'
+        . '<th>Missed (GP)</th><th>Record</th><th>Diff</th>'
+        . '</tr></thead><tbody>' . $tableRows . '</tbody></table></div>'
+        . '</details>'
+        . '</div>';
+}

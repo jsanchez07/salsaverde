@@ -366,6 +366,51 @@ function weekly_lineup_all_time_roster_photo(string $playerName): string {
 }
 
 /**
+ * Mirrors this week's available_player_ids into lineup_appearances: one row
+ * per player in the attendance pool (active roster, plus any former player
+ * already attached to this week via the "add a former player" picker),
+ * marked present/unavailable. Full delete-and-reinsert per week so repeat
+ * saves (including day-of edits for late arrivals) stay in sync without
+ * needing to diff against the previous save.
+ *
+ * @param list<string> $availablePlayerIds
+ */
+function weekly_lineup_sync_appearances(mysqli $con, string $weekKey, array $availablePlayerIds): bool {
+    $pool = weekly_lineup_active_players($con);
+    $poolIds = array_column($pool, 'player_id');
+
+    foreach ($availablePlayerIds as $id) {
+        if (!in_array($id, $poolIds, true)) {
+            $poolIds[] = $id;
+        }
+    }
+
+    mysqli_query(
+        $con,
+        "DELETE FROM lineup_appearances WHERE week_key = '" . mysqli_real_escape_string($con, $weekKey) . "'"
+    );
+
+    if ($poolIds === []) {
+        return true;
+    }
+
+    $stmt = mysqli_prepare($con, 'INSERT INTO lineup_appearances (week_key, player_id, status) VALUES (?, ?, ?)');
+    if ($stmt === false) {
+        return false;
+    }
+
+    $ok = true;
+    foreach ($poolIds as $playerId) {
+        $status = in_array($playerId, $availablePlayerIds, true) ? 'present' : 'unavailable';
+        mysqli_stmt_bind_param($stmt, 'sss', $weekKey, $playerId, $status);
+        $ok = mysqli_stmt_execute($stmt) && $ok;
+    }
+    mysqli_stmt_close($stmt);
+
+    return $ok;
+}
+
+/**
  * Everyone in the players table who ISN'T currently pictured in roster/ —
  * former players (status='0') and any leftover status='1' rows with no
  * current photo alike. This is the "all-time roster" pool for the "add a

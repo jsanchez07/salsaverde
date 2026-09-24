@@ -86,6 +86,92 @@ body > main {
     }
 }
 
+.insight-card--attendance {
+    margin: 0 auto 0.75rem;
+    max-width: min(900px, calc(100% - 2rem));
+    box-sizing: border-box;
+}
+
+.attendance-impact-details {
+    margin-top: 0.65rem;
+}
+
+.attendance-inline-details {
+    display: inline;
+}
+
+.attendance-inline-details summary {
+    display: inline;
+    cursor: pointer;
+    color: #006400;
+    font-weight: 600;
+    list-style: none;
+}
+
+.attendance-inline-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.attendance-inline-details summary::before {
+    content: "▶ ";
+    font-size: 0.7em;
+}
+
+.attendance-inline-details[open] summary::before {
+    content: "▼ ";
+}
+
+.attendance-impact-details summary {
+    cursor: pointer;
+    color: #006400;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.attendance-impact-table-wrap {
+    overflow-x: auto;
+    margin-top: 0.5rem;
+}
+
+.attendance-impact-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 480px) {
+    .attendance-impact-table {
+        font-size: 0.78rem;
+    }
+
+    .attendance-impact-table th,
+    .attendance-impact-table td {
+        padding: 0.3rem 0.3rem;
+    }
+}
+
+.attendance-impact-table th,
+.attendance-impact-table td {
+    padding: 0.4rem 0.5rem;
+    text-align: center;
+    border-bottom: 1px solid #e2ede2;
+}
+
+.attendance-impact-table th:first-child,
+.attendance-impact-table td:first-child {
+    text-align: left;
+}
+
+.attendance-impact-table thead th {
+    color: #006400;
+    font-weight: 600;
+    background: #f4faf4;
+}
+
+.attendance-impact-table tbody tr:hover {
+    background: #f4faf4;
+}
+
 .insight-card__title {
     margin: 0 0 0.35rem;
     font-size: 1.15rem;

@@ -1,6 +1,7 @@
 <?php
 header('Content-Type: application/json');
 require_once __DIR__ . '/weekly_lineup_lib.php';
+require __DIR__ . '/dbConfig.php';
 
 $raw  = file_get_contents('php://input');
 $data = json_decode($raw, true);
@@ -42,5 +43,13 @@ $ok = save_weekly_lineup($weekKey, [
     'available_player_ids' => $availableIds,
     'slots'                => $slots,
 ]);
+
+if ($ok) {
+    $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
+    if ($con) {
+        weekly_lineup_sync_appearances($con, $weekKey, $availableIds);
+        mysqli_close($con);
+    }
+}
 
 echo json_encode(['success' => $ok]);
