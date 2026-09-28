@@ -49,6 +49,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const totalWinsElement = document.getElementById('total-wins');
     const totalLossesElement = document.getElementById('total-losses');
     const totalTiesElement = document.getElementById('total-ties');
+    const totalGoalDiffElement = document.getElementById('total-goal-diff');
 
     //initial call to display first page of games
     displayTablePage(gamesTableId, currentPage);
@@ -398,6 +399,7 @@ document.addEventListener('DOMContentLoaded', function() {
         let totalWins = 0;
         let totalLosses = 0;
         let totalTies = 0;
+        let totalGoalDiff = 0;
 
         filteredGames = filterGames();
 
@@ -412,12 +414,16 @@ document.addEventListener('DOMContentLoaded', function() {
                     totalTies++;
                 }
            // }
+            totalGoalDiff += (game.our_score - game.their_score);
         });
 
         // Update season results in the DOM
         totalWinsElement.textContent = totalWins;
         totalLossesElement.textContent = totalLosses;
         totalTiesElement.textContent = "-"+totalTies+"-";
+        if (totalGoalDiffElement) {
+            totalGoalDiffElement.textContent = (totalGoalDiff > 0 ? '+' : '') + totalGoalDiff;
+        }
     }
 
     let currentSortColumn = null;
@@ -1136,13 +1142,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 {
                     label: 'Result (Win / Draw / Loss)',
                     data: resultData,
-                    stepped: 'before',
                     fill: true,
                     backgroundColor: CHART.lineResultFill,
                     borderColor: CHART.lineResult,
                     borderWidth: 3,
                     pointRadius: 3,
                     pointBackgroundColor: CHART.lineResult,
+                    tension: 0,
                     yAxisID: 'y',
                 },
                 {

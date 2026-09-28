@@ -127,8 +127,13 @@ function lineup_attendance_ppg(array $split): ?float {
  * otherwise "swing" is just "the one game they were in," which isn't a
  * comparison.
  *
+ * Swing entries keep their signed delta (not just the row) since players
+ * tied for the same *magnitude* of swing can point in opposite directions —
+ * one where the team does better with them on the field, another where the
+ * team actually does better without them — and those aren't the same fact.
+ *
  * @param list<array> $rows from compute_lineup_attendance_impact()
- * @return array{leaders:list<array>,leader_games:int,swings:list<array>,swing_delta:?float}
+ * @return array{leaders:list<array>,leader_games:int,swings:list<array{row:array,delta:float}>,swing_delta:?float}
  */
 function compute_lineup_attendance_highlights(array $rows): array {
     $leaderGames = 0;
@@ -155,10 +160,7 @@ function compute_lineup_attendance_highlights(array $rows): array {
     }
     $swings = $swingDelta === null
         ? []
-        : array_values(array_map(
-            static fn($c) => $c['row'],
-            array_filter($candidates, static fn($c) => abs($c['delta']) === abs($swingDelta))
-        ));
+        : array_values(array_filter($candidates, static fn($c) => abs($c['delta']) === abs($swingDelta)));
 
     return ['leaders' => $leaders, 'leader_games' => $leaderGames, 'swings' => $swings, 'swing_delta' => $swingDelta];
 }
@@ -168,6 +170,40 @@ function compute_lineup_attendance_highlights(array $rows): array {
  */
 function lineup_attendance_name_list(array $rows): string {
     return implode(', ', array_map(static fn($row) => $row['player_name'], $rows));
+}
+
+/**
+ * One "spotlight" box: a small label, the featured name(s) large and bold,
+ * and an optional metric line — for surfacing a single headline name instead
+ * of burying it in a sentence. Ties beyond $inlineLimit collapse behind a
+ * "N players" toggle instead of listing every name at full size.
+ *
+ * @param list<string> $playerNames
+ */
+function lineup_insight_spotlight_item(string $label, array $playerNames, ?string $value = null, int $inlineLimit = 3): string {
+    if ($playerNames === []) {
+        return '';
+    }
+
+    if (count($playerNames) <= $inlineLimit) {
+        $nameHtml = implode(', ', array_map('htmlspecialchars', $playerNames));
+    } else {
+        $nameHtml = '<details class="attendance-inline-details"><summary>' . count($playerNames) . ' players</summary>'
+            . implode(', ', array_map('htmlspecialchars', $playerNames)) . '</details>';
+    }
+
+    $valueHtml = $value !== null ? '<div class="stat-spotlight__value">' . htmlspecialchars($value) . '</div>' : '';
+
+    return '<div class="stat-spotlight__item">'
+        . '<div class="stat-spotlight__label">' . htmlspecialchars($label) . '</div>'
+        . '<div class="stat-spotlight__name">' . $nameHtml . '</div>'
+        . $valueHtml
+        . '</div>';
+}
+
+/** @param string $itemsHtml one or more lineup_insight_spotlight_item() results, concatenated */
+function lineup_insight_spotlight_row(string $itemsHtml): string {
+    return '<div class="stat-spotlight">' . $itemsHtml . '</div>';
 }
 
 /**
@@ -198,21 +234,38 @@ function render_lineup_attendance_html(array $rows): string {
 
     if ($highlights['swings'] !== []) {
         $swings = $highlights['swings'];
+
         if (count($swings) === 1) {
-            $swing = $swings[0];
+            $swing = $swings[0]['row'];
             $present = $swing['present'];
             $missed = $swing['unavailable'];
-            $body .= '<p class="insight-card__body">Biggest swing: with <strong>' . htmlspecialchars($swing['player_name'])
-                . '</strong> on the field the team is <strong>' . lineup_attendance_record_str($present) . '</strong> (diff '
-                . lineup_attendance_diff_str($present) . '), vs <strong>' . lineup_attendance_record_str($missed)
-                . '</strong> (diff ' . lineup_attendance_diff_str($missed) . ') without them.</p>';
+            $direction = $swings[0]['delta'] >= 0 ? 'better' : 'worse';
+            $body .= '<p class="insight-card__body">Biggest swing: team plays <strong>' . $direction . '</strong> with <strong>'
+                . htmlspecialchars($swing['player_name']) . '</strong> on the field — <strong>' . lineup_attendance_record_str($present)
+                . '</strong> (diff ' . lineup_attendance_diff_str($present) . ') present, vs <strong>' . lineup_attendance_record_str($missed)
+                . '</strong> (diff ' . lineup_attendance_diff_str($missed) . ') missed.</p>';
         } else {
-            $parts = array_map(static function ($row) {
-                return htmlspecialchars($row['player_name']) . ' (' . lineup_attendance_record_str($row['present'])
-                    . ' present vs ' . lineup_attendance_record_str($row['unavailable']) . ' missed)';
-            }, $swings);
-            $body .= '<div class="insight-card__body">Tied for biggest swing: '
-                . '<details class="attendance-inline-details"><summary>' . count($swings) . ' players</summary>' . implode('; ', $parts) . '</details></div>';
+            $positive = array_values(array_filter($swings, static fn($s) => $s['delta'] >= 0));
+            $negative = array_values(array_filter($swings, static fn($s) => $s['delta'] < 0));
+            $formatGroup = static function (array $group): string {
+                return implode('; ', array_map(static function ($s) {
+                    $row = $s['row'];
+
+                    return htmlspecialchars($row['player_name']) . ' (' . lineup_attendance_record_str($row['present'])
+                        . ' present vs ' . lineup_attendance_record_str($row['unavailable']) . ' missed)';
+                }, $group));
+            };
+
+            if ($positive !== []) {
+                $label = count($positive) === 1 ? '1 player' : count($positive) . ' players';
+                $body .= '<div class="insight-card__body">Team plays <strong>better</strong> with these players on the field: '
+                    . '<details class="attendance-inline-details"><summary>' . $label . '</summary>' . $formatGroup($positive) . '</details></div>';
+            }
+            if ($negative !== []) {
+                $label = count($negative) === 1 ? '1 player' : count($negative) . ' players';
+                $body .= '<div class="insight-card__body">Team plays <strong>worse</strong> with these players on the field: '
+                    . '<details class="attendance-inline-details"><summary>' . $label . '</summary>' . $formatGroup($negative) . '</details></div>';
+            }
         }
     } else {
         $body .= '<p class="insight-card__body">Not enough games yet where a player was both present and absent to compare a swing — check back after a few more weeks.</p>';

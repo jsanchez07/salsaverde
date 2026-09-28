@@ -28,6 +28,7 @@
     $squadDepthTrend = [];
     $squadSizeSplit = null;
     $scoringImpact = [];
+    $topScorerPresence = null;
     if (!$con) {
         echo("Failed to connect to the database");
     }
@@ -86,6 +87,7 @@
         $squadDepthTrend = compute_squad_depth_trend($con);
         $squadSizeSplit = compute_squad_size_split($con);
         $scoringImpact = compute_scoring_impact($attendanceImpact);
+        $topScorerPresence = compute_top_scorer_presence($con, $attendanceImpact);
     }
 
     // Function to check if there are games in a given season
@@ -196,6 +198,9 @@
                                 <td id="total-ties">-0-</td>
                                 <td id="total-losses">0</td>
                             </tr>
+                            <tr>
+                                <td id="diff-label">Goal Diff: <span id="total-goal-diff">0</span></td>
+                            </tr>
                         </table>
                     </div>
                 </div>
@@ -276,6 +281,7 @@
             echo render_squad_size_split_html($squadSizeSplit);
             echo render_scoring_impact_html($scoringImpact);
             echo render_attendance_streaks_html($attendanceStreaks);
+            echo render_top_scorer_presence_html($topScorerPresence);
         ?>
         </section>
         <div id="chemistryModal" class="modal">

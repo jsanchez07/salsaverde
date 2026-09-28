@@ -96,6 +96,44 @@ body > main {
     margin-top: 0.65rem;
 }
 
+.stat-spotlight {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0.75rem 0;
+}
+
+.stat-spotlight__item {
+    flex: 1 1 140px;
+    text-align: center;
+    background: #f4faf4;
+    border: 1px solid #dcfce7;
+    border-radius: 8px;
+    padding: 0.6rem 0.5rem;
+}
+
+.stat-spotlight__label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #4b7a4b;
+    margin-bottom: 0.25rem;
+}
+
+.stat-spotlight__name {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #006400;
+    line-height: 1.25;
+}
+
+.stat-spotlight__value {
+    font-size: 0.85rem;
+    color: #444;
+    margin-top: 0.2rem;
+}
+
 .attendance-inline-details {
     display: inline;
 }

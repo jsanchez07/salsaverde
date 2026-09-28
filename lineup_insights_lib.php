@@ -88,8 +88,9 @@ function render_attendance_streaks_html(array $rows): string {
 
     $body = '<p class="insight-card__body">Consecutive tracked weeks each player has shown up for, most recent streak first.</p>';
     if ($currentLeaders !== []) {
-        $body .= '<p class="insight-card__body">On a streak right now: <strong>' . htmlspecialchars(lineup_attendance_name_list(array_values($currentLeaders)))
-            . '</strong> (' . $maxCurrent . ' straight weeks).</p>';
+        $body .= lineup_insight_spotlight_row(
+            lineup_insight_spotlight_item('On a streak', array_column(array_values($currentLeaders), 'player_name'), $maxCurrent . ' straight weeks')
+        );
     }
 
     usort($rows, static fn($a, $b) => $b['longest'] <=> $a['longest']);
@@ -203,10 +204,10 @@ function render_scoring_impact_html(array $rows): string {
     $defenseLeaders = array_values(array_filter($rows, static fn($r) => $r['avg_against'] === $minAgainst));
 
     $body = '<p class="insight-card__body">Team\'s average goals for/against in games each player showed up for.</p>'
-        . '<p class="insight-card__body">Offense sparks with <strong>' . htmlspecialchars(lineup_attendance_name_list($offenseLeaders))
-        . '</strong> on the field — team averages <strong>' . round($maxFor, 1) . '</strong> goals scored.</p>'
-        . '<p class="insight-card__body">Defense tightens with <strong>' . htmlspecialchars(lineup_attendance_name_list($defenseLeaders))
-        . '</strong> on the field — team concedes as few as <strong>' . round($minAgainst, 1) . '</strong> goals on average.</p>';
+        . lineup_insight_spotlight_row(
+            lineup_insight_spotlight_item('Offense spark', array_column($offenseLeaders, 'player_name'), round($maxFor, 1) . ' goals/game')
+            . lineup_insight_spotlight_item('Defense lock', array_column($defenseLeaders, 'player_name'), round($minAgainst, 1) . ' conceded/game')
+        );
 
     usort($rows, static fn($a, $b) => $b['avg_for'] <=> $a['avg_for']);
     $tableRows = '';
@@ -262,7 +263,19 @@ function render_squad_size_split_html(?array $split): string {
         return lineup_insight_card('Full squad vs. short squad', '<p class="insight-card__body">Needs at least two played weeks of tracked attendance to compare.</p>');
     }
 
+    $canvasId = 'squad-size-split-chart';
+    $json = json_encode([
+        'above' => [$split['above']['wins'], $split['above']['draws'], $split['above']['losses']],
+        'below' => [$split['below']['wins'], $split['below']['draws'], $split['below']['losses']],
+    ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+
     $body = '<p class="insight-card__body">Games split around the season-average headcount (<strong>' . $split['average'] . '</strong> available players/week).</p>'
+        . '<div style="position:relative;height:220px;"><canvas id="' . $canvasId . '" role="img" aria-label="Wins, draws, losses at/above vs. below average headcount bar chart"></canvas></div>'
+        . '<script>(function(){var d=' . $json . ';var ctx=document.getElementById("' . $canvasId . '");'
+        . 'new Chart(ctx,{type:"bar",data:{labels:["Wins","Draws","Losses"],datasets:['
+        . '{label:"At/above avg",data:d.above,backgroundColor:"#228B22"},'
+        . '{label:"Below avg",data:d.below,backgroundColor:"#d1d5db"}'
+        . ']},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}});})();</script>'
         . '<div class="attendance-impact-table-wrap"><table class="attendance-impact-table">'
         . '<thead><tr><th></th><th>GP</th><th>Record</th><th>Diff</th></tr></thead><tbody>'
         . '<tr><td>At/above average</td><td>' . $split['above']['games'] . '</td><td>' . lineup_attendance_record_str($split['above']) . '</td><td>' . lineup_attendance_diff_str($split['above']) . '</td></tr>'
@@ -270,6 +283,68 @@ function render_squad_size_split_html(?array $split): string {
         . '</tbody></table></div>';
 
     return lineup_insight_card('Full squad vs. short squad', $body);
+}
+
+// ---------------------------------------------------------------------
+// 6. Top scorer's presence vs. team output
+// ---------------------------------------------------------------------
+
+/**
+ * Finds the team's all-time leading scorer (from the stats table, same
+ * goal+penalty definition the main statistics page uses) and reuses their
+ * row from compute_lineup_attendance_impact() to show what share of the
+ * team's (tracked-window) goals came in games they were actually present
+ * for — connecting the existing goals leaderboard to attendance instead of
+ * re-deriving individual scoring from scratch.
+ *
+ * @param list<array> $attendanceRows from compute_lineup_attendance_impact()
+ * @return array{player_name:string,career_goals:int,present_goals:int,total_goals:int,share:float}|null
+ */
+function compute_top_scorer_presence(mysqli $con, array $attendanceRows): ?array {
+    $result = mysqli_query($con, "SELECT player_id, COUNT(*) c FROM stats WHERE type_of_stat IN (1, 2) GROUP BY player_id ORDER BY c DESC LIMIT 1");
+    $topScorer = mysqli_fetch_assoc($result);
+    if ($topScorer === null) {
+        return null;
+    }
+
+    $row = null;
+    foreach ($attendanceRows as $r) {
+        if ($r['player_id'] === $topScorer['player_id']) {
+            $row = $r;
+            break;
+        }
+    }
+    if ($row === null) {
+        return null;
+    }
+
+    $totalGoals = $row['present']['goals_for'] + $row['unavailable']['goals_for'];
+    if ($totalGoals === 0) {
+        return null;
+    }
+
+    return [
+        'player_name'    => $row['player_name'],
+        'career_goals'   => (int) $topScorer['c'],
+        'present_goals'  => $row['present']['goals_for'],
+        'total_goals'    => $totalGoals,
+        'share'          => $row['present']['goals_for'] / $totalGoals,
+    ];
+}
+
+function render_top_scorer_presence_html(?array $data): string {
+    if ($data === null) {
+        return lineup_insight_card('Top scorer\'s presence', '<p class="insight-card__body">Not enough tracked, played weeks yet to connect the goals leaderboard to attendance.</p>');
+    }
+
+    $body = '<p class="insight-card__body">The team\'s all-time leading scorer, cross-referenced with the tracked weeks\' attendance data.</p>'
+        . lineup_insight_spotlight_row(lineup_insight_spotlight_item(
+            'Team\'s top scorer',
+            [$data['player_name']],
+            round($data['share'] * 100) . '% of tracked goals scored while present (' . $data['career_goals'] . ' career goals)'
+        ));
+
+    return lineup_insight_card('Top scorer\'s presence', $body);
 }
 
 // ---------------------------------------------------------------------
