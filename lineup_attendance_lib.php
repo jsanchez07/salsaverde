@@ -30,15 +30,26 @@ function lineup_attendance_season_bounds(string $season): ?array {
 }
 
 /**
+ * SQL condition for weeks whose game day has arrived (America/Chicago).
+ * Players keep flipping in/out all week, so until game day a week's
+ * attendance is a moving target — counting it early makes streaks and the
+ * depth chart swing around on RSVPs rather than who actually showed up.
+ */
+function lineup_attendance_game_day_condition(string $column = 'week_key'): string {
+    return "$column <= '" . schedule_now_chicago()->format('Ymd') . "_2359'";
+}
+
+/**
  * SQL condition limiting a week_key column (Ymd_Hi) to a season, minus
- * rained-out weeks — a lineup sent out for a game that never happened
+ * weeks whose game day hasn't come yet (see
+ * lineup_attendance_game_day_condition()) and rained-out weeks — a lineup sent out for a game that never happened
  * shouldn't break anyone's streak or show up as a week in the depth chart.
  * Their lineup_appearances rows are left alone, so un-marking a rainout
  * brings the week straight back. Safe to interpolate — built only from
  * validated digits.
  */
 function lineup_attendance_week_condition(string $season, string $column = 'week_key'): string {
-    $conditions = [];
+    $conditions = [lineup_attendance_game_day_condition($column)];
 
     $bounds = lineup_attendance_season_bounds($season);
     if ($bounds !== null) {
@@ -57,7 +68,7 @@ function lineup_attendance_week_condition(string $season, string $column = 'week
         $conditions[] = "$column NOT IN (" . implode(', ', $rainedOut) . ')';
     }
 
-    return $conditions === [] ? '1=1' : implode(' AND ', $conditions);
+    return implode(' AND ', $conditions);
 }
 
 /**
@@ -67,7 +78,7 @@ function lineup_attendance_week_condition(string $season, string $column = 'week
  * @return list<array{value:string,label:string}>
  */
 function lineup_attendance_available_seasons(mysqli $con): array {
-    $result = mysqli_query($con, 'SELECT DISTINCT week_key FROM lineup_appearances');
+    $result = mysqli_query($con, 'SELECT DISTINCT week_key FROM lineup_appearances WHERE ' . lineup_attendance_game_day_condition());
     $seasons = [];
     while ($row = mysqli_fetch_assoc($result)) {
         if (!preg_match('/^(\d{4})(\d{2})\d{2}_/', $row['week_key'], $m)) {
