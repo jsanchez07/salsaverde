@@ -656,6 +656,76 @@ function schedule_apply_dst_time_adjustment(array $games): array {
     return $games;
 }
 
+function schedule_rainouts_json_path(): string {
+    return __DIR__ . '/data/rained_out_games.json';
+}
+
+/**
+ * Games marked rained out by hand from the admin page, keyed by the same
+ * (DST-adjusted) datetime string the rest of the site shows. ACSA usually
+ * posts "RAINED OUT" hours after the league calls it, and weekly lineups go
+ * out before then, so this covers the gap.
+ *
+ * @return array<string,true>
+ */
+function load_manual_rainouts(): array {
+    $path = schedule_rainouts_json_path();
+    if (!is_readable($path)) {
+        return [];
+    }
+    $j = json_decode((string) @file_get_contents($path), true);
+    if (!is_array($j) || !isset($j['datetimes']) || !is_array($j['datetimes'])) {
+        return [];
+    }
+
+    return array_fill_keys(array_map('strval', $j['datetimes']), true);
+}
+
+function save_manual_rainout(string $datetime, bool $rainedOut): bool {
+    $set = load_manual_rainouts();
+    if ($rainedOut) {
+        $set[$datetime] = true;
+    } else {
+        unset($set[$datetime]);
+    }
+    $datetimes = array_keys($set);
+    sort($datetimes);
+
+    $path = schedule_rainouts_json_path();
+    if (!is_dir(dirname($path))) {
+        @mkdir(dirname($path), 0755, true);
+    }
+
+    return @file_put_contents($path, json_encode(['datetimes' => $datetimes], JSON_PRETTY_PRINT)) !== false;
+}
+
+/**
+ * Marks manually rained-out games with the same status ACSA's own scrape
+ * uses, so everything already checking status === 'rained_out' (homepage,
+ * banner, calendar) handles them too. rained_out_manual tells the admin UI
+ * which ones it's allowed to un-mark — an ACSA-flagged one isn't ours to undo.
+ * Must run after schedule_apply_dst_time_adjustment(), since that's the
+ * datetime the manual list is keyed by.
+ *
+ * @param list<array<string,mixed>> $games
+ * @return list<array<string,mixed>>
+ */
+function schedule_apply_manual_rainouts(array $games): array {
+    $manual = load_manual_rainouts();
+    if ($manual === []) {
+        return $games;
+    }
+    foreach ($games as &$g) {
+        if (($g['status'] ?? null) !== 'rained_out' && isset($manual[(string) ($g['datetime'] ?? '')])) {
+            $g['status'] = 'rained_out';
+            $g['rained_out_manual'] = true;
+        }
+    }
+    unset($g);
+
+    return $games;
+}
+
 /** Next row from pasted schedule for the home banner (through kickoff + 2h America/Chicago). */
 function load_next_from_parsed_schedule(): ?array {
     $path = schedule_parsed_json_path();
@@ -670,7 +740,7 @@ function load_next_from_parsed_schedule(): ?array {
     if (!is_array($j) || empty($j['games']) || !is_array($j['games'])) {
         return null;
     }
-    $games = schedule_apply_dst_time_adjustment($j['games']);
+    $games = schedule_apply_manual_rainouts(schedule_apply_dst_time_adjustment($j['games']));
     usort($games, static function ($a, $b) {
         return strcmp((string) ($a['datetime'] ?? ''), (string) ($b['datetime'] ?? ''));
     });
@@ -718,7 +788,7 @@ function load_all_from_parsed_schedule(): array {
         return [];
     }
 
-    $games = schedule_apply_dst_time_adjustment($j['games']);
+    $games = schedule_apply_manual_rainouts(schedule_apply_dst_time_adjustment($j['games']));
     usort($games, static function ($a, $b) {
         return strcmp((string) ($a['datetime'] ?? ''), (string) ($b['datetime'] ?? ''));
     });

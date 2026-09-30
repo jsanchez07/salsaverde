@@ -486,7 +486,7 @@ ini_set('display_errors', 1);
                     <select id="wl-week-select">
                         <option value="">— select a game —</option>
                         <?php foreach ($weeklyLineupWeeks as $w) { ?>
-                        <option value="<?php echo htmlspecialchars($w['week_key']); ?>"><?php echo htmlspecialchars(date('M j', strtotime($w['datetime'])) . ' vs ' . $w['opponent']); ?></option>
+                        <option value="<?php echo htmlspecialchars($w['week_key']); ?>"><?php echo htmlspecialchars(date('M j', strtotime($w['datetime'])) . ' vs ' . $w['opponent'] . ($w['rained_out'] ? ' (rained out)' : '')); ?></option>
                         <?php } ?>
                     </select>
                 </div>
@@ -502,6 +502,10 @@ ini_set('display_errors', 1);
             </div>
 
             <div id="wl-admin-body" class="wl-admin-body" style="display:none">
+                <div class="wl-rainout">
+                    <label><input type="checkbox" id="wl-rainout-toggle"> Rained out</label>
+                    <span id="wl-rainout-hint" class="wl-empty-hint">Hides the lineup on the shareable page and leaves this week out of attendance stats. Saves right away.</span>
+                </div>
                 <div class="wl-availability">
                     <h3 class="wl-subheading">Available this week</h3>
                     <div id="wl-availability-list" class="wl-chip-list"></div>
@@ -802,6 +806,8 @@ ini_set('display_errors', 1);
         const inactiveAddBtn  = document.getElementById('wl-inactive-add-btn');
         const inactivePosWrap  = document.getElementById('wl-inactive-pos-wrap');
         const inactivePosChips = document.getElementById('wl-inactive-pos-chips');
+        const rainoutToggle   = document.getElementById('wl-rainout-toggle');
+        const rainoutHint     = document.getElementById('wl-rainout-hint');
 
         const POSITIONS = ['GK', 'RB', 'CB', 'LB', 'CDM', 'CM', 'CAM', 'RM', 'LM', 'RW', 'LW', 'ST', 'CF'];
         const RANK = ['①','②','③','④','⑤'];
@@ -1076,8 +1082,46 @@ ini_set('display_errors', 1);
             current = data;
             formationSelect.value = current.formation;
             adminBody.style.display = '';
+            renderRainout();
             renderAll();
             updateViewLink();
+        });
+
+        function renderRainout() {
+            rainoutToggle.checked = current.rained_out;
+            // ACSA-flagged rainouts come from the schedule sync, so there's nothing here to undo.
+            const fromAcsa = current.rained_out && !current.rained_out_manual;
+            rainoutToggle.disabled = fromAcsa;
+            rainoutHint.textContent = fromAcsa
+                ? 'ACSA lists this game as rained out.'
+                : 'Hides the lineup on the shareable page and leaves this week out of attendance stats. Saves right away.';
+        }
+
+        rainoutToggle.addEventListener('change', async function () {
+            if (!current) return;
+            const want = this.checked;
+            const option = weekSelect.querySelector('option[value="' + CSS.escape(current.week_key) + '"]');
+            statusEl.className = 'manage-lineup-status';
+            try {
+                const res = await fetch('save_weekly_rainout.php', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ week_key: current.week_key, rained_out: want }),
+                });
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error || 'unknown');
+                current.rained_out = want;
+                current.rained_out_manual = want;
+                if (option) option.textContent = option.textContent.replace(/ \(rained out\)$/, '') + (want ? ' (rained out)' : '');
+                statusEl.textContent = want ? 'Marked rained out.' : 'Rainout cleared.';
+                statusEl.className   = 'manage-lineup-status manage-lineup-status--ok';
+            } catch (e) {
+                this.checked = !want;
+                statusEl.textContent = 'Error: ' + e.message;
+                statusEl.className   = 'manage-lineup-status manage-lineup-status--err';
+            }
+            renderRainout();
+            setTimeout(() => { statusEl.textContent = ''; }, 3500);
         });
 
         formationSelect.addEventListener('change', function () {

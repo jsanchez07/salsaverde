@@ -29,16 +29,35 @@ function lineup_attendance_season_bounds(string $season): ?array {
         : ['start' => $m[2] . '-08-01', 'end' => $m[2] . '-12-31'];
 }
 
-/** SQL condition limiting a week_key column (Ymd_Hi) to a season; safe to interpolate — built only from validated digits. */
+/**
+ * SQL condition limiting a week_key column (Ymd_Hi) to a season, minus
+ * rained-out weeks — a lineup sent out for a game that never happened
+ * shouldn't break anyone's streak or show up as a week in the depth chart.
+ * Their lineup_appearances rows are left alone, so un-marking a rainout
+ * brings the week straight back. Safe to interpolate — built only from
+ * validated digits.
+ */
 function lineup_attendance_week_condition(string $season, string $column = 'week_key'): string {
-    $bounds = lineup_attendance_season_bounds($season);
-    if ($bounds === null) {
-        return '1=1';
-    }
-    $start = str_replace('-', '', $bounds['start']) . '_0000';
-    $end = str_replace('-', '', $bounds['end']) . '_2359';
+    $conditions = [];
 
-    return "$column BETWEEN '$start' AND '$end'";
+    $bounds = lineup_attendance_season_bounds($season);
+    if ($bounds !== null) {
+        $start = str_replace('-', '', $bounds['start']) . '_0000';
+        $end = str_replace('-', '', $bounds['end']) . '_2359';
+        $conditions[] = "$column BETWEEN '$start' AND '$end'";
+    }
+
+    $rainedOut = [];
+    foreach (weekly_lineup_all_weeks() as $w) {
+        if ($w['rained_out'] && preg_match('/^\d{8}_\d{4}$/', $w['week_key'])) {
+            $rainedOut[] = "'" . $w['week_key'] . "'";
+        }
+    }
+    if ($rainedOut !== []) {
+        $conditions[] = "$column NOT IN (" . implode(', ', $rainedOut) . ')';
+    }
+
+    return $conditions === [] ? '1=1' : implode(' AND ', $conditions);
 }
 
 /**

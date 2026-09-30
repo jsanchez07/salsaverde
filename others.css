@@ -662,6 +662,19 @@ body > main {
     margin: -0.4rem 0 1rem;
 }
 
+.wl-rainout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.8rem;
+    margin-bottom: 1rem;
+}
+
+.wl-rainout label {
+    font-weight: 700;
+    color: #7e22ce;
+}
+
 .wl-add-former label {
     display: block;
     font-size: 0.82rem;

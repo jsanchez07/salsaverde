@@ -92,7 +92,9 @@ function weekly_lineup_positions_html(array $positions): string {
                 </div>
             </div>
 
-            <?php if ($lineup === null) { ?>
+            <?php if ($week['rained_out']) { ?>
+            <p class="standings-empty"><span class="schedule-game__rained-out">Rained out</span><br>This game was called off — no lineup this week.</p>
+            <?php } elseif ($lineup === null) { ?>
             <p class="standings-empty">The lineup for this game hasn't been posted yet — check back soon.</p>
             <?php } else { ?>
 

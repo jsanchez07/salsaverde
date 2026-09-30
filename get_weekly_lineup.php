@@ -58,6 +58,8 @@ echo json_encode([
     'datetime'             => $week['datetime'],
     'opponent'             => $week['opponent'],
     'field'                => $week['field'],
+    'rained_out'           => $week['rained_out'],
+    'rained_out_manual'    => $week['rained_out_manual'],
     'formation'            => $formation,
     'available_player_ids' => $savedAvailableIds,
     'slots'                => $saved['slots'] ?? weekly_lineup_default_slots($formation),
