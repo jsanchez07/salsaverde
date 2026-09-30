@@ -23,6 +23,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const additionalFiltersContainer = document.getElementById('additional-filters');
     const opponentFilter = document.getElementById('opponent-filter');
     const timeSlotFilter = document.getElementById('time-slot-filter');
+    const tempMinInput = document.getElementById('temp-min-filter');
+    const tempMaxInput = document.getElementById('temp-max-filter');
     
     const chemistryFilter = document.getElementById('chemistry-filter');
     const chemistryFilterContainer = document.querySelector('#graph-container svg');
@@ -58,6 +60,8 @@ document.addEventListener('DOMContentLoaded', function() {
     gamesFilter.addEventListener('change', function() {
         opponentFilter.value = 'all';
         timeSlotFilter.value = 'all';
+        tempMinInput.value = '';
+        tempMaxInput.value = '';
         if (gamesFilter.value === 'all') {
             additionalFiltersContainer.style.display = 'flex';
         } else {
@@ -78,6 +82,15 @@ document.addEventListener('DOMContentLoaded', function() {
         displayTablePage(gamesTableId, currentPage);
         gamesFilterContainer.scrollIntoView();
     });
+
+    // Temperature stacks on top of the opponent / time slot filter rather than resetting it,
+    // so "our record vs. X when it's over 90" works.
+    [tempMinInput, tempMaxInput].forEach(input => input.addEventListener('input', function() {
+        displayGames();
+        displaySeasonResults();
+        currentPage = 1;
+        displayTablePage(gamesTableId, currentPage);
+    }));
 
     timeSlotFilter.addEventListener('change', function() {
         opponentFilter.value = 'all';
@@ -109,7 +122,11 @@ document.addEventListener('DOMContentLoaded', function() {
             our_score: gameOurScore,
             their_score: gameTheirScore,
             opponent: gameOpponent,
-            season: getSeason(gameDate)
+            season: getSeason(gameDate),
+            weather: game.weather,
+            weather_short: game.weather_short,
+            weather_temp_f: game.weather_temp_f,
+            weather_code: game.weather_code
         };
     });
 
@@ -168,6 +185,18 @@ document.addEventListener('DOMContentLoaded', function() {
             filteredGames.forEach(game => {
                 });
             }
+        // Filter by kickoff temperature (either end can be left blank). Compares the
+        // rounded value so it matches the degrees shown in the table.
+        const minTemp = parseFloat(tempMinInput.value);
+        const maxTemp = parseFloat(tempMaxInput.value);
+        if (!isNaN(minTemp) || !isNaN(maxTemp)) {
+            filteredGames = filteredGames.filter(game => {
+                if (game.weather_temp_f === null || game.weather_temp_f === undefined) return false;
+                const temp = Math.round(game.weather_temp_f);
+                return (isNaN(minTemp) || temp >= minTemp) && (isNaN(maxTemp) || temp <= maxTemp);
+            });
+        }
+
         // Display filtered games (implement your display logic here)
         return filteredGames;
     }
@@ -181,9 +210,9 @@ document.addEventListener('DOMContentLoaded', function() {
             <tr>
                 <th>Date</th>
                 <th>Result</th>
-                <th>Our Score</th>
-                <th>Their Score</th>
+                <th>Score</th>
                 <th>Opponent</th>
+                <th>Weather</th>
             </tr>
         `;
     console.log('filteredGames: ', filteredGames);
@@ -191,12 +220,18 @@ document.addEventListener('DOMContentLoaded', function() {
         filteredGames.forEach(game => {
                 const row = gamesTable.insertRow();
                 row.id =  `game-${game.id || game.game_id}`;
-                row.insertCell(0).textContent = formatDate(game.date);
+                // Two-digit year ("9/26/26") so the table fits on a phone.
+                row.insertCell(0).textContent = new Date(game.date).toLocaleDateString(undefined, { year: '2-digit', month: 'numeric', day: 'numeric' });
                 row.insertCell(1).textContent = formatResult(game.result);
-                row.insertCell(2).textContent = game.our_score;
-                row.insertCell(3).textContent = game.their_score;
-                //row.insertCell(4).textContent = formatField(game.field);
-                row.insertCell(4).textContent = game.opponent;
+                // One "3–4" column instead of separate our/their columns keeps the table phone-width.
+                const scoreCell = row.insertCell(2);
+                scoreCell.textContent = `${game.our_score}–${game.their_score}`;
+                scoreCell.className = 'games-data__nowrap';
+                row.insertCell(3).textContent = game.opponent;
+                const weatherCell = row.insertCell(4);
+                weatherCell.className = 'games-data__nowrap';
+                weatherCell.textContent = game.weather_short || '';
+                if (game.weather) weatherCell.title = game.weather;
 
                 
 

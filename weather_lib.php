@@ -255,3 +255,12 @@ function weather_summary(?array $w): string {
 
     return implode(' · ', $parts);
 }
+
+/** Compact form for table cells, e.g. "☀️ 94°". */
+function weather_short(?array $w): string {
+    if ($w === null || $w['temp_f'] === null) {
+        return '';
+    }
+
+    return trim(weather_code_label($w['code'])[0] . ' ' . round($w['temp_f']) . '°');
+}

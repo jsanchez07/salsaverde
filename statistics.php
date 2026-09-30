@@ -66,7 +66,12 @@
     $gamesData = array();
     $weatherCache = weather_load_cache();
     while ($row = mysqli_fetch_assoc($gamesResult)) {
-        $row['weather'] = weather_summary(weather_for_game($weatherCache, (string) $row['date']));
+        $weather = weather_for_game($weatherCache, (string) $row['date']);
+        $row['weather'] = weather_summary($weather);
+        $row['weather_short'] = weather_short($weather);
+        // Raw values too, for filtering by conditions later (e.g. record under 90°F).
+        $row['weather_temp_f'] = $weather['temp_f'] ?? null;
+        $row['weather_code'] = $weather['code'] ?? null;
         $gamesData[] = $row;
     }
 
@@ -167,6 +172,14 @@
                     <option value="2pm">2 PM</option>
                     <option value="4pm">4 PM</option>
                 </select>
+                <div class="temp-filter">
+                    <label for="temp-min-filter">Temperature (°F):</label>
+                    <div class="temp-filter__inputs">
+                        <input type="number" id="temp-min-filter" inputmode="numeric" placeholder="min" aria-label="Minimum temperature">
+                        <span>to</span>
+                        <input type="number" id="temp-max-filter" inputmode="numeric" placeholder="max" aria-label="Maximum temperature">
+                    </div>
+                </div>
             </div>
             <div id="games-and-line-graph-container">
                 <div id="games-and-totals-container">
@@ -176,9 +189,9 @@
                                 <tr>
                                     <th>Date</th>
                                     <th>Result</th>
-                                    <th>Our Score</th>
-                                    <th>Their Score</th>
-                                    <th>Field</th>
+                                    <th>Score</th>
+                                    <th>Opponent</th>
+                                    <th>Weather</th>
                                 </tr>
                             </table>
                             <div id="pagination-controls">

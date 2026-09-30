@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/schedule_override.php';
 require_once __DIR__ . '/schedule_parse_lib.php';
+require_once __DIR__ . '/weather_lib.php';
 
 /**
  * Head-to-head from DB: games vs $opponent strictly before $beforeDatetime.
@@ -137,10 +138,16 @@ function render_next_match_insight_html(?array $h2h): string {
             . '(diff <strong>' . htmlspecialchars($diffStr) . '</strong>).</p>';
     }
 
+    $weather = weather_for_game(weather_load_cache(), (string) $next['date']);
+    $weatherText = weather_summary($weather);
+    $weatherHtml = $weatherText === '' ? '' : '<p class="insight-card__meta insight-card__weather">'
+        . (empty($weather['final']) ? 'Forecast: ' : '') . htmlspecialchars($weatherText) . '</p>';
+
     return '<div class="insight-card insight-card--next" role="region" aria-label="Upcoming opponent">'
         . '<h2 class="insight-card__title">Up next</h2>'
         . '<p class="insight-card__opponent">vs <strong>' . $opp . '</strong></p>'
         . '<p class="insight-card__meta">' . $when . ' · ' . htmlspecialchars(strip_tags($field)) . '</p>'
+        . $weatherHtml
         . $h2hBody
         . '</div>';
 }

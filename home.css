@@ -164,6 +164,15 @@
     color: #333;
 }
 
+/* Forecast line: small, under the opponent — the date/time stays the headline. */
+.home-opponent-overlay .insight-card__weather {
+    order: 2;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: #555;
+    margin: 0 0 0.4rem;
+}
+
 .home-opponent-overlay .insight-card__body {
     order: 3;
     font-size: 0.8rem;
@@ -283,6 +292,11 @@
 
     .home-opponent-overlay .insight-card__opponent {
         font-size: 0.95rem;
+        margin-bottom: 0.3rem;
+    }
+
+    .home-opponent-overlay .insight-card__weather {
+        font-size: 0.78rem;
         margin-bottom: 0.3rem;
     }
 
