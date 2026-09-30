@@ -200,6 +200,12 @@ body > main {
     text-align: left;
 }
 
+/* Divider between the "Present" and "Missed" column groups. */
+.attendance-impact-table th:nth-child(5),
+.attendance-impact-table td:nth-child(5) {
+    border-left: 2px solid #9cc79c;
+}
+
 .attendance-impact-table thead th {
     color: #006400;
     font-weight: 600;

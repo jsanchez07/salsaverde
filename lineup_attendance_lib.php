@@ -298,6 +298,19 @@ function lineup_insight_spotlight_row(string $itemsHtml): string {
 /**
  * @param list<array> $rows from compute_lineup_attendance_impact()
  */
+/**
+ * GP / Record / Diff cells for one side of the table. A side with no games
+ * shows dashes — "0-0-0, 0" reads like the team broke even, when really
+ * there's nothing to report.
+ */
+function lineup_attendance_split_cells(array $split): string {
+    if ($split['games'] === 0) {
+        return '<td>0</td><td>&mdash;</td><td>&mdash;</td>';
+    }
+
+    return '<td>' . $split['games'] . '</td><td>' . lineup_attendance_record_str($split) . '</td><td>' . lineup_attendance_diff_str($split) . '</td>';
+}
+
 function render_lineup_attendance_html(array $rows): string {
     if ($rows === []) {
         return '<div class="insight-card insight-card--attendance" role="region" aria-label="Attendance impact">'
@@ -371,8 +384,8 @@ function render_lineup_attendance_html(array $rows): string {
         }
         $tableRows .= '<tr>'
             . '<td>' . htmlspecialchars($row['player_name']) . '</td>'
-            . '<td>' . $present['games'] . '</td><td>' . lineup_attendance_record_str($present) . '</td><td>' . lineup_attendance_diff_str($present) . '</td>'
-            . '<td>' . $missed['games'] . '</td><td>' . lineup_attendance_record_str($missed) . '</td><td>' . lineup_attendance_diff_str($missed) . '</td>'
+            . lineup_attendance_split_cells($present)
+            . lineup_attendance_split_cells($missed)
             . '</tr>';
     }
 
