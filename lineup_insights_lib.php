@@ -286,79 +286,6 @@ function render_squad_size_split_html(?array $split): string {
 }
 
 // ---------------------------------------------------------------------
-// 6. Top scorer's presence vs. team output
-// ---------------------------------------------------------------------
-
-/**
- * Finds the team's all-time leading scorer (from the stats table, same
- * goal+penalty definition the main statistics page uses) and reuses their
- * row from compute_lineup_attendance_impact() to show what share of the
- * team's (tracked-window) goals came in games they were actually present
- * for — connecting the existing goals leaderboard to attendance instead of
- * re-deriving individual scoring from scratch.
- *
- * @param list<array> $attendanceRows from compute_lineup_attendance_impact()
- * @return array{player_name:string,career_goals:int,present_goals:int,total_goals:int,share:float}|null
- */
-function compute_top_scorer_presence(mysqli $con, array $attendanceRows, string $season = 'all'): ?array {
-    $bounds = lineup_attendance_season_bounds($season);
-    if ($bounds === null) {
-        $sql = "SELECT player_id, COUNT(*) c FROM stats WHERE type_of_stat IN (1, 2) GROUP BY player_id ORDER BY c DESC LIMIT 1";
-    } else {
-        $sql = "SELECT s.player_id, COUNT(*) c FROM stats s JOIN games g ON g.game_id = s.game_id"
-            . " WHERE s.type_of_stat IN (1, 2) AND g.date BETWEEN '{$bounds['start']} 00:00:00' AND '{$bounds['end']} 23:59:59'"
-            . " GROUP BY s.player_id ORDER BY c DESC LIMIT 1";
-    }
-    $result = mysqli_query($con, $sql);
-    $topScorer = mysqli_fetch_assoc($result);
-    if ($topScorer === null) {
-        return null;
-    }
-
-    $row = null;
-    foreach ($attendanceRows as $r) {
-        if ($r['player_id'] === $topScorer['player_id']) {
-            $row = $r;
-            break;
-        }
-    }
-    if ($row === null) {
-        return null;
-    }
-
-    $totalGoals = $row['present']['goals_for'] + $row['unavailable']['goals_for'];
-    if ($totalGoals === 0) {
-        return null;
-    }
-
-    return [
-        'player_name'    => $row['player_name'],
-        'goals'          => (int) $topScorer['c'],
-        'scoped'         => $bounds !== null,
-        'present_goals'  => $row['present']['goals_for'],
-        'total_goals'    => $totalGoals,
-        'share'          => $row['present']['goals_for'] / $totalGoals,
-    ];
-}
-
-function render_top_scorer_presence_html(?array $data): string {
-    if ($data === null) {
-        return lineup_insight_card('Top scorer\'s presence', '<p class="insight-card__body">Not enough tracked, played weeks yet to connect the goals leaderboard to attendance.</p>');
-    }
-
-    $scope = $data['scoped'] ? 'this season\'s' : 'all-time';
-    $goalsLabel = $data['goals'] . ($data['scoped'] ? ' goals this season' : ' career goals');
-    $body = '<p class="insight-card__body">The team\'s ' . $scope . ' leading scorer, cross-referenced with the tracked weeks\' attendance data.</p>'
-        . lineup_insight_spotlight_row(lineup_insight_spotlight_item(
-            'Team\'s top scorer',
-            [$data['player_name']],
-            round($data['share'] * 100) . '% of tracked goals scored while present (' . $goalsLabel . ')'
-        ));
-
-    return lineup_insight_card('Top scorer\'s presence', $body);
-}
-
-// ---------------------------------------------------------------------
 // The whole "Attendance Stats" section for one season
 // ---------------------------------------------------------------------
 
@@ -370,12 +297,11 @@ function render_top_scorer_presence_html(?array $data): string {
 function lineup_attendance_stats_cards_html(mysqli $con, string $season): string {
     $attendanceImpact = compute_lineup_attendance_impact($con, $season);
 
-    return render_lineup_attendance_html($attendanceImpact)
+    return render_scoring_impact_html(compute_scoring_impact($attendanceImpact))
+        . render_lineup_attendance_html($attendanceImpact)
         . render_squad_depth_trend_html(compute_squad_depth_trend($con, $season))
         . render_squad_size_split_html(compute_squad_size_split($con, $season))
-        . render_scoring_impact_html(compute_scoring_impact($attendanceImpact))
-        . render_attendance_streaks_html(compute_attendance_streaks($con, $season))
-        . render_top_scorer_presence_html(compute_top_scorer_presence($con, $attendanceImpact, $season));
+        . render_attendance_streaks_html(compute_attendance_streaks($con, $season));
 }
 
 // ---------------------------------------------------------------------
