@@ -299,9 +299,9 @@ function lineup_attendance_stats_cards_html(mysqli $con, string $season): string
 
     return render_scoring_impact_html(compute_scoring_impact($attendanceImpact))
         . render_lineup_attendance_html($attendanceImpact)
+        . render_attendance_streaks_html(compute_attendance_streaks($con, $season))
         . render_squad_depth_trend_html(compute_squad_depth_trend($con, $season))
-        . render_squad_size_split_html(compute_squad_size_split($con, $season))
-        . render_attendance_streaks_html(compute_attendance_streaks($con, $season));
+        . render_squad_size_split_html(compute_squad_size_split($con, $season));
 }
 
 // ---------------------------------------------------------------------
