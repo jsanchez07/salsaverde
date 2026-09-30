@@ -332,14 +332,14 @@ footer {
     align-items: center;
 }
 
-#season-filter-container, #games-filter-container, #chemistry-filter-container {
+#season-filter-container, #games-filter-container, #chemistry-filter-container, #attendance-filter-container {
     flex-direction: column;
     margin-top: 100px;
     color: #0c630c;
 }
 
 #season-filter-container select, #games-filter-container select,
-#chemistry-filter-container select {
+#chemistry-filter-container select, #attendance-filter-container select {
     margin: 15px 0 10px 0;
     font-size: 1.5rem;
 }

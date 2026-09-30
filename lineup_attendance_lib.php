@@ -13,6 +13,65 @@
 require_once __DIR__ . '/weekly_lineup_lib.php';
 
 /**
+ * Same season buckets statistics.js uses for its filters: spring = Jan-Jun,
+ * fall = Aug-Dec, values like "fall-2026". Anything unrecognized (including
+ * 'all') means no filtering.
+ *
+ * @return array{start:string,end:string}|null Y-m-d bounds, or null for all seasons
+ */
+function lineup_attendance_season_bounds(string $season): ?array {
+    if (!preg_match('/^(spring|fall)-(\d{4})$/', $season, $m)) {
+        return null;
+    }
+
+    return $m[1] === 'spring'
+        ? ['start' => $m[2] . '-01-01', 'end' => $m[2] . '-06-30']
+        : ['start' => $m[2] . '-08-01', 'end' => $m[2] . '-12-31'];
+}
+
+/** SQL condition limiting a week_key column (Ymd_Hi) to a season; safe to interpolate — built only from validated digits. */
+function lineup_attendance_week_condition(string $season, string $column = 'week_key'): string {
+    $bounds = lineup_attendance_season_bounds($season);
+    if ($bounds === null) {
+        return '1=1';
+    }
+    $start = str_replace('-', '', $bounds['start']) . '_0000';
+    $end = str_replace('-', '', $bounds['end']) . '_2359';
+
+    return "$column BETWEEN '$start' AND '$end'";
+}
+
+/**
+ * Seasons that actually have tracked attendance, latest first (fall before
+ * spring within a year, matching the other filters).
+ *
+ * @return list<array{value:string,label:string}>
+ */
+function lineup_attendance_available_seasons(mysqli $con): array {
+    $result = mysqli_query($con, 'SELECT DISTINCT week_key FROM lineup_appearances');
+    $seasons = [];
+    while ($row = mysqli_fetch_assoc($result)) {
+        if (!preg_match('/^(\d{4})(\d{2})\d{2}_/', $row['week_key'], $m)) {
+            continue;
+        }
+        $month = (int) $m[2];
+        if ($month >= 1 && $month <= 6) {
+            $seasons['spring-' . $m[1]] = ['year' => (int) $m[1], 'fall' => 0, 'label' => 'Spring ' . $m[1]];
+        } elseif ($month >= 8 && $month <= 12) {
+            $seasons['fall-' . $m[1]] = ['year' => (int) $m[1], 'fall' => 1, 'label' => 'Fall ' . $m[1]];
+        }
+    }
+    uasort($seasons, static fn($a, $b) => $b['year'] <=> $a['year'] ?: $b['fall'] <=> $a['fall']);
+
+    $list = [];
+    foreach ($seasons as $value => $s) {
+        $list[] = ['value' => $value, 'label' => $s['label']];
+    }
+
+    return $list;
+}
+
+/**
  * @return array<string,array{our_score:int,their_score:int,result:string}>
  */
 function lineup_attendance_games_by_week_key(mysqli $con): array {
@@ -40,7 +99,7 @@ function lineup_attendance_games_by_week_key(mysqli $con): array {
  *   unavailable:array{games:int,wins:int,draws:int,losses:int,goals_for:int,goals_against:int}
  * }>
  */
-function compute_lineup_attendance_impact(mysqli $con): array {
+function compute_lineup_attendance_impact(mysqli $con, string $season = 'all'): array {
     $gamesByWeekKey = lineup_attendance_games_by_week_key($con);
     if ($gamesByWeekKey === []) {
         return [];
@@ -49,7 +108,7 @@ function compute_lineup_attendance_impact(mysqli $con): array {
     $blank = static fn() => ['games' => 0, 'wins' => 0, 'draws' => 0, 'losses' => 0, 'goals_for' => 0, 'goals_against' => 0];
 
     $stats = [];
-    $result = mysqli_query($con, 'SELECT week_key, player_id, status FROM lineup_appearances');
+    $result = mysqli_query($con, 'SELECT week_key, player_id, status FROM lineup_appearances WHERE ' . lineup_attendance_week_condition($season));
     while ($row = mysqli_fetch_assoc($result)) {
         $game = $gamesByWeekKey[$row['week_key']] ?? null;
         if ($game === null) {
