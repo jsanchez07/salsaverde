@@ -3,6 +3,7 @@ require_once __DIR__ . '/dbConfig.php';
 require_once __DIR__ . '/opponent_h2h.php';
 require_once __DIR__ . '/schedule_source_config.php';
 require_once __DIR__ . '/standings_fetch_acsa.php';
+require_once __DIR__ . '/weather_lib.php';
 // mysqli throws on connection failure by default (PHP 8.1+) instead of
 // returning false — without this try/catch, a momentary DB blip took down
 // the entire homepage instead of just skipping the "Up next" banner. The @
@@ -23,6 +24,7 @@ if ($con) {
 $scheduleGames = load_all_from_parsed_schedule();
 $nextGameTimestamp = isset($nextMatchH2h['next']['date']) ? strtotime((string) $nextMatchH2h['next']['date']) : null;
 $teamLogos = load_team_logo_map();
+$weatherCache = weather_load_cache();
 $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode($acsaSeasonId)
     . '&division_ids=' . urlencode($acsaStandingsDivisionId)
     . '&group_ids=' . urlencode($acsaGroupIds);
@@ -100,6 +102,8 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
                     $isPast = !$isRainedOut && !$isNext && $ts < time();
                     $logo = $teamLogos[strtolower((string) $game['opponent'])] ?? null;
                     $icsHref = 'schedule_ics.php?dt=' . urlencode((string) $game['datetime']);
+                    $weather = weather_for_game($weatherCache, (string) $game['datetime']);
+                    $weatherText = weather_summary($weather);
                 ?>
                 <div class="schedule-game<?php echo $isNext ? ' schedule-game--next' : ''; ?><?php echo $isRainedOut ? ' schedule-game--rained-out' : ''; ?><?php echo $isPast ? ' schedule-game--past' : ''; ?>">
                     <div class="schedule-game__date">
@@ -117,6 +121,9 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
                         <?php } else { ?>
                         <div class="schedule-game__time"><?php echo htmlspecialchars(date('g:i A', $ts)); ?></div>
                         <?php if (!empty($game['field'])) { ?><div class="schedule-game__field"><?php echo htmlspecialchars((string) $game['field']); ?></div><?php } ?>
+                        <?php } ?>
+                        <?php if ($weatherText !== '') { ?>
+                        <div class="schedule-game__weather" title="<?php echo empty($weather['final']) ? 'Forecast for kickoff — updates until game time' : 'Weather at kickoff'; ?>"><?php echo empty($weather['final']) ? 'Forecast: ' : ''; ?><?php echo htmlspecialchars($weatherText); ?></div>
                         <?php } ?>
                     </div>
                     <div class="schedule-game__side">
@@ -164,5 +171,9 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
     </footer>
     </div>
     <script src="scripts.js"></script>
+    <script>
+    // Fills in / updates game weather in the background for the next visit; never holds up this page.
+    fetch('refresh_weather.php', { keepalive: true }).catch(function () {});
+    </script>
 </body>
 </html>

@@ -641,6 +641,12 @@ document.addEventListener('DOMContentLoaded', function() {
         subEl.className = 'sv-modal-card__subtitle';
         subEl.textContent = `vs ${game.opponent} · ${game.our_score}–${game.their_score} (${formatResult(game.result)})`;
         header.appendChild(subEl);
+        if (game.weather) {
+            const weatherEl = document.createElement('p');
+            weatherEl.className = 'sv-modal-card__subtitle';
+            weatherEl.textContent = game.weather;
+            header.appendChild(weatherEl);
+        }
         card.appendChild(header);
 
         const body = document.createElement('div');

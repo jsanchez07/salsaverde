@@ -20,6 +20,7 @@
     require_once __DIR__ . '/opponent_h2h.php';
     require_once __DIR__ . '/lineup_attendance_lib.php';
     require_once __DIR__ . '/lineup_insights_lib.php';
+    require_once __DIR__ . '/weather_lib.php';
 
     $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
     $nextMatchH2h = null;
@@ -63,7 +64,9 @@
 
     //Put games data into an array
     $gamesData = array();
+    $weatherCache = weather_load_cache();
     while ($row = mysqli_fetch_assoc($gamesResult)) {
+        $row['weather'] = weather_summary(weather_for_game($weatherCache, (string) $row['date']));
         $gamesData[] = $row;
     }
 
@@ -330,5 +333,9 @@
         </div>
         -->
     </main>
+    <script>
+    // Fills in / updates game weather in the background for the next visit; never holds up this page.
+    fetch('refresh_weather.php', { keepalive: true }).catch(function () {});
+    </script>
 </body>
 </html>

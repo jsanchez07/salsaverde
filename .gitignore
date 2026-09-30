@@ -5,3 +5,5 @@ data/schedule_parsed.json
 data/standings_parsed.json
 data/weekly_lineups/*.json
 data/rained_out_games.json
+data/game_weather.json
+data/game_weather.json.lock
