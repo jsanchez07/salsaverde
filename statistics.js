@@ -95,6 +95,19 @@ document.addEventListener('DOMContentLoaded', function() {
         windyFilter.checked = false;
     }
 
+    // "Show games" on a weather pattern: switch to All Seasons (which resets
+    // the extra filters and shows them), then apply that pattern's filters.
+    document.querySelectorAll('.weather-patterns__show').forEach(btn => btn.addEventListener('click', function() {
+        gamesFilter.value = 'all';
+        gamesFilter.dispatchEvent(new Event('change'));
+        timeSlotFilter.value = this.dataset.slot || 'all';
+        conditionsFilter.value = this.dataset.sky || 'all';
+        tempMinInput.value = this.dataset.lo || '';
+        tempMaxInput.value = this.dataset.hi || '';
+        refreshFilteredGames();
+        gamesFilterContainer.scrollIntoView({ behavior: 'smooth' });
+    }));
+
     function refreshFilteredGames() {
         displayGames();
         displaySeasonResults();

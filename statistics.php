@@ -21,6 +21,7 @@
     require_once __DIR__ . '/lineup_attendance_lib.php';
     require_once __DIR__ . '/lineup_insights_lib.php';
     require_once __DIR__ . '/weather_lib.php';
+    require_once __DIR__ . '/weather_insights_lib.php';
 
     $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
     $nextMatchH2h = null;
@@ -241,6 +242,7 @@
                     <canvas id="game-stats-line-chart" style="min-height: 400px; min-width: 300px;"></canvas>
                 </div>
             </div>
+            <?php echo render_weather_patterns_html(compute_weather_patterns($gamesData)); ?>
             <div id="season-filter-container"  class="list-filter">
                 <label for="season-filter">Player Stats by Season:</label>
                 <select id="season-filter">

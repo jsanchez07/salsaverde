@@ -1027,3 +1027,78 @@ body > main {
     text-transform: uppercase;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
 }
+
+/* Stats page "Weather patterns" (weather_insights_lib.php): collapsed card,
+   one row per perfect record with a button that applies its filters. */
+.weather-patterns {
+    margin: 10px auto 30px;
+    max-width: 720px;
+}
+
+.weather-patterns > summary {
+    cursor: pointer;
+}
+
+.weather-patterns__heading {
+    margin: 1rem 0 0.4rem;
+    font-size: 0.95rem;
+    color: #0d4d0d;
+}
+
+.weather-patterns__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.weather-patterns__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.9rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e2ede2;
+    font-size: 0.95rem;
+}
+
+.weather-patterns__what {
+    flex: 1 1 200px;
+    font-weight: 600;
+    color: #222;
+}
+
+.weather-patterns__record {
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+
+.weather-patterns__record--wins {
+    background: #dcfce7;
+    color: #006400;
+}
+
+.weather-patterns__record--losses {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.weather-patterns__diff {
+    color: #555;
+    min-width: 4.5em;
+}
+
+.weather-patterns__show {
+    font-size: 0.85rem;
+    padding: 3px 10px;
+    color: #0c630c;
+    background: #fff;
+    border: 1px solid #228B22;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.weather-patterns__show:hover {
+    background: #228B22;
+    color: #fff;
+}
