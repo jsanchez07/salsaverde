@@ -8,3 +8,5 @@ data/rained_out_games.json
 data/game_weather.json
 data/game_weather.json.lock
 data/field_status.json
+notify_config.php
+data/rainout_notified.json

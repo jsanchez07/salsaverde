@@ -19,7 +19,8 @@
 
 const FIELD_STATUS_URL = 'https://app.ateamo.com/assets/svc/venue.cfm?grpId=3';
 const FIELD_STATUS_VENUE = 'Onion Creek';
-const FIELD_STATUS_TTL = 10 * 60;
+// Under the cron's 10-minute interval, so a run a few seconds early never skips a check.
+const FIELD_STATUS_TTL = 5 * 60;
 // From this hour the day before, a CLOSED already counts for tomorrow's game.
 const FIELD_STATUS_DAY_BEFORE_HOUR = 15;
 
