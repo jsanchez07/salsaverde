@@ -1924,7 +1924,8 @@ function displayTablePage(tableId, page) {
     const table = document.getElementById(tableId);
     const rows = table.getElementsByTagName('tr');
     const totalRows = rows.length;
-    const totalPages = Math.ceil(totalRows / rowsPerPage);
+    // rows[0] is the header, so it doesn't count toward pages.
+    const totalPages = Math.max(1, Math.ceil((totalRows - 1) / rowsPerPage));
 
     // Hide all rows
     for (let i = 1; i < totalRows; i++) {
@@ -1946,16 +1947,10 @@ function displayTablePage(tableId, page) {
         document.getElementById('pagination-controls').style.display = 'flex';
     }
     document.getElementById('pageInfo').textContent = `Page ${page} of ${totalPages}`;
-    if(page === 1){
-        document.getElementById('prevPage').style.display = 'none';
-    }
-    else if (page === totalPages){
-        document.getElementById('nextPage').style.display = 'none';
-    }
-    else{
-        document.getElementById('prevPage').style.display = 'flex';
-        document.getElementById('nextPage').style.display = 'flex';
-    }
+    // Set both every time — a button hidden on an earlier page (or before a
+    // filter changed the page count) has to come back when it applies again.
+    document.getElementById('prevPage').style.display = page > 1 ? 'flex' : 'none';
+    document.getElementById('nextPage').style.display = page < totalPages ? 'flex' : 'none';
     //document.getElementById('prevPage').disabled = page === 1;
     //document.getElementById('nextPage').disabled = page === totalPages;
 }
@@ -1970,7 +1965,7 @@ function prevPage() {
 function nextPage() {
     const table = document.getElementById('games-data');
     const totalRows = table.getElementsByTagName('tr').length;
-    const totalPages = Math.ceil(totalRows / rowsPerPage);
+    const totalPages = Math.ceil((totalRows - 1) / rowsPerPage);
     if (currentPage < totalPages) {
         currentPage++;
         displayTablePage(gamesTableId, currentPage);

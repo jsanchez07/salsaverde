@@ -170,7 +170,7 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
         <p>&copy; 2025 Salsa Verde F.C. All rights reserved.</p>
     </footer>
     </div>
-    <script src="scripts.js"></script>
+    <script src="scripts.js?v=<?php echo filemtime(__DIR__ . '/scripts.js'); ?>"></script>
     <script>
     // Fills in / updates game weather in the background for the next visit; never holds up this page.
     fetch('refresh_weather.php', { keepalive: true }).catch(function () {});
