@@ -143,7 +143,7 @@ function render_weather_patterns_html(array $patterns): string {
                 . ' data-sky="' . htmlspecialchars((string) $p['sky']) . '"'
                 . ' data-lo="' . htmlspecialchars((string) $p['lo']) . '"'
                 . ' data-hi="' . htmlspecialchars((string) $p['hi']) . '"'
-                . ' title="' . htmlspecialchars($dates) . '">Show games</button>'
+                . ' title="' . htmlspecialchars($dates) . '" aria-label="Show games">Show games</button>'
                 . '</li>';
         }
 

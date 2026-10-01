@@ -1106,39 +1106,34 @@ body > main {
     color: #fff;
 }
 
-/* Phones: pattern, goal diff and record share the top line (diff and
-   record in fixed-width columns so they line up row to row), with
-   "Show games" centered on its own line underneath. */
+/* Phones: one line per pattern like desktop — pattern (wraps if long),
+   goal diff and record in fixed columns so they line up row to row, and
+   "Show games" shortened to "Show" to make it fit. */
 @media (max-width: 640px) {
     .weather-patterns__item {
         display: grid;
-        grid-template-columns: 1fr 3.5em auto;
-        grid-template-areas:
-            "what diff record"
-            "show show show";
-        gap: 0.45rem 0.6rem;
+        grid-template-columns: 1fr 3.4em auto auto;
+        gap: 0.5rem;
         align-items: center;
-        padding: 0.6rem 0;
-    }
-
-    .weather-patterns__what {
-        grid-area: what;
     }
 
     .weather-patterns__diff {
-        grid-area: diff;
         min-width: 0;
-        font-size: 0.85rem;
+        font-size: 0.8rem;
         text-align: right;
+        white-space: nowrap;
     }
 
-    .weather-patterns__record {
-        grid-area: record;
-    }
-
+    /* Full "Show games" text stays for screen readers (aria-label); the
+       visible label is just "Show" to fit. */
     .weather-patterns__show {
-        grid-area: show;
-        justify-self: center;
-        padding: 3px 18px;
+        font-size: 0;
+        padding: 4px 9px;
+        line-height: 1;
+    }
+
+    .weather-patterns__show::after {
+        content: "Show";
+        font-size: 0.8rem;
     }
 }
