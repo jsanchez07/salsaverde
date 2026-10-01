@@ -85,8 +85,9 @@ function field_status_fetch(): ?array {
  * hit Ateamo at all.
  *
  * @param list<string> $datetimes "Y-m-d H:i:s" kickoffs
+ * @return string one-line summary for the cron log
  */
-function field_status_refresh(array $datetimes): void {
+function field_status_refresh(array $datetimes): string {
     $now = new DateTimeImmutable('now', new DateTimeZone('America/Chicago'));
     $watchDays = [$now->format('Y-m-d')];
     if ((int) $now->format('G') >= FIELD_STATUS_DAY_BEFORE_HOUR) {
@@ -100,13 +101,16 @@ function field_status_refresh(array $datetimes): void {
         }
     }
     $cache = field_status_load_cache();
-    if (!$relevant || time() - $cache['fetched_at'] < FIELD_STATUS_TTL) {
-        return;
+    if (!$relevant) {
+        return 'not checked (no game today, or tomorrow after 3 PM)';
+    }
+    if (time() - $cache['fetched_at'] < FIELD_STATUS_TTL) {
+        return 'checked ' . (int) ceil((time() - $cache['fetched_at']) / 60) . ' min ago: ' . field_status_describe($cache);
     }
 
     $fresh = field_status_fetch();
     // Even a failed read bumps fetched_at, so an Ateamo outage is retried
-    // every 10 minutes rather than on every page view.
+    // every few minutes rather than on every page view.
     $cache = ($fresh ?? $cache) + ['fetched_at' => 0];
     $cache['fetched_at'] = time();
 
@@ -115,6 +119,15 @@ function field_status_refresh(array $datetimes): void {
         @mkdir(dirname($path), 0755, true);
     }
     @file_put_contents($path, json_encode($cache, JSON_PRETTY_PRINT));
+
+    return $fresh === null
+        ? 'Ateamo read FAILED, keeping last known: ' . field_status_describe($cache)
+        : 'checked: ' . field_status_describe($cache);
+}
+
+/** e.g. "OPEN (updated 6/27 6:42 AM)" */
+function field_status_describe(array $cache): string {
+    return ($cache['status'] ?? 'unknown') . ' (updated ' . ($cache['last_updated'] !== '' ? $cache['last_updated'] : '?') . ')';
 }
 
 /**

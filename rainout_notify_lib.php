@@ -84,11 +84,13 @@ function rainout_notify_send(string $title, string $message, array $tags): bool 
  * admin checkbox) are skipped — that's already official, nothing to tell.
  *
  * @param list<array<string,mixed>> $games schedule rows (datetime, opponent, field, status)
+ * @return string one-line summary for the cron log
  */
-function rainout_notify_check(array $games): void {
+function rainout_notify_check(array $games): string {
     if (rainout_notify_topic_url() === null) {
-        return;
+        return 'off (no notify_config.php)';
     }
+    $log = [];
     $cache = field_status_load_cache();
     $notified = rainout_notified_load();
     $today = (new DateTimeImmutable('now', new DateTimeZone('America/Chicago')))->format('Y-m-d');
@@ -120,6 +122,8 @@ function rainout_notify_check(array $games): void {
                 'Onion Creek is no longer posted CLOSED (now ' . ($cache['status'] ?? 'unknown') . ', updated ' . $cache['last_updated'] . '). Tap to check.',
                 ['white_check_mark']
             );
+        $log[] = ($sent ? 'sent ' : 'FAILED to send ') . '"' . ($closed ? 'Rained out' : 'Back ON') . ' ' . $vs . '"'
+            . ($sent ? '' : ' (' . $GLOBALS['rainout_notify_last_error'] . ')');
         if ($sent) {
             if ($closed) {
                 $notified[$dt] = 'closed';
@@ -133,4 +137,6 @@ function rainout_notify_check(array $games): void {
     if ($changed) {
         @file_put_contents(rainout_notified_path(), json_encode($notified, JSON_PRETTY_PRINT));
     }
+
+    return $log === [] ? 'nothing to send' : implode('; ', $log);
 }

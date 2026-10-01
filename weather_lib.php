@@ -121,8 +121,9 @@ function weather_fetch_hourly(string $url, array $params): ?array {
  * timeout to every page load).
  *
  * @param list<string> $datetimes "Y-m-d H:i:s" kickoffs
+ * @return string one-line summary of what happened, for the cron log
  */
-function weather_refresh(array $datetimes): void {
+function weather_refresh(array $datetimes): string {
     $cache = weather_load_cache();
     $now = new DateTimeImmutable('now', new DateTimeZone(WEATHER_TZ));
     $forecastHorizon = $now->modify('+' . (WEATHER_FORECAST_DAYS - 1) . ' days')->format('Y-m-d\T23:00');
@@ -149,20 +150,28 @@ function weather_refresh(array $datetimes): void {
         }
     }
 
-    if (($needForecastApi === [] && $needArchive === []) || time() - $cache['last_attempt_at'] < WEATHER_RETRY_AFTER) {
-        return;
+    $cachedCount = count($cache['games']);
+    if ($needForecastApi === [] && $needArchive === []) {
+        return "up to date ($cachedCount games cached)";
+    }
+    if (time() - $cache['last_attempt_at'] < WEATHER_RETRY_AFTER) {
+        $wait = (int) ceil((WEATHER_RETRY_AFTER - (time() - $cache['last_attempt_at'])) / 60);
+        return count($needForecastApi) + count($needArchive) . " game(s) due, waiting {$wait} min since the last attempt";
     }
 
     // Two visitors landing at once shouldn't both run the same fetch.
     $lock = @fopen(weather_cache_path() . '.lock', 'c');
     if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB)) {
-        return;
+        return 'another refresh is already running';
     }
     $cache['last_attempt_at'] = time();
     weather_save_cache($cache);
 
-    $store = static function (array $wanted, ?array $hourly) use (&$cache, $nowKey): void {
+    $updated = 0;
+    $failedRequests = 0;
+    $store = static function (array $wanted, ?array $hourly) use (&$cache, $nowKey, &$updated, &$failedRequests): void {
         if ($hourly === null) {
+            $failedRequests++;
             return;
         }
         foreach ($wanted as $dt => $hour) {
@@ -171,6 +180,7 @@ function weather_refresh(array $datetimes): void {
                 continue;
             }
             $cache['games'][$dt] = $w + ['final' => $hour < $nowKey, 'fetched_at' => time()];
+            $updated++;
         }
     };
 
@@ -208,6 +218,9 @@ function weather_refresh(array $datetimes): void {
     weather_save_cache($cache);
     flock($lock, LOCK_UN);
     fclose($lock);
+
+    $requested = count($needForecastApi) + count($needArchive);
+    return "updated $updated of $requested game(s)" . ($failedRequests > 0 ? ", $failedRequests Open-Meteo request(s) failed" : '');
 }
 
 /** Cached weather for one game, or null if there isn't any (yet). */

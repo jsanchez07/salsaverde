@@ -50,8 +50,8 @@ $schedule = load_all_from_parsed_schedule();
 $datetimes = array_map(static fn($g) => (string) ($g['datetime'] ?? ''), $schedule);
 
 // Time-sensitive part first, so a long weather backfill can't delay it.
-field_status_refresh(array_values(array_filter($datetimes)));
-rainout_notify_check($schedule);
+$fieldLog = field_status_refresh(array_values(array_filter($datetimes)));
+$notifyLog = rainout_notify_check($schedule);
 
 mysqli_report(MYSQLI_REPORT_OFF);
 $con = @mysqli_connect($localhost, $DBusername, $DBpassword, $database);
@@ -63,6 +63,13 @@ if ($con) {
     mysqli_close($con);
 }
 
-weather_refresh(array_values(array_filter($datetimes)));
+$weatherLog = weather_refresh(array_values(array_filter($datetimes)));
 
-echo json_encode(['ok' => true]) . (PHP_SAPI === 'cli' ? "\n" : '');
+if (PHP_SAPI === 'cli') {
+    // One line per run in the cron log.
+    echo '[' . (new DateTimeImmutable('now', new DateTimeZone('America/Chicago')))->format('Y-m-d g:i A T') . '] '
+        . 'Field: ' . $fieldLog . ' | Notifications: ' . $notifyLog . ' | Weather: ' . $weatherLog
+        . ($con ? '' : ' | DB unreachable, past games skipped') . "\n";
+} else {
+    echo json_encode(['ok' => true]);
+}
