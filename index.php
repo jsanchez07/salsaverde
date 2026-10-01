@@ -4,6 +4,7 @@ require_once __DIR__ . '/opponent_h2h.php';
 require_once __DIR__ . '/schedule_source_config.php';
 require_once __DIR__ . '/standings_fetch_acsa.php';
 require_once __DIR__ . '/weather_lib.php';
+require_once __DIR__ . '/field_status_lib.php';
 // mysqli throws on connection failure by default (PHP 8.1+) instead of
 // returning false — without this try/catch, a momentary DB blip took down
 // the entire homepage instead of just skipping the "Up next" banner. The @
@@ -25,6 +26,7 @@ $scheduleGames = load_all_from_parsed_schedule();
 $nextGameTimestamp = isset($nextMatchH2h['next']['date']) ? strtotime((string) $nextMatchH2h['next']['date']) : null;
 $teamLogos = load_team_logo_map();
 $weatherCache = weather_load_cache();
+$fieldStatus = field_status_load_cache();
 $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode($acsaSeasonId)
     . '&division_ids=' . urlencode($acsaStandingsDivisionId)
     . '&group_ids=' . urlencode($acsaGroupIds);
@@ -96,7 +98,10 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
             <p class="schedule-add-all"><a href="schedule_ics.php" download>&#128197; Add full schedule to calendar</a></p>
             <div class="schedule-list">
                 <?php foreach ($scheduleGames as $game) {
-                    $isRainedOut = ($game['status'] ?? null) === 'rained_out';
+                    // Onion Creek posted CLOSED today also shows as rained out here — display
+                    // only; the lineup/attendance rainout is still set from the admin page.
+                    $isRainedOut = ($game['status'] ?? null) === 'rained_out'
+                        || field_status_closes_game($fieldStatus, (string) $game['datetime'], (string) ($game['field'] ?? ''));
                     $ts = strtotime((string) $game['datetime']);
                     $isNext = !$isRainedOut && $nextGameTimestamp !== null && $ts === $nextGameTimestamp;
                     $isPast = !$isRainedOut && !$isNext && $ts < time();

@@ -2,6 +2,7 @@
 require_once __DIR__ . '/schedule_override.php';
 require_once __DIR__ . '/schedule_parse_lib.php';
 require_once __DIR__ . '/weather_lib.php';
+require_once __DIR__ . '/field_status_lib.php';
 
 /**
  * Head-to-head from DB: games vs $opponent strictly before $beforeDatetime.
@@ -143,7 +144,13 @@ function render_next_match_insight_html(?array $h2h): string {
     $weatherHtml = $weatherText === '' ? '' : '<p class="insight-card__meta insight-card__weather">'
         . (empty($weather['final']) ? 'Forecast: ' : '') . htmlspecialchars($weatherText) . '</p>';
 
-    return '<div class="insight-card insight-card--next" role="region" aria-label="Upcoming opponent">'
+    $closed = field_status_closes_game(field_status_load_cache(), (string) $next['date'], (string) ($next['field'] ?? ''));
+    $closedHtml = $closed
+        ? '<div class="insight-card__rained-out" aria-label="Rained out — Onion Creek fields are closed today"><span>Rained out</span></div>'
+        : '';
+
+    return '<div class="insight-card insight-card--next' . ($closed ? ' insight-card--rained-out' : '') . '" role="region" aria-label="Upcoming opponent">'
+        . $closedHtml
         . '<h2 class="insight-card__title">Up next</h2>'
         . '<p class="insight-card__opponent">vs <strong>' . $opp . '</strong></p>'
         . '<p class="insight-card__meta">' . $when . ' · ' . htmlspecialchars(strip_tags($field)) . '</p>'

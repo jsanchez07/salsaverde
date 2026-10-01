@@ -562,6 +562,7 @@ footer {
 #games-and-line-graph-container {
     display: flex;
     flex-direction: row;
+    justify-content: center;
     margin: 0 0 20px 0;
     align-items: flex-start;
     font-size: 1.5rem;
@@ -626,10 +627,13 @@ footer {
     background-color: #006400;
 }
 
+/* width: 100% matters — #games-and-totals-container centers its children,
+   which shrink-wraps this box, and the tiles inside then wrap to one per line. */
 #wins-losses-container {
     display: flex;
     flex-direction: row;
     justify-content: space-evenly;
+    width: 100%;
     margin: 0 0 20px 0;
     font-size: 1.5rem;
 }
@@ -649,8 +653,16 @@ footer {
 /* Tiles reuse .stat-spotlight (others.css); this just sizes the row. */
 #wins-losses {
     width: 100%;
-    max-width: 480px;
-    margin: 10px auto 20px;
+    max-width: 420px;
+    margin: 0 auto 20px;
+    flex-wrap: nowrap;
+    gap: 0.6rem;
+}
+
+#wins-losses .stat-spotlight__item {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0.45rem 0.4rem;
 }
 
 #wins-losses .stat-spotlight__label,
@@ -2385,9 +2397,6 @@ footer p {
         width: 100%;
     }
 
-    #wins-losses .stat-spotlight__item {
-        flex-basis: 90px;
-    }
 
     #assists-and-yellow-cards-chart {  
         margin: 20px 0 20px 0;

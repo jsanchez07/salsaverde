@@ -990,3 +990,40 @@ body > main {
     color: #006400;
     font-weight: 600;
 }
+
+/* "Up next" card when Onion Creek posts CLOSED on game day: a purple band
+   (same purple as the schedule's rainout badge) across the whole card, with
+   the card's contents dimmed underneath so they're still readable. */
+.insight-card--rained-out {
+    position: relative;
+    overflow: hidden;
+}
+
+.insight-card--rained-out > :not(.insight-card__rained-out) {
+    opacity: 0.45;
+}
+
+.insight-card__rained-out {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.insight-card__rained-out span {
+    display: block;
+    width: 140%;
+    padding: 0.45rem 0;
+    transform: rotate(-12deg);
+    background: #7e22ce;
+    color: #fff;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-align: center;
+    text-transform: uppercase;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}

@@ -1,7 +1,8 @@
 <?php
 
 /**
- * Brings data/game_weather.json up to date for every game we know about:
+ * Brings data/game_weather.json (and, on game days, data/field_status.json)
+ * up to date for every game we know about:
  * this season's schedule plus everything already in the games table. The
  * homepage and stats page ping this in the background after they load; it
  * can also run from cron (php refresh_weather.php). weather_refresh() itself
@@ -11,6 +12,7 @@
 
 require_once __DIR__ . '/schedule_parse_lib.php';
 require_once __DIR__ . '/weather_lib.php';
+require_once __DIR__ . '/field_status_lib.php';
 require __DIR__ . '/dbConfig.php';
 
 if (PHP_SAPI !== 'cli') {
@@ -34,5 +36,7 @@ if ($con) {
 }
 
 weather_refresh(array_values(array_filter($datetimes)));
+// Same background ping keeps the Onion Creek field status fresh on game days.
+field_status_refresh(array_values(array_filter($datetimes)));
 
 echo json_encode(['ok' => true]) . (PHP_SAPI === 'cli' ? "\n" : '');
