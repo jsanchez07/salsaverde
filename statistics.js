@@ -1628,8 +1628,16 @@ function updateGraphForSeason(season) {
         .force('link', d3.forceLink(links).id(d => d.id)
             .distance(d => 88 + Math.min(40, (d.count || 1) * 6))
             .strength(0.9))
-        .force('charge', d3.forceManyBody().strength(-320))
+        // distanceMax: players only push apart when they're near each other.
+        // Without it, a pair linked only to each other (no connection to the
+        // main group) gets shoved far off, and fitting both on screen shrinks
+        // everyone.
+        .force('charge', d3.forceManyBody().strength(-320).distanceMax(260))
         .force('center', d3.forceCenter(W / 2, H / 2))
+        // forceCenter only moves the graph as a whole; this gentle pull is what
+        // keeps those disconnected pairs/trios parked next to the main group.
+        .force('x', d3.forceX(W / 2).strength(0.07))
+        .force('y', d3.forceY(H / 2).strength(0.07))
         .force('collide', d3.forceCollide().radius(avatarHalf + 10));
 
     const linkG = viewport.append('g').attr('class', 'chem-graph__links');
