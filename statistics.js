@@ -25,6 +25,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const timeSlotFilter = document.getElementById('time-slot-filter');
     const tempMinInput = document.getElementById('temp-min-filter');
     const tempMaxInput = document.getElementById('temp-max-filter');
+    const conditionsFilter = document.getElementById('conditions-filter');
+    const windyFilter = document.getElementById('windy-filter');
+    const clearFiltersBtn = document.getElementById('clear-filters-btn');
     
     const chemistryFilter = document.getElementById('chemistry-filter');
     const chemistryFilterContainer = document.querySelector('#graph-container svg');
@@ -48,9 +51,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const totalGoalContributionsElement = document.getElementById('total-goal-contributions');
 
     //for season results
-    const totalWinsElement = document.getElementById('total-wins');
-    const totalLossesElement = document.getElementById('total-losses');
-    const totalTiesElement = document.getElementById('total-ties');
+    const totalGamesElement = document.getElementById('total-games');
+    const totalRecordElement = document.getElementById('total-record');
     const totalGoalDiffElement = document.getElementById('total-goal-diff');
 
     //initial call to display first page of games
@@ -58,10 +60,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Show or hide additional filters based on season filter selection
     gamesFilter.addEventListener('change', function() {
-        opponentFilter.value = 'all';
-        timeSlotFilter.value = 'all';
-        tempMinInput.value = '';
-        tempMaxInput.value = '';
+        resetExtraFilters();
         if (gamesFilter.value === 'all') {
             additionalFiltersContainer.style.display = 'flex';
         } else {
@@ -74,34 +73,34 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
 
-    opponentFilter.addEventListener('change', function() {
-        timeSlotFilter.value = 'all';
-        displayGames();
-        displaySeasonResults();
-        currentPage = 1;
-        displayTablePage(gamesTableId, currentPage);
-        gamesFilterContainer.scrollIntoView();
+    // Every filter under "All Seasons" stacks with the others (opponent AND
+    // time slot AND weather), so changing one never resets another.
+    opponentFilter.addEventListener('change', refreshFilteredGames);
+    timeSlotFilter.addEventListener('change', refreshFilteredGames);
+    [tempMinInput, tempMaxInput].forEach(input => input.addEventListener('input', refreshFilteredGames));
+    conditionsFilter.addEventListener('change', refreshFilteredGames);
+    windyFilter.addEventListener('change', refreshFilteredGames);
+
+    clearFiltersBtn.addEventListener('click', function() {
+        resetExtraFilters();
+        refreshFilteredGames();
     });
 
-    // Temperature stacks on top of the opponent / time slot filter rather than resetting it,
-    // so "our record vs. X when it's over 90" works.
-    [tempMinInput, tempMaxInput].forEach(input => input.addEventListener('input', function() {
-        displayGames();
-        displaySeasonResults();
-        currentPage = 1;
-        displayTablePage(gamesTableId, currentPage);
-    }));
-
-    timeSlotFilter.addEventListener('change', function() {
+    function resetExtraFilters() {
         opponentFilter.value = 'all';
+        timeSlotFilter.value = 'all';
+        tempMinInput.value = '';
+        tempMaxInput.value = '';
+        conditionsFilter.value = 'all';
+        windyFilter.checked = false;
+    }
+
+    function refreshFilteredGames() {
         displayGames();
         displaySeasonResults();
         currentPage = 1;
         displayTablePage(gamesTableId, currentPage);
-        gamesFilterContainer.scrollIntoView();
-    });
-
-
+    }
 
     //process the gameData object
     gamesData.forEach(game => {
@@ -126,9 +125,30 @@ document.addEventListener('DOMContentLoaded', function() {
             weather: game.weather,
             weather_short: game.weather_short,
             weather_temp_f: game.weather_temp_f,
-            weather_code: game.weather_code
+            weather_code: game.weather_code,
+            weather_label: game.weather_label,
+            weather_wind_mph: game.weather_wind_mph
         };
     });
+
+     // Conditions dropdown: only ones we've actually played in, clearest to
+     // stormiest (by weather code). No counts — they'd be wrong as soon as
+     // another filter narrows things down.
+     const conditionCounts = new Map();
+     gamesData
+         .filter(game => game.weather_label)
+         .sort((a, b) => a.weather_code - b.weather_code)
+         .forEach(game => {
+             if (!conditionCounts.has(game.weather_label)) {
+                 conditionCounts.set(game.weather_label, { emoji: game.weather_emoji });
+             }
+         });
+     conditionCounts.forEach((entry, label) => {
+         const option = document.createElement('option');
+         option.value = label;
+         option.textContent = `${entry.emoji} ${label}`;
+         conditionsFilter.appendChild(option);
+     });
 
      // Populate opponent filter options dynamically
      const opponents = [...new Set(gamesData.map(game => game.opponent))].sort();
@@ -143,48 +163,25 @@ document.addEventListener('DOMContentLoaded', function() {
         const selectedSeason = gamesFilter.value;
         const selectedOpponent = opponentFilter.value;
         const selectedTimeSlot = timeSlotFilter.value;
-        let filteredGames = [];
+        // gamesData is already newest-first, which the table and line chart expect.
+        let filteredGames = selectedSeason === 'all'
+            ? gamesData
+            : gamesData.filter(game => getSeason(game.date) === selectedSeason);
 
-        // Filter by season
-        if (selectedSeason !== 'all') {
-            filteredGames = [];
-            for (const gameID in gamesStats) {
-                if (gamesStats[gameID].season === selectedSeason) {
-                    filteredGames.push(gamesStats[gameID]);
-                    }
-            }
-              } else {
-            filteredGames = gamesData;
+        if (selectedOpponent !== 'all') {
+            filteredGames = filteredGames.filter(game => game.opponent === selectedOpponent);
         }
 
-        // Filter by opponent
-        if (selectedOpponent !== 'all') {
-            filteredGames = [];
-            //timeSlotFilter.value = 'all';
-           
-            for (const gameID in gamesStats) {
-                if (gamesStats[gameID].opponent === selectedOpponent) {
-                    filteredGames.push(gamesStats[gameID]);
-                     }
-            }
-            
-            }
-
-        // Filter by time slot
+        // Rounded to the nearest hour, so the fall's DST-shifted kickoffs
+        // (11:50, 1:45, ...) still land in their usual slot.
+        const slotHours = { '8am': 8, '10am': 10, '12pm': 12, '2pm': 14, '4pm': 16 };
         if (selectedTimeSlot !== 'all') {
-            //opponentFilter.value = 'all';
-            filteredGames = [];
-            filteredGames = gamesData.filter(game => {
-                const gameTime = new Date(game.date).getHours();
-                if (selectedTimeSlot === '8am') return gameTime === 8;
-                if (selectedTimeSlot === '10am') return gameTime === 10;
-                if (selectedTimeSlot === '12pm') return gameTime === 12;
-                if (selectedTimeSlot === '2pm') return gameTime === 14;
-                if (selectedTimeSlot === '4pm') return gameTime === 16;
+            filteredGames = filteredGames.filter(game => {
+                const d = new Date(game.date);
+                return Math.round(d.getHours() + d.getMinutes() / 60) === slotHours[selectedTimeSlot];
             });
-            filteredGames.forEach(game => {
-                });
-            }
+        }
+
         // Filter by kickoff temperature (either end can be left blank). Compares the
         // rounded value so it matches the degrees shown in the table.
         const minTemp = parseFloat(tempMinInput.value);
@@ -195,6 +192,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 const temp = Math.round(game.weather_temp_f);
                 return (isNaN(minTemp) || temp >= minTemp) && (isNaN(maxTemp) || temp <= maxTemp);
             });
+        }
+
+        if (conditionsFilter.value !== 'all') {
+            filteredGames = filteredGames.filter(game => game.weather_label === conditionsFilter.value);
+        }
+
+        // Same 15 mph cutoff the weather line uses before it mentions wind at all.
+        if (windyFilter.checked) {
+            filteredGames = filteredGames.filter(game => game.weather_wind_mph !== null && game.weather_wind_mph >= 15);
         }
 
         // Display filtered games (implement your display logic here)
@@ -453,9 +459,8 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         // Update season results in the DOM
-        totalWinsElement.textContent = totalWins;
-        totalLossesElement.textContent = totalLosses;
-        totalTiesElement.textContent = "-"+totalTies+"-";
+        totalGamesElement.textContent = filteredGames.length;
+        totalRecordElement.textContent = `${totalWins}-${totalTies}-${totalLosses}`;
         if (totalGoalDiffElement) {
             totalGoalDiffElement.textContent = (totalGoalDiff > 0 ? '+' : '') + totalGoalDiff;
         }
@@ -1158,7 +1163,31 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
     // Function to update the line chart based on the season
+    // Past this many games the line chart turns into an unreadable smear, so
+    // it's hidden instead. A season (~12 games) always fits; "All Seasons"
+    // only shows it once narrowed down by opponent / time / temperature.
+    const LINE_CHART_MAX_GAMES_MOBILE = 25;
+    const LINE_CHART_MAX_GAMES_DESKTOP = 60;
+    const lineChartMobileQuery = window.matchMedia('(max-width: 640px)');
+    const lineChartContainer = document.getElementById('line-chart-container');
+    let lineChartGames = [];
+
+    // Rotating a phone / resizing across the breakpoint can change whether it fits.
+    lineChartMobileQuery.addEventListener('change', () => updateLineChart(lineChartGames));
+
     function updateLineChart(filteredGames) {
+        lineChartGames = filteredGames;
+        const maxGames = lineChartMobileQuery.matches ? LINE_CHART_MAX_GAMES_MOBILE : LINE_CHART_MAX_GAMES_DESKTOP;
+        if (filteredGames.length > maxGames) {
+            if (window.lineChart) {
+                window.lineChart.destroy();
+                window.lineChart = null;
+            }
+            lineChartContainer.style.display = 'none';
+            return;
+        }
+        lineChartContainer.style.display = '';
+
         const labels = [];
         const resultData = [];
         const goalsData = [];

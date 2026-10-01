@@ -635,7 +635,7 @@ footer {
 }
 
 
-#games-data, #wins-losses {
+#games-data {
     display: flex;
     margin: 20px 0 20px 0;
     align-items: center;
@@ -646,10 +646,16 @@ footer {
     border-spacing: 0;
 }
 
+/* Tiles reuse .stat-spotlight (others.css); this just sizes the row. */
 #wins-losses {
-    font-size: 1.5rem;
-    font-weight: bold;
-    color: green;
+    width: 100%;
+    max-width: 480px;
+    margin: 10px auto 20px;
+}
+
+#wins-losses .stat-spotlight__label,
+#wins-losses .stat-spotlight__name {
+    white-space: nowrap;
 }
 
 #games-data th {
@@ -782,45 +788,77 @@ footer {
     flex-grow: 1;
 }
 
+/* Opponent / time slot / weather filters under "All Seasons": a row of
+   label-over-control fields, bottom-aligned so every control sits on one line. */
 #additional-filters {
     display: flex;
-    flex-direction: row;
-    align-content: center;
-    align-items: baseline;
+    flex-wrap: wrap;
     justify-content: center;
+    align-items: flex-end;
+    gap: 14px 28px;
+    max-width: 1100px;
+    margin: 20px auto 30px;
+}
+
+.games-filter-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
 }
 
 #additional-filters label {
-    margin: 0 10px 0 20px;
-    font-size: 1.5rem;
-}
-
-#additional-filters #or {
-    margin: 0 0 0 20px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #0c630c;
 }
 
 #additional-filters select {
-    margin: 15px 0 40px 0;
-    font-size: 1.5rem;
+    font-size: 1.1rem;
+    padding: 4px 6px;
+    min-width: 11em;
 }
 
-.temp-filter {
+.games-filter-check {
     display: flex;
-    flex-direction: column;
     align-items: center;
+    gap: 6px;
+    padding-bottom: 6px;
+    cursor: pointer;
+}
+
+.games-filter-clear {
+    font-size: 1rem;
+    padding: 5px 14px;
+    color: #0c630c;
+    background: #fff;
+    border: 1px solid #228B22;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.games-filter-clear:hover {
+    background: #228B22;
+    color: #fff;
+}
+
+.games-filter-check input {
+    width: 18px;
+    height: 18px;
+    accent-color: #228B22;
 }
 
 .temp-filter__inputs {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 1.2rem;
+    font-size: 1rem;
 }
 
-.temp-filter input {
+.temp-filter__inputs input {
     width: 4.5em;
-    font-size: 1.2rem;
-    padding: 2px 6px;
+    font-size: 1.1rem;
+    padding: 4px 6px;
     text-align: center;
 }
 
@@ -2305,18 +2343,15 @@ footer p {
     #additional-filters {
         flex-direction: column;
         align-items: center;
+        gap: 12px;
     }
 
-    #additional-filters select {
-        margin: 0;
+    .games-filter-field {
+        align-items: center;
     }
 
-    #additional-filters label {
-        margin: 7px 0;
-    }
-
-    #additional-filters #or {
-        margin: 5px 0 0 0;
+    .games-filter-check {
+        padding-bottom: 0;
     }
    
     #line-chart-container {
@@ -2350,8 +2385,8 @@ footer p {
         width: 100%;
     }
 
-    #wins-losses {
-        font-size: 1.25rem;
+    #wins-losses .stat-spotlight__item {
+        flex-basis: 90px;
     }
 
     #assists-and-yellow-cards-chart {  

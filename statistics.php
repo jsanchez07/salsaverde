@@ -72,6 +72,8 @@
         // Raw values too, for filtering by conditions later (e.g. record under 90°F).
         $row['weather_temp_f'] = $weather['temp_f'] ?? null;
         $row['weather_code'] = $weather['code'] ?? null;
+        [$row['weather_emoji'], $row['weather_label']] = weather_code_label($weather['code'] ?? null);
+        $row['weather_wind_mph'] = $weather['wind_mph'] ?? null;
         $gamesData[] = $row;
     }
 
@@ -157,29 +159,43 @@
                 </select>
             </div>
             <div id="additional-filters" style="display: none;">
-                <label for="opponent-filter">Filter by Opponent:</label>
-                <select id="opponent-filter">
-                    <option value="all">All Opponents</option>
-                    <!-- Add options dynamically based on opponents in gamesData -->
-                </select>
-                <label id="or"> or </label>
-                <label for="time-slot-filter">Filter by Time Slot:</label>
-                <select id="time-slot-filter">
-                    <option value="all">All Times</option>
-                    <option value="8am">8 AM</option>
-                    <option value="10am">10 AM</option>
-                    <option value="12pm">12 PM</option>
-                    <option value="2pm">2 PM</option>
-                    <option value="4pm">4 PM</option>
-                </select>
-                <div class="temp-filter">
-                    <label for="temp-min-filter">Temperature (°F):</label>
+                <div class="games-filter-field">
+                    <label for="opponent-filter">Opponent</label>
+                    <select id="opponent-filter">
+                        <option value="all">All Opponents</option>
+                        <!-- Add options dynamically based on opponents in gamesData -->
+                    </select>
+                </div>
+                <div class="games-filter-field">
+                    <label for="time-slot-filter">Time Slot</label>
+                    <select id="time-slot-filter">
+                        <option value="all">All Times</option>
+                        <option value="8am">8 AM</option>
+                        <option value="10am">10 AM</option>
+                        <option value="12pm">12 PM</option>
+                        <option value="2pm">2 PM</option>
+                        <option value="4pm">4 PM</option>
+                    </select>
+                </div>
+                <div class="games-filter-field">
+                    <label for="conditions-filter">Conditions</label>
+                    <select id="conditions-filter">
+                        <option value="all">All Conditions</option>
+                        <!-- Filled from the games' weather, so only conditions we've actually played in show up -->
+                    </select>
+                </div>
+                <div class="games-filter-field">
+                    <label for="temp-min-filter">Temperature (°F)</label>
                     <div class="temp-filter__inputs">
                         <input type="number" id="temp-min-filter" inputmode="numeric" placeholder="min" aria-label="Minimum temperature">
                         <span>to</span>
                         <input type="number" id="temp-max-filter" inputmode="numeric" placeholder="max" aria-label="Maximum temperature">
                     </div>
                 </div>
+                <label class="games-filter-check" for="windy-filter">
+                    <input type="checkbox" id="windy-filter"> Windy (15+ mph)
+                </label>
+                <button type="button" id="clear-filters-btn" class="games-filter-clear">Clear filters</button>
             </div>
             <div id="games-and-line-graph-container">
                 <div id="games-and-totals-container">
@@ -202,17 +218,22 @@
                         </div>
                     </div>
                     <div id="wins-losses-container">
-                        <table id="wins-losses">
-                            <tr>
-                                <td id="record">Record (W-D-L): </td>
-                                <td id="total-wins">0</td>
-                                <td id="total-ties">-0-</td>
-                                <td id="total-losses">0</td>
-                            </tr>
-                            <tr>
-                                <td id="diff-label">Goal Diff: <span id="total-goal-diff">0</span></td>
-                            </tr>
-                        </table>
+                        <!-- Same tile style as the attendance cards' spotlights -->
+                        <div id="wins-losses" class="stat-spotlight">
+                            <div class="stat-spotlight__item">
+                                <div class="stat-spotlight__label">Games</div>
+                                <div class="stat-spotlight__name" id="total-games">0</div>
+                            </div>
+                            <div class="stat-spotlight__item">
+                                <div class="stat-spotlight__label">Record</div>
+                                <div class="stat-spotlight__name" id="total-record">0-0-0</div>
+                                <div class="stat-spotlight__value">W-D-L</div>
+                            </div>
+                            <div class="stat-spotlight__item">
+                                <div class="stat-spotlight__label">Goal Diff</div>
+                                <div class="stat-spotlight__name" id="total-goal-diff">0</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <!-- Canvas for Line Chart -->
