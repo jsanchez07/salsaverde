@@ -154,9 +154,8 @@ function render_weather_patterns_html(array $patterns): string {
     $losses = array_values(array_filter($patterns, static fn($p) => $p['type'] === 'losses'));
 
     return '<details class="insight-card insight-card--attendance weather-patterns">'
-        . '<summary class="insight-card__title">Weather patterns</summary>'
-        . '<p class="insight-card__body">Time slots, conditions and kickoff temperatures where we\'ve won every game — or lost every one. '
-        . 'At least ' . WEATHER_PATTERN_MIN_GAMES . ' games each, all seasons. "Show games" sets the filters above to that pattern.</p>'
+        . '<summary class="insight-card__title">Interesting weather patterns</summary>'
+        . '<p class="insight-card__body">Time slots, conditions and kickoff temperatures where we\'ve won every game — or lost every one. </p>'
         . $section('Won every game', $wins)
         . $section('Lost every game', $losses)
         . '<p class="insight-card__hint">Small samples — fun patterns, not predictions. Any of these can break next game.</p>'
