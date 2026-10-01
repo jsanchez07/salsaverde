@@ -1107,33 +1107,48 @@ body > main {
 }
 
 /* Phones: one line per pattern like desktop — pattern (wraps if long),
-   goal diff and record in fixed columns so they line up row to row, and
-   "Show games" shortened to "Show" to make it fit. */
+   goal diff and record lined up in their own columns, and "Show games"
+   shrunk to a › arrow button to make it fit. Named areas because the HTML
+   order (record before diff) isn't the display order. */
 @media (max-width: 640px) {
     .weather-patterns__item {
         display: grid;
-        grid-template-columns: 1fr 3.4em auto auto;
-        gap: 0.5rem;
+        grid-template-columns: 1fr auto auto auto;
+        grid-template-areas: "what diff record show";
+        gap: 0.45rem;
         align-items: center;
     }
 
+    .weather-patterns__what {
+        grid-area: what;
+        font-size: 0.85rem;
+    }
+
     .weather-patterns__diff {
-        min-width: 0;
-        font-size: 0.8rem;
+        grid-area: diff;
+        min-width: 3.4em;
+        font-size: 0.78rem;
         text-align: right;
         white-space: nowrap;
     }
 
-    /* Full "Show games" text stays for screen readers (aria-label); the
-       visible label is just "Show" to fit. */
+    .weather-patterns__record {
+        grid-area: record;
+    }
+
+    /* Full "Show games" text stays for screen readers (aria-label). */
     .weather-patterns__show {
+        grid-area: show;
         font-size: 0;
-        padding: 4px 9px;
+        width: 1.9rem;
+        height: 1.8rem;
+        padding: 0;
         line-height: 1;
     }
 
     .weather-patterns__show::after {
-        content: "Show";
-        font-size: 0.8rem;
+        content: "›";
+        font-size: 1.35rem;
+        font-weight: 700;
     }
 }
