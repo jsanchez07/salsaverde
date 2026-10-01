@@ -1106,35 +1106,39 @@ body > main {
     color: #fff;
 }
 
-/* Phones: a fixed two-column grid so every row lines up the same way —
-   pattern + record on top, goal diff + button underneath, with the record
-   badges and buttons stacked in one right-hand column. */
+/* Phones: pattern, goal diff and record share the top line (diff and
+   record in fixed-width columns so they line up row to row), with
+   "Show games" centered on its own line underneath. */
 @media (max-width: 640px) {
     .weather-patterns__item {
         display: grid;
-        grid-template-columns: 1fr auto;
+        grid-template-columns: 1fr 3.5em auto;
         grid-template-areas:
-            "what record"
-            "diff show";
-        gap: 0.35rem 0.75rem;
+            "what diff record"
+            "show show show";
+        gap: 0.45rem 0.6rem;
         align-items: center;
+        padding: 0.6rem 0;
     }
 
     .weather-patterns__what {
         grid-area: what;
     }
 
+    .weather-patterns__diff {
+        grid-area: diff;
+        min-width: 0;
+        font-size: 0.85rem;
+        text-align: right;
+    }
+
     .weather-patterns__record {
         grid-area: record;
     }
 
-    .weather-patterns__diff {
-        grid-area: diff;
-        font-size: 0.85rem;
-    }
-
     .weather-patterns__show {
         grid-area: show;
-        justify-self: stretch;
+        justify-self: center;
+        padding: 3px 18px;
     }
 }
