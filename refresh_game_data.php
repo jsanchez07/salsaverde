@@ -34,7 +34,7 @@ if (PHP_SAPI === 'cli' && in_array('--test-notify', $argv, true)) {
         exit(1);
     }
     $ok = rainout_notify_send('Salsa Verde test', 'Rainout notifications are working. Tap to open the field status page.', ['soccer']);
-    echo $ok ? "Sent.\n" : "Failed to send — check the topic name and that this server can reach ntfy.\n";
+    echo $ok ? "Sent.\n" : "Failed to send.\n" . $GLOBALS['rainout_notify_last_error'] . "\n";
     exit($ok ? 0 : 1);
 }
 

@@ -41,6 +41,9 @@ function rainout_notified_load(): array {
     return is_array($j) ? $j : [];
 }
 
+/** Why the last rainout_notify_send() failed, for --test-notify to print. */
+$GLOBALS['rainout_notify_last_error'] = '';
+
 function rainout_notify_send(string $title, string $message, array $tags): bool {
     $url = rainout_notify_topic_url();
     if ($url === null) {
@@ -59,9 +62,18 @@ function rainout_notify_send(string $title, string $message, array $tags): bool 
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => 10,
     ]);
-    curl_exec($ch);
+    $body = curl_exec($ch);
     $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlError = curl_error($ch);
     curl_close($ch);
+
+    $GLOBALS['rainout_notify_last_error'] = $status === 200 ? '' : sprintf(
+        'URL: %s | HTTP status: %s | curl error: %s | response: %s',
+        $url,
+        $status ?: 'none',
+        $curlError !== '' ? $curlError : 'none',
+        $body === false ? 'none' : substr(trim((string) $body), 0, 300)
+    );
 
     return $status === 200;
 }
