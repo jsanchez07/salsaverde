@@ -31,8 +31,6 @@ const WEATHER_FORECAST_MODELS = ['gfs_seamless', 'ecmwf_ifs025', 'icon_seamless'
 // How far back "rain before the game" looks (shown on rained-out games).
 const WEATHER_RAIN_BEFORE_HOURS = 72;
 const WEATHER_PAST_DAYS = 92;
-const WEATHER_FORECAST_TTL = 3 * 3600;
-const WEATHER_RETRY_AFTER = 30 * 60;
 
 function weather_cache_path(): string {
     return __DIR__ . '/data/game_weather.json';
@@ -166,11 +164,11 @@ function weather_rain_before(array $hourly, string $hour): ?float {
 }
 
 /**
- * Brings the cache up to date for these game datetimes: forecasts for
- * upcoming games that are missing or stale, and final weather for any game
- * whose kickoff has passed but isn't locked in yet. No-op if nothing needs
- * doing, or if the last attempt was too recent (so an outage doesn't add a
- * timeout to every page load).
+ * Brings the cache up to date for these game datetimes: a fresh forecast for
+ * every upcoming game in Open-Meteo's range (every run — the cron schedule
+ * decides how often), and final weather for any game whose kickoff has
+ * passed but isn't locked in yet. A failed request just leaves the old data
+ * in place until the next run.
  *
  * @param list<string> $datetimes "Y-m-d H:i:s" kickoffs
  * @return string one-line summary of what happened, for the cron log
@@ -197,7 +195,7 @@ function weather_refresh(array $datetimes): string {
             } else {
                 $needArchive[$dt] = $hour;
             }
-        } elseif ($hour <= $forecastHorizon && (time() - (int) ($entry['fetched_at'] ?? 0)) > WEATHER_FORECAST_TTL) {
+        } elseif ($hour <= $forecastHorizon) {
             $needForecastApi[$dt] = $hour;
         }
     }
@@ -206,12 +204,8 @@ function weather_refresh(array $datetimes): string {
     if ($needForecastApi === [] && $needArchive === []) {
         return "up to date ($cachedCount games cached)";
     }
-    if (time() - $cache['last_attempt_at'] < WEATHER_RETRY_AFTER) {
-        $wait = (int) ceil((WEATHER_RETRY_AFTER - (time() - $cache['last_attempt_at'])) / 60);
-        return count($needForecastApi) + count($needArchive) . " game(s) due, waiting {$wait} min since the last attempt";
-    }
-
-    // Two visitors landing at once shouldn't both run the same fetch.
+    // Two runs overlapping (a slow backfill still going when the next cron
+    // fires) shouldn't both fetch and overwrite each other.
     $lock = @fopen(weather_cache_path() . '.lock', 'c');
     if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB)) {
         return 'another refresh is already running';
@@ -348,4 +342,33 @@ function weather_rain_before_summary(?array $w): string {
     }
 
     return '🌧️ ' . number_format($in, 2) . ' in of rain in the ' . (WEATHER_RAIN_BEFORE_HOURS / 24) . ' days before';
+}
+
+/**
+ * Log text for the next game that hasn't kicked off, e.g.
+ * "Sat 10/3 8:00 AM vs The Vicious Turtles: 🌦️ 74°F · Showers · 51% rain · 3.87 in rain in prior 3 days".
+ *
+ * @param list<array<string,mixed>> $schedule rows with datetime + opponent
+ */
+function weather_next_game_log(array $schedule): string {
+    $cache = weather_load_cache();
+    $nowStr = (new DateTimeImmutable('now', new DateTimeZone(WEATHER_TZ)))->format('Y-m-d H:i:s');
+    usort($schedule, static fn($a, $b) => strcmp((string) ($a['datetime'] ?? ''), (string) ($b['datetime'] ?? '')));
+    foreach ($schedule as $g) {
+        $dt = (string) ($g['datetime'] ?? '');
+        if ($dt <= $nowStr) {
+            continue;
+        }
+        $w = weather_for_game($cache, $dt);
+        $label = date('D n/j g:i A', strtotime($dt)) . ' vs ' . ($g['opponent'] ?? '?');
+        if ($w === null) {
+            return $label . ': no forecast yet (more than ' . WEATHER_FORECAST_DAYS . ' days out)';
+        }
+        $rain = $w['rain_before_in'] ?? null;
+
+        return $label . ': ' . weather_summary($w)
+            . ($rain !== null ? ' · ' . number_format($rain, 2) . ' in rain in prior ' . (WEATHER_RAIN_BEFORE_HOURS / 24) . ' days' : '');
+    }
+
+    return 'no upcoming games on the schedule';
 }

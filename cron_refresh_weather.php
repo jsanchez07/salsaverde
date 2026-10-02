@@ -8,7 +8,7 @@
  *   0 6 * * *       /usr/local/bin/php /home/.../cron_refresh_weather.php >> .../cron_weather.log 2>&1
  *
  * One line per run goes to the log, e.g.
- *   [2026-10-02 6:00 AM CDT] Weather: updated 1 of 1 game(s)
+ *   [2026-10-02 6:00 AM CDT] Weather: updated 2 of 2 game(s) | Next: Sat 10/3 8:00 AM vs …: 🌦️ 74°F · Showers · 51% rain · 3.87 in rain in prior 3 days
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -22,7 +22,8 @@ require __DIR__ . '/dbConfig.php';
 
 set_time_limit(300);
 
-$datetimes = array_map(static fn($g) => (string) ($g['datetime'] ?? ''), load_all_from_parsed_schedule());
+$schedule = load_all_from_parsed_schedule();
+$datetimes = array_map(static fn($g) => (string) ($g['datetime'] ?? ''), $schedule);
 
 mysqli_report(MYSQLI_REPORT_OFF);
 $con = @mysqli_connect($localhost, $DBusername, $DBpassword, $database);
@@ -37,4 +38,5 @@ if ($con) {
 $weatherLog = weather_refresh(array_values(array_filter($datetimes)));
 
 echo '[' . (new DateTimeImmutable('now', new DateTimeZone('America/Chicago')))->format('Y-m-d g:i A T') . '] '
-    . 'Weather: ' . $weatherLog . ($con ? '' : ' | DB unreachable, past games skipped') . "\n";
+    . 'Weather: ' . $weatherLog . ($con ? '' : ' | DB unreachable, past games skipped')
+    . ' | Next: ' . weather_next_game_log($schedule) . "\n";
