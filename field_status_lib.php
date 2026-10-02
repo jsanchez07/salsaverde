@@ -32,13 +32,15 @@ function field_status_cache_path(): string {
     return __DIR__ . '/data/field_status.json';
 }
 
-/** @return array{fetched_at:int,text:?string,closed_dates:list<string>,error:string} */
+/** @return array{fetched_at:int,read_at:int,text:?string,closed_dates:list<string>,error:string} */
 function field_status_load_cache(): array {
     $path = field_status_cache_path();
     $j = is_readable($path) ? json_decode((string) @file_get_contents($path), true) : null;
 
     return [
         'fetched_at' => (int) ($j['fetched_at'] ?? 0),
+        // Last time the status was actually read (fetched_at also counts failed tries).
+        'read_at' => (int) ($j['read_at'] ?? 0),
         'text' => isset($j['text']) ? (string) $j['text'] : null,
         'closed_dates' => is_array($j['closed_dates'] ?? null) ? array_values($j['closed_dates']) : [],
         'error' => (string) ($j['error'] ?? ''),
@@ -176,6 +178,7 @@ function field_status_refresh(array $datetimes): string {
     if ($fresh['text'] !== null) {
         $cache['text'] = $fresh['text'];
         $cache['closed_dates'] = field_status_closed_dates($fresh['text'], $now);
+        $cache['read_at'] = time();
     }
     $cache['error'] = $fresh['error'];
     $cache['fetched_at'] = time();

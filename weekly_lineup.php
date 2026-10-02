@@ -70,7 +70,7 @@ function weekly_lineup_positions_html(array $positions): string {
             <a href="standings.php">Standings</a>
             <a href="roster.php">Roster</a>
             <a href="statistics.php">Statistics</a>
-            <a href="contact.html">Resources</a>
+            <a href="contact.php">Resources</a>
         </div>
     </nav>
     <main>

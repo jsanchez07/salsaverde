@@ -1152,3 +1152,39 @@ body > main {
         font-weight: 700;
     }
 }
+
+/* Resources page: Onion Creek status copied from the league's fields page. */
+.field-status-box {
+    max-width: 520px;
+    margin: 10px 0 0 30px;
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    background: #fff8e1;
+    border: 1px solid #f3d27a;
+}
+
+.field-status-box__venue {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #7a5a00;
+}
+
+.field-status-box__text {
+    margin: 0.25rem 0 0.4rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #222;
+}
+
+.field-status-box__meta {
+    font-size: 0.85rem;
+    color: #555;
+}
+
+@media (max-width: 640px) {
+    .field-status-box {
+        margin: 10px 0 0;
+    }
+}
