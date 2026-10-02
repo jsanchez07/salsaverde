@@ -130,6 +130,9 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
                         <?php if ($weatherText !== '') { ?>
                         <div class="schedule-game__weather" title="<?php echo empty($weather['final']) ? 'Forecast for kickoff — updates until game time' : 'Weather at kickoff'; ?>"><?php echo empty($weather['final']) ? 'Forecast: ' : ''; ?><?php echo htmlspecialchars($weatherText); ?></div>
                         <?php } ?>
+                        <?php if ($isRainedOut && ($rainBefore = weather_rain_before_summary($weather)) !== '') { ?>
+                        <div class="schedule-game__weather"><?php echo htmlspecialchars($rainBefore); ?></div>
+                        <?php } ?>
                     </div>
                     <div class="schedule-game__side">
                         <?php if ($isNext) { ?><span class="schedule-game__badge">NEXT</span><?php } ?>

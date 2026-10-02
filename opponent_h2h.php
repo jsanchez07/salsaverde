@@ -149,6 +149,12 @@ function render_next_match_insight_html(?array $h2h): string {
     $closedHtml = $closed
         ? '<div class="insight-card__rained-out" aria-label="Rained out — Onion Creek fields are closed today"><span>Rained out</span></div>'
         : '';
+    // On a rainout, also show the rain that led up to it — the kickoff
+    // forecast alone ("19% rain") doesn't explain why the fields are closed.
+    $rainBefore = $closed ? weather_rain_before_summary($weather) : '';
+    if ($rainBefore !== '') {
+        $weatherHtml .= '<p class="insight-card__meta insight-card__weather">' . htmlspecialchars($rainBefore) . '</p>';
+    }
 
     return '<div class="insight-card insight-card--next' . ($closed ? ' insight-card--rained-out' : '') . '" role="region" aria-label="Upcoming opponent">'
         . $closedHtml
