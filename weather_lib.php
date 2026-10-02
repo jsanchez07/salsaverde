@@ -13,10 +13,8 @@
  *   the same way: recent ones from the forecast API's past_days, older ones
  *   from the historical archive.
  *
- * Pages only ever read the cache. Fetching happens in refresh_game_data.php,
- * which the homepage and stats page ping in the background after loading
- * (and which can also run from cron) — a full backfill takes a while, far
- * too long to hold up a page.
+ * Pages only ever read the cache. Fetching happens in cron_refresh_weather.php
+ * (cron) — a full backfill takes a while, far too long to hold up a page.
  */
 
 // Onion Creek Soccer Complex ("OCSC" fields), Austin — every game is there

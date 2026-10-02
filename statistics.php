@@ -369,9 +369,5 @@
         </div>
         -->
     </main>
-    <script>
-    // Fills in / updates game weather in the background for the next visit; never holds up this page.
-    fetch('refresh_game_data.php', { keepalive: true }).catch(function () {});
-    </script>
 </body>
 </html>

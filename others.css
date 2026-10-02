@@ -1190,9 +1190,15 @@ body > main {
 
 .field-status-box--closed .field-status-box__venue,
 .field-status-box--closed .field-status-box__text,
-.field-status-box--closed .field-status-box__meta,
-.field-status-box--closed .field-status-box__meta a {
+.field-status-box--closed .field-status-box__meta {
     color: #fff;
+}
+
+/* #contact so it outranks the page's green "#contact a" link color. */
+#contact .field-status-box--closed a {
+    color: #fff;
+    font-weight: 700;
+    text-decoration: underline;
 }
 
 @media (max-width: 640px) {
