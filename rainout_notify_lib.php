@@ -57,7 +57,7 @@ function rainout_notify_send(string $title, string $message, array $tags): bool 
             'Title: ' . $title,
             'Tags: ' . implode(',', $tags),
             'Priority: high',
-            'Click: ' . FIELD_STATUS_URL,
+            'Click: ' . FIELD_STATUS_PAGE_URL,
         ],
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => 10,
@@ -112,14 +112,12 @@ function rainout_notify_check(array $games): string {
         $sent = $closed
             ? rainout_notify_send(
                 'Rained out: ' . $vs,
-                'Onion Creek is posted CLOSED (updated ' . $cache['last_updated'] . ').'
-                    . ($cache['notes'] !== '' ? ' Notes: ' . rtrim($cache['notes'], '. ') . '.' : '')
-                    . ' Tap to check the field status page.',
+                'Onion Creek status: "' . $cache['text'] . '" Tap to check the field status page.',
                 ['cloud_with_rain']
             )
             : rainout_notify_send(
                 'Back ON: ' . $vs,
-                'Onion Creek is no longer posted CLOSED (now ' . ($cache['status'] ?? 'unknown') . ', updated ' . $cache['last_updated'] . '). Tap to check.',
+                'Onion Creek no longer lists this date as closed. Status now: "' . $cache['text'] . '" Tap to check.',
                 ['white_check_mark']
             );
         $log[] = ($sent ? 'sent ' : 'FAILED to send ') . '"' . ($closed ? 'Rained out' : 'Back ON') . ' ' . $vs . '"'

@@ -3,7 +3,7 @@
 /**
  * Background refresh for everything game-day related:
  *   1. Onion Creek field status (data/field_status.json) — only when a
- *      CLOSED could matter: a game today, or one tomorrow from 3 PM on.
+ *      CLOSED could matter: a game today or tomorrow.
  *   2. Rainout phone notifications (ntfy) when that status starts or stops
  *      closing an upcoming game — see rainout_notify_lib.php.
  *   3. Game weather (data/game_weather.json) for this season's schedule plus
