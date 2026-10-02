@@ -1183,6 +1183,18 @@ body > main {
     color: #555;
 }
 
+.field-status-box--closed {
+    background: #dc2626;
+    border-color: #b91c1c;
+}
+
+.field-status-box--closed .field-status-box__venue,
+.field-status-box--closed .field-status-box__text,
+.field-status-box--closed .field-status-box__meta,
+.field-status-box--closed .field-status-box__meta a {
+    color: #fff;
+}
+
 @media (max-width: 640px) {
     .field-status-box {
         margin: 10px 0 0;

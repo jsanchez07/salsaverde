@@ -144,7 +144,8 @@ function render_next_match_insight_html(?array $h2h): string {
     $weatherHtml = $weatherText === '' ? '' : '<p class="insight-card__meta insight-card__weather">'
         . (empty($weather['final']) ? 'Forecast: ' : '') . htmlspecialchars($weatherText) . '</p>';
 
-    $closed = field_status_closes_game(field_status_load_cache(), (string) $next['date'], (string) ($next['field'] ?? ''));
+    $closed = !empty($next['rained_out'])
+        || field_status_closes_game(field_status_load_cache(), (string) $next['date'], (string) ($next['field'] ?? ''));
     $closedHtml = $closed
         ? '<div class="insight-card__rained-out" aria-label="Rained out — Onion Creek fields are closed today"><span>Rained out</span></div>'
         : '';

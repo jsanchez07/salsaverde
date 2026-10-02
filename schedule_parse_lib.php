@@ -590,7 +590,26 @@ function schedule_game_banner_still_active(?DateTimeImmutable $kickoffChicago): 
 }
 
 /**
- * Earliest game (rows must be sorted by kickoff ascending) whose banner window has not ended.
+ * A rained-out game (ACSA, the admin checkbox, or Onion Creek posted closed
+ * for that date) stays as "Up next" — with the RAINED OUT band — through the
+ * rest of its game day, and only hands over to the following game the next
+ * morning. Jumping straight to next week's opponent the moment it's called
+ * off made it look like the rainout had vanished.
+ */
+function schedule_row_is_rained_out(array $row, string $dateStr): bool {
+    if (($row['status'] ?? null) === 'rained_out') {
+        return true;
+    }
+    if (!function_exists('field_status_closes_game')) {
+        require_once __DIR__ . '/field_status_lib.php';
+    }
+
+    return field_status_closes_game(field_status_load_cache(), $dateStr, (string) ($row['field'] ?? ''));
+}
+
+/**
+ * Earliest game (rows must be sorted by kickoff ascending) whose banner window has not ended:
+ * kickoff + 1.5h normally, end of game day if it was rained out.
  *
  * @param list<array<string,mixed>> $rows
  * @param callable(array<string,mixed>):string $getDateStr
@@ -598,15 +617,18 @@ function schedule_game_banner_still_active(?DateTimeImmutable $kickoffChicago): 
  */
 function schedule_pick_next_banner_row(array $rows, callable $getDateStr): ?array {
     foreach ($rows as $row) {
-        if (($row['status'] ?? null) === 'rained_out') {
-            continue;
-        }
         $ds = $getDateStr($row);
         if ($ds === null || $ds === '') {
             continue;
         }
         $kick = schedule_kickoff_chicago_from_string((string) $ds);
         if ($kick === null) {
+            continue;
+        }
+        if (schedule_row_is_rained_out($row, $kick->format('Y-m-d H:i:s'))) {
+            if (schedule_now_chicago() < $kick->modify('tomorrow')) {
+                return $row + ['rained_out' => true];
+            }
             continue;
         }
         if (schedule_game_banner_still_active($kick)) {
@@ -762,6 +784,7 @@ function load_next_from_parsed_schedule(): ?array {
         'date' => $dateOut,
         'field' => isset($picked['field']) ? (string) $picked['field'] : '',
         'source' => 'paste',
+        'rained_out' => !empty($picked['rained_out']),
     ];
 }
 

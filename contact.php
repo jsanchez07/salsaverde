@@ -1,11 +1,15 @@
 <?php
 require_once __DIR__ . '/field_status_lib.php';
 
-// Last status line successfully read from the league's fields page (by the
-// game-day cron); null if it's never been readable — then it's just the link.
+// Saturday closures (today or later) from the league's fields page, as read
+// by the game-day cron. Sundays are a different league, so they're ignored —
+// the league's own text ("Fields closed 10/3. Pending 10/4.") isn't shown for
+// that reason. No Saturday closure (or never readable) → just the link.
 $fieldStatus = field_status_load_cache();
-$fieldStatusText = $fieldStatus['text'];
-$fieldStatusReadAt = $fieldStatus['read_at'];
+$today = (new DateTimeImmutable('now', new DateTimeZone('America/Chicago')))->format('Y-m-d');
+$closedSaturdays = array_values(array_filter($fieldStatus['closed_dates'], static fn($d) =>
+    $d >= $today && date('w', strtotime($d)) === '6'));
+sort($closedSaturdays);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -42,12 +46,12 @@ $fieldStatusReadAt = $fieldStatus['read_at'];
             </div>
             <h2>Resources</h2>
                 <h3>Field Status</h3>
-                    <?php if ($fieldStatusText !== null) { ?>
-                    <div class="field-status-box">
+                    <?php if ($closedSaturdays !== []) { ?>
+                    <div class="field-status-box field-status-box--closed">
                         <div class="field-status-box__venue">Onion Creek Soccer Complex</div>
-                        <div class="field-status-box__text"><?php echo htmlspecialchars($fieldStatusText); ?></div>
+                        <div class="field-status-box__text">Fields closed <?php echo htmlspecialchars(implode(' & ', array_map(static fn($d) => date('l, M j', strtotime($d)), $closedSaturdays))); ?></div>
                         <div class="field-status-box__meta">
-                            Checked <?php echo htmlspecialchars((new DateTimeImmutable('@' . $fieldStatusReadAt))->setTimezone(new DateTimeZone('America/Chicago'))->format('D n/j, g:i A')); ?>
+                            Checked <?php echo htmlspecialchars((new DateTimeImmutable('@' . $fieldStatus['read_at']))->setTimezone(new DateTimeZone('America/Chicago'))->format('D n/j, g:i A')); ?>
                             &middot; <a href="<?php echo htmlspecialchars(FIELD_STATUS_PAGE_URL); ?>" target="_blank" rel="noopener">See the league's page &rarr;</a>
                         </div>
                     </div>
