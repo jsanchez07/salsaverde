@@ -146,9 +146,16 @@ function render_next_match_insight_html(?array $h2h): string {
 
     $closed = !empty($next['rained_out'])
         || field_status_closes_game(field_status_load_cache(), (string) $next['date'], (string) ($next['field'] ?? ''));
+    // Rained out: a purple "Rained out" strip across the top in place of the
+    // "Up next" title, the date/time crossed out, and the rest faded — still
+    // readable, so you can see which game it was and what the weather was.
     $closedHtml = $closed
-        ? '<div class="insight-card__rained-out" aria-label="Rained out — Onion Creek fields are closed today"><span>Rained out</span></div>'
+        ? '<div class="insight-card__rained-out" aria-label="Rained out — Onion Creek fields are closed"><span>Rained out</span></div>'
         : '';
+    $titleHtml = '<h2 class="insight-card__title">Up next</h2>';
+    $metaText = $when . ' · ' . htmlspecialchars(strip_tags($field));
+    $metaHtml = '<p class="insight-card__meta">'
+        . ($closed ? '<span class="insight-card__struck">' . $metaText . '</span>' : $metaText) . '</p>';
     // On a rainout, also show the rain that led up to it — the kickoff
     // forecast alone ("19% rain") doesn't explain why the fields are closed.
     $rainBefore = $closed ? weather_rain_before_summary($weather) : '';
@@ -158,9 +165,9 @@ function render_next_match_insight_html(?array $h2h): string {
 
     return '<div class="insight-card insight-card--next' . ($closed ? ' insight-card--rained-out' : '') . '" role="region" aria-label="Upcoming opponent">'
         . $closedHtml
-        . '<h2 class="insight-card__title">Up next</h2>'
+        . $titleHtml
         . '<p class="insight-card__opponent">vs <strong>' . $opp . '</strong></p>'
-        . '<p class="insight-card__meta">' . $when . ' · ' . htmlspecialchars(strip_tags($field)) . '</p>'
+        . $metaHtml
         . $weatherHtml
         . $h2hBody
         . '</div>';

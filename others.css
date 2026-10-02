@@ -991,12 +991,18 @@ body > main {
     font-weight: 600;
 }
 
-/* "Up next" card when Onion Creek posts CLOSED on game day: a purple band
-   (same purple as the schedule's rainout badge) across the whole card, with
-   the card's contents dimmed underneath so they're still readable. */
+/* "Up next" card for a rained-out game: a purple strip across the top in
+   place of the "Up next" title (same purple as the schedule's rainout
+   badge), the date/time struck through, and everything else faded but
+   still readable. */
 .insight-card--rained-out {
     position: relative;
     overflow: hidden;
+    padding-top: 4.3rem !important;
+}
+
+.insight-card--rained-out .insight-card__title {
+    display: none;
 }
 
 .insight-card--rained-out > :not(.insight-card__rained-out) {
@@ -1005,27 +1011,29 @@ body > main {
 
 .insight-card__rained-out {
     position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
+    inset: 0 0 auto 0;
+    height: 3.1rem;
     z-index: 2;
+    pointer-events: none;
 }
 
 .insight-card__rained-out span {
-    display: block;
-    width: 140%;
-    padding: 0.45rem 0;
-    transform: rotate(-12deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
     background: #7e22ce;
     color: #fff;
-    font-size: 1.6rem;
+    font-size: 1.4rem;
     font-weight: 800;
-    letter-spacing: 0.12em;
-    text-align: center;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+.insight-card__struck {
+    text-decoration: line-through;
+    text-decoration-color: #7e22ce;
+    text-decoration-thickness: 3px;
 }
 
 /* Stats page "Weather patterns" (weather_insights_lib.php): collapsed card,
