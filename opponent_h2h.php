@@ -92,9 +92,62 @@ function get_next_match_h2h(mysqli $con): ?array {
     $h2h = compute_h2h_before_kickoff($con, $next['opponent'], $next['date']);
 
     return array_merge(
-        ['next' => $next, 'source' => $source],
+        ['next' => $next, 'source' => $source, 'similar_weather' => compute_similar_weather_record($con, (string) $next['date'])],
         $h2h
     );
+}
+
+/** Broad sky buckets for "similar weather": clear, cloudy, wet, snow. */
+function weather_sky_group(?int $code): ?string {
+    return match (true) {
+        $code === null => null,
+        $code <= 1 => 'clear',
+        $code <= 3, $code === 45, $code === 48 => 'cloudy',
+        ($code >= 71 && $code <= 77) || $code === 85 || $code === 86 => 'snow',
+        default => 'wet',
+    };
+}
+
+/**
+ * Our record in past games with weather like this game's forecast: kickoff
+ * within 5°F and the same sky bucket. With fewer than 3 such games, it falls
+ * back to temperature alone, so there's usually something to show.
+ *
+ * @return array{w:int,d:int,l:int,lo:int,hi:int,sky:?string}|null
+ */
+function compute_similar_weather_record(mysqli $con, string $nextDate): ?array {
+    $cache = weather_load_cache();
+    $forecast = weather_for_game($cache, $nextDate);
+    if ($forecast === null || $forecast['temp_f'] === null) {
+        return null;
+    }
+    $temp = (int) round($forecast['temp_f']);
+    $sky = weather_sky_group($forecast['code']);
+
+    $played = [];
+    $result = mysqli_query($con, 'SELECT date, result FROM games');
+    while ($result && $row = mysqli_fetch_assoc($result)) {
+        $w = weather_for_game($cache, (string) $row['date']);
+        if ($w !== null && $w['temp_f'] !== null && abs((int) round($w['temp_f']) - $temp) <= 5) {
+            $played[] = ['result' => (string) $row['result'], 'sky' => weather_sky_group($w['code'])];
+        }
+    }
+    $sameSky = array_filter($played, static fn($g) => $g['sky'] === $sky);
+    if (count($sameSky) >= 3) {
+        $played = $sameSky;
+    } else {
+        $sky = null;
+    }
+    if (count($played) < 3) {
+        return null;
+    }
+
+    $rec = ['w' => 0, 'd' => 0, 'l' => 0, 'lo' => $temp - 5, 'hi' => $temp + 5, 'sky' => $sky];
+    foreach ($played as $g) {
+        $rec[$g['result'] === '3' ? 'w' : ($g['result'] === '1' ? 'd' : 'l')]++;
+    }
+
+    return $rec;
 }
 
 function format_field_label(?string $field): string {
@@ -158,6 +211,12 @@ function render_next_match_insight_html(?array $h2h): string {
         . ($closed ? '<span class="insight-card__struck">' . $metaText . '</span>' : $metaText) . '</p>';
     // On a rainout, also show the rain that led up to it — the kickoff
     // forecast alone ("19% rain") doesn't explain why the fields are closed.
+    $similar = $h2h['similar_weather'] ?? null;
+    if (!$closed && $similar !== null) {
+        $weatherHtml .= '<p class="insight-card__meta insight-card__weather">In weather like this ('
+            . $similar['lo'] . '–' . $similar['hi'] . '°' . ($similar['sky'] !== null ? ', ' . $similar['sky'] : '') . ') we\'re '
+            . $similar['w'] . '-' . $similar['d'] . '-' . $similar['l'] . '</p>';
+    }
     $rainBefore = $closed ? weather_rain_before_summary($weather) : '';
     if ($rainBefore !== '') {
         $weatherHtml .= '<p class="insight-card__meta insight-card__weather">' . htmlspecialchars($rainBefore) . '</p>';

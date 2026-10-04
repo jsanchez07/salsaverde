@@ -1311,3 +1311,16 @@ body > main {
     font-size: 0.85rem;
     color: #0c630c;
 }
+
+/* Standings page: our all-time record vs teams above/below us, and the
+   "vs Us" column. */
+.standings-h2h {
+    max-width: 520px;
+    margin: 20px auto 30px;
+}
+
+.standings-table__h2h {
+    white-space: nowrap;
+    font-weight: 700;
+    color: #0c630c;
+}

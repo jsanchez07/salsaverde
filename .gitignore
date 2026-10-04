@@ -13,3 +13,4 @@ data/rainout_notified.json
 cron_*.log
 admin_config.php
 data/admin_login_attempts.json
+.DS_Store
