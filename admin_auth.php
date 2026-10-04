@@ -19,7 +19,8 @@
  */
 
 const ADMIN_COOKIE = 'sv_admin';
-const ADMIN_LOGIN_DAYS = 30;
+// A year — browsers cap cookies at about 400 days anyway.
+const ADMIN_LOGIN_DAYS = 365;
 
 function admin_password_hash(): ?string {
     $path = __DIR__ . '/admin_config.php';

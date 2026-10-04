@@ -17,8 +17,8 @@ if ($hash === null) {
     // anyone else to use.
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pw = (string) ($_POST['new_password'] ?? '');
-        if (strlen($pw) < 10) {
-            $error = 'Use at least 10 characters.';
+        if (strlen($pw) < 6) {
+            $error = 'Use at least 6 characters.';
         } elseif ($pw !== (string) ($_POST['confirm_password'] ?? '')) {
             $error = "The two passwords don't match.";
         } else {
@@ -63,9 +63,9 @@ if ($hash === null) {
         <p class="admin-login__hint">Choose a password. This page doesn't save it — it gives you one line to put in a file on the server.</p>
         <form method="post">
             <label for="new_password">New password</label>
-            <input type="password" id="new_password" name="new_password" autocomplete="new-password" required minlength="10" autofocus>
+            <input type="password" id="new_password" name="new_password" autocomplete="new-password" required minlength="6" autofocus>
             <label for="confirm_password">Type it again</label>
-            <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" required minlength="10">
+            <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" required minlength="6">
             <?php if ($error !== '') { ?><p class="admin-login__error"><?php echo htmlspecialchars($error); ?></p><?php } ?>
             <button type="submit">Get the setup line</button>
         </form>
