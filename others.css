@@ -373,7 +373,8 @@ body > main {
 #standings-table tbody tr {
     display: grid;
     width: max-content;
-    grid-template-columns: 40px 200px 50px 50px 50px 55px 55px 55px 55px 55px 65px 160px;
+    /* Last column: "vs Us" (our all-time record vs that team). */
+    grid-template-columns: 40px 200px 50px 50px 50px 55px 55px 55px 55px 55px 65px 160px 75px;
     box-sizing: border-box;
 }
 
@@ -515,7 +516,7 @@ body > main {
        isn't guesswork that could break later. */
     #standings-table thead tr,
     #standings-table tbody tr {
-        grid-template-columns: 32px 150px 40px 40px 40px 44px 44px 44px 44px 44px 55px 130px;
+        grid-template-columns: 32px 150px 40px 40px 40px 44px 44px 44px 44px 44px 55px 130px 64px;
     }
 
     .standings-table__rank-col {
