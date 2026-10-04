@@ -10,4 +10,7 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/hjsd2000/public_html/salsaverdefc.com/
-    - /bin/rsync -a --exclude='.git' --exclude='.cpanel.yml' --exclude='data/' ./ $DEPLOYPATH
+    # --chmod: folders 755 / files 644 no matter what the repo clone had.
+    # Without it, -a copied the private permissions of the cPanel repo
+    # folder onto the live site folder and the whole site went 403.
+    - /bin/rsync -a --chmod=D755,F644 --exclude='.git' --exclude='.cpanel.yml' --exclude='data/' ./ $DEPLOYPATH
