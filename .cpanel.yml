@@ -1,0 +1,13 @@
+---
+# cPanel "Deploy HEAD Commit": copies the site from the cPanel repository
+# (/home/hjsd2000/repositories/salsaverde) into the live folder.
+#
+# - No --delete: files that only exist on the server stay put (dbConfig.php,
+#   notify_config.php, admin_config.php, logs, uploaded photos).
+# - data/ is skipped entirely: the server writes it (schedule, weather, field
+#   status, saved lineups), and the repo's copy of data/lineup.json would
+#   overwrite the live one.
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/hjsd2000/public_html/salsaverdefc.com/
+    - /bin/rsync -a --exclude='.git' --exclude='.cpanel.yml' --exclude='data/' ./ $DEPLOYPATH
