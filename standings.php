@@ -75,7 +75,7 @@ $h2hSplit = $h2h !== [] ? standings_h2h_split($standingsRows, $h2h, $acsaOurTeam
                             <th>PTS</th>
                             <th>PPG</th>
                             <th>Last 5</th>
-                            <?php if ($h2h !== []) { ?><th title="Our all-time record (W-D-L) against this team">vs Us</th><?php } ?>
+                            <?php if ($h2h !== []) { ?><th title="Salsa Verde's all-time record against this team: our wins - draws - losses">Our W-D-L</th><?php } ?>
                         </tr>
                     </thead>
                     <tbody>

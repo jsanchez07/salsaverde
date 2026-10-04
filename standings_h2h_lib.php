@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Our all-time record against each team in the current standings, and
+ * Our all-time record against each team in the current standings (shown as "Our W-D-L"), and
  * split into teams currently above vs. below us in the table.
  *
  * Team names don't match exactly between ACSA's standings and our games
