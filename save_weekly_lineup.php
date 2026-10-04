@@ -1,4 +1,7 @@
 <?php
+// Admin only — see admin_auth.php.
+require_once __DIR__ . '/admin_auth.php';
+admin_require_login(true);
 header('Content-Type: application/json');
 require_once __DIR__ . '/weekly_lineup_lib.php';
 require __DIR__ . '/dbConfig.php';

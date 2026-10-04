@@ -11,3 +11,5 @@ data/field_status.json
 notify_config.php
 data/rainout_notified.json
 cron_*.log
+admin_config.php
+data/admin_login_attempts.json

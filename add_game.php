@@ -1,4 +1,7 @@
 <?php
+// Admin only — see admin_auth.php.
+require_once __DIR__ . '/admin_auth.php';
+admin_require_login();
     error_reporting(E_ALL);
     ini_set('display_errors', 'on');
     //echo "the errors are turned on <br />";

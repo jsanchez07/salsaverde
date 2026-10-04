@@ -1,4 +1,7 @@
 <?php
+// Admin only — see admin_auth.php.
+require_once __DIR__ . '/admin_auth.php';
+admin_require_login();
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 ?>
@@ -112,6 +115,7 @@ ini_set('display_errors', 1);
             <div class="section-header admin-hero">
                 <h1>Admin</h1>
                 <p class="admin-hero__tagline">Games, stats & roster</p>
+                <a class="admin-hero__logout" href="admin_logout.php">Sign out</a>
             </div>
             <div id="add-game-stats-form-header">
                 <h1>Add a Game</h1>

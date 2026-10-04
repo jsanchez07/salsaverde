@@ -1,4 +1,7 @@
 <?php
+// Admin only — see admin_auth.php.
+require_once __DIR__ . '/admin_auth.php';
+admin_require_login();
 /**
  * POST: schedule_paste (textarea), our_team (optional), require_our_team (checkbox optional)
  */

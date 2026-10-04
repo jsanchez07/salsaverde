@@ -1,4 +1,7 @@
 <?php
+// Admin only — see admin_auth.php.
+require_once __DIR__ . '/admin_auth.php';
+admin_require_login(true);
 header('Content-Type: application/json');
 
 $raw  = file_get_contents('php://input');

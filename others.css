@@ -1214,3 +1214,100 @@ body > main {
         margin: 10px 0 0;
     }
 }
+
+/* Admin login (admin_login.php) and the admin page's sign-out link. */
+.admin-login-page {
+    background: #f4faf4;
+}
+
+.admin-login {
+    max-width: 360px;
+    margin: 12vh auto 40px;
+    padding: 1.75rem 1.5rem;
+    background: #fff;
+    border: 2px solid #228B22;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0, 100, 0, 0.12);
+    text-align: center;
+}
+
+.admin-login__logo {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 0.5rem;
+}
+
+.admin-login h1 {
+    margin: 0 0 1rem;
+    font-size: 1.4rem;
+    color: #0c630c;
+}
+
+.admin-login form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    text-align: left;
+}
+
+.admin-login label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.admin-login input {
+    font-size: 1.05rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid #b7d7b7;
+    border-radius: 6px;
+}
+
+.admin-login button {
+    margin-top: 0.5rem;
+    padding: 0.6rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    background: #228B22;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.admin-login button:hover {
+    background: #006400;
+}
+
+.admin-login__error {
+    margin: 0.2rem 0 0;
+    color: #b91c1c;
+    font-size: 0.9rem;
+}
+
+.admin-login__hint,
+.admin-login__back {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: #555;
+}
+
+.admin-login__steps {
+    text-align: left;
+    font-size: 0.9rem;
+    padding-left: 1.2rem;
+}
+
+.admin-login__setup {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 0.75rem;
+}
+
+.admin-hero__logout {
+    display: inline-block;
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+    color: #0c630c;
+}
