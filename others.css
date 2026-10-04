@@ -326,14 +326,13 @@ body > main {
    natural width (890px, including PTS), and on anything too narrow to fit
    that, #standings-table-container scrolls horizontally instead of
    squeezing/hiding columns — same behavior as the actual ACSA site's own
-   table. max-width is wide enough to fit the whole table with room to
-   spare on any normal desktop window — a too-narrow container here
-   previously caused invisible overflow (no visible scrollbar in a static
-   view), which made the last column look cut off/misaligned rather than
-   just "needs a scroll". */
+   table. The container sizes itself to the table (max-content) and only
+   caps at the window width, so adding a column never leaves it scrolling
+   on a desktop that has room — a fixed max-width (950px) did exactly that
+   once the "Our W-D-L" column pushed the table past it. */
 #standings-table-container {
-    width: 100%;
-    max-width: 950px;
+    width: max-content;
+    max-width: 100%;
     margin: 0 auto 40px;
     padding: 0 20px;
     box-sizing: border-box;
