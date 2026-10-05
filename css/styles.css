@@ -187,7 +187,7 @@ main {
 }
 
 .home-section {
-    background: url('images/sunrise_blurred.jpg') no-repeat center center;
+    background: url('../images/sunrise_blurred.jpg') no-repeat center center;
     background-position: center center;
     background-size: cover;
     background-attachment: fixed;
@@ -1371,7 +1371,7 @@ html.about-scroll-fallback #about .about-item p {
 }
 
 footer {
-    background: url('images/panoramic.webp') no-repeat center center;
+    background: url('../images/panoramic.webp') no-repeat center center;
     background-size: cover;
     color: #fff;
     text-align: center;
@@ -2267,7 +2267,7 @@ footer p {
     }
   
     .home-section {
-        background: url('images/sunrise_blurred_mobile.jpg') no-repeat center center;
+        background: url('../images/sunrise_blurred_mobile.jpg') no-repeat center center;
         background-size: cover;
         height: 100vh;
         width: auto;

@@ -17,9 +17,9 @@ sort($closedSaturdays);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Salsa Verde Contact</title>
-    <link rel="stylesheet" href="styles.css?v=<?php echo filemtime(__DIR__ . '/styles.css'); ?>">
-    <link rel="stylesheet" href="others.css?v=<?php echo filemtime(__DIR__ . '/others.css'); ?>">
-    <script src="scripts.js"></script>
+    <link rel="stylesheet" href="css/styles.css?v=<?php echo filemtime(__DIR__ . '/css/styles.css'); ?>">
+    <link rel="stylesheet" href="css/others.css?v=<?php echo filemtime(__DIR__ . '/css/others.css'); ?>">
+    <script src="js/scripts.js?v=<?php echo filemtime(__DIR__ . '/js/scripts.js'); ?>"></script>
 </head>
 <body>
     <nav class = "side-menu">
@@ -72,8 +72,8 @@ sort($closedSaturdays);
                 <h3>League Website: </h3>
                     <p><a href="https://www.acsasoccer.org/">ACSASoccer.org</a></p>
                 <h3>Rules: </h3>
-                    <p><a href="ACSA SPRING 2026 Referee Field Guide.pdf">League Rules</a></p>
-                    <p><a href="ACSA SPRING 2026 Referee Field Guide_Spanish.pdf">League Rules in Spanish</a></p>
+                    <p><a href="docs/ACSA SPRING 2026 Referee Field Guide.pdf">League Rules</a></p>
+                    <p><a href="docs/ACSA SPRING 2026 Referee Field Guide_Spanish.pdf">League Rules in Spanish</a></p>
                 <h3>General Information and more rules: </h3>
                     <p><a href="https://www.acsasoccer.org/playing-rules/">General Info</a></p>
             <h2>Contact</h2>

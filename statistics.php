@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Salsa Verde F.C. Statistics">
     <title>Salsa Verde Statistics</title>
-    <link rel="stylesheet" href="styles.css?v=<?php echo filemtime(__DIR__ . '/styles.css'); ?>">
-    <link rel="stylesheet" href="others.css?v=<?php echo filemtime(__DIR__ . '/others.css'); ?>">
+    <link rel="stylesheet" href="css/styles.css?v=<?php echo filemtime(__DIR__ . '/css/styles.css'); ?>">
+    <link rel="stylesheet" href="css/others.css?v=<?php echo filemtime(__DIR__ . '/css/others.css'); ?>">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="scripts.js?v=<?php echo filemtime(__DIR__ . '/scripts.js'); ?>"></script>
-    <script src="statistics.js?v=<?php echo filemtime(__DIR__ . '/statistics.js'); ?>"></script>
+    <script src="js/scripts.js?v=<?php echo filemtime(__DIR__ . '/js/scripts.js'); ?>"></script>
+    <script src="js/statistics.js?v=<?php echo filemtime(__DIR__ . '/js/statistics.js'); ?>"></script>
 </head>
 <?php
     error_reporting(E_ALL);
@@ -326,7 +326,7 @@
             if (!select || !box) { return; }
             select.addEventListener('change', function () {
                 box.setAttribute('aria-busy', 'true');
-                fetch('attendance_stats_fragment.php?season=' + encodeURIComponent(select.value))
+                fetch('api/attendance_stats_fragment.php?season=' + encodeURIComponent(select.value))
                     .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.text(); })
                     .then(function (html) {
                         box.querySelectorAll('canvas').forEach(function (c) {

@@ -50,8 +50,8 @@ if ($hash === null) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>Admin Login - Salsa Verde</title>
-    <link rel="stylesheet" href="../styles.css?v=<?php echo filemtime(dirname(__DIR__) . '/styles.css'); ?>">
-    <link rel="stylesheet" href="../others.css?v=<?php echo filemtime(dirname(__DIR__) . '/others.css'); ?>">
+    <link rel="stylesheet" href="../css/styles.css?v=<?php echo filemtime(dirname(__DIR__) . '/css/styles.css'); ?>">
+    <link rel="stylesheet" href="../css/others.css?v=<?php echo filemtime(dirname(__DIR__) . '/css/others.css'); ?>">
 </head>
 <body class="admin-login-page">
     <main class="admin-login">

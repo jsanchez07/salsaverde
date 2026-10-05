@@ -11,10 +11,10 @@ ini_set('display_errors', 1);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Admin - Salsa Verde Soccer Team</title>
-    <link rel="stylesheet" href="../styles.css?v=<?php echo filemtime(dirname(__DIR__) . '/styles.css'); ?>">
-    <link rel="stylesheet" href="../others.css?v=<?php echo filemtime(dirname(__DIR__) . '/others.css'); ?>">
+    <link rel="stylesheet" href="../css/styles.css?v=<?php echo filemtime(dirname(__DIR__) . '/css/styles.css'); ?>">
+    <link rel="stylesheet" href="../css/others.css?v=<?php echo filemtime(dirname(__DIR__) . '/css/others.css'); ?>">
     <link rel="stylesheet" href="admin.css?v=<?php echo filemtime(__DIR__ . '/admin.css'); ?>">
-    <script src="../scripts.js?v=<?php echo filemtime(dirname(__DIR__) . '/scripts.js'); ?>" defer></script>
+    <script src="../js/scripts.js?v=<?php echo filemtime(dirname(__DIR__) . '/js/scripts.js'); ?>" defer></script>
     <script src="admin.js?v=<?php echo filemtime(__DIR__ . '/admin.js'); ?>" defer></script>
 
     <?php
@@ -635,7 +635,7 @@ ini_set('display_errors', 1);
         const POSITIONS = ['GK', 'RB', 'CB', 'LB', 'CDM', 'CM', 'CAM', 'RM', 'LM', 'RW', 'LW', 'ST', 'CF'];
 
         async function loadLineup() {
-            const res  = await fetch('../get_lineup.php');
+            const res  = await fetch('../api/get_lineup.php');
             const data = await res.json();
 
             const formationSel = document.getElementById('lineup-formation-select');

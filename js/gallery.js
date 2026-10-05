@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', function() {
     let currentSlide = 0;
 
     // Fetch the list of images from the PHP script
-    fetch('list_gallery_images.php')
+    fetch('api/list_gallery_images.php')
         .then(response => response.json())
         .then(images => {
             if (Array.isArray(images)) {

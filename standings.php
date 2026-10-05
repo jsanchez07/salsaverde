@@ -27,9 +27,9 @@ $h2hSplit = $h2h !== [] ? standings_h2h_split($standingsRows, $h2h, $acsaOurTeam
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Salsa Verde Standings for the season">
     <title>Salsa Verde Standings</title>
-    <link rel="stylesheet" href="styles.css?v=<?php echo filemtime(__DIR__ . '/styles.css'); ?>">
-    <link rel="stylesheet" href="others.css?v=<?php echo filemtime(__DIR__ . '/others.css'); ?>">
-    <script src="scripts.js?v=<?php echo filemtime(__DIR__ . '/scripts.js'); ?>"></script>
+    <link rel="stylesheet" href="css/styles.css?v=<?php echo filemtime(__DIR__ . '/css/styles.css'); ?>">
+    <link rel="stylesheet" href="css/others.css?v=<?php echo filemtime(__DIR__ . '/css/others.css'); ?>">
+    <script src="js/scripts.js?v=<?php echo filemtime(__DIR__ . '/js/scripts.js'); ?>"></script>
 </head>
 <body>
     <nav class = "side-menu">

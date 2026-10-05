@@ -38,9 +38,9 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Salsa Verde F.C. Soccer Team">
     <title>Salsa Verde F.C.</title>
-    <link rel="stylesheet" href="styles.css?v=<?php echo filemtime(__DIR__ . '/styles.css'); ?>">
-    <link rel="stylesheet" href="others.css?v=<?php echo filemtime(__DIR__ . '/others.css'); ?>">
-    <link rel="stylesheet" href="home.css?v=<?php echo filemtime(__DIR__ . '/home.css'); ?>">
+    <link rel="stylesheet" href="css/styles.css?v=<?php echo filemtime(__DIR__ . '/css/styles.css'); ?>">
+    <link rel="stylesheet" href="css/others.css?v=<?php echo filemtime(__DIR__ . '/css/others.css'); ?>">
+    <link rel="stylesheet" href="css/home.css?v=<?php echo filemtime(__DIR__ . '/css/home.css'); ?>">
 </head>
 <body>
 
@@ -178,6 +178,6 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
         <p>&copy; 2025 Salsa Verde F.C. All rights reserved.</p>
     </footer>
     </div>
-    <script src="scripts.js?v=<?php echo filemtime(__DIR__ . '/scripts.js'); ?>"></script>
+    <script src="js/scripts.js?v=<?php echo filemtime(__DIR__ . '/js/scripts.js'); ?>"></script>
 </body>
 </html>

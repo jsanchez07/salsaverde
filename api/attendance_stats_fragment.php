@@ -1,7 +1,7 @@
 <?php
-require __DIR__ . '/dbConfig.php';
-require_once __DIR__ . '/lib/lineup_attendance_lib.php';
-require_once __DIR__ . '/lib/lineup_insights_lib.php';
+require dirname(__DIR__) . '/dbConfig.php';
+require_once dirname(__DIR__) . '/lib/lineup_attendance_lib.php';
+require_once dirname(__DIR__) . '/lib/lineup_insights_lib.php';
 
 header('Content-Type: text/html; charset=UTF-8');
 

@@ -1,5 +1,5 @@
 <?php
-$v = max(filemtime('styles.css'), filemtime('others.css'), filemtime('scripts.js'));
+$v = max(filemtime(__DIR__ . '/css/styles.css'), filemtime(__DIR__ . '/css/others.css'), filemtime(__DIR__ . '/js/scripts.js'));
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,9 +7,9 @@ $v = max(filemtime('styles.css'), filemtime('others.css'), filemtime('scripts.js
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Salsa Verde soccer team lineup and roster">
     <title>Salsa Verde Roster</title>
-    <link rel="stylesheet" href="styles.css?v=<?= $v ?>">
-    <link rel="stylesheet" href="others.css?v=<?= $v ?>">
-    <script src="scripts.js?v=<?= $v ?>"></script>
+    <link rel="stylesheet" href="css/styles.css?v=<?= $v ?>">
+    <link rel="stylesheet" href="css/others.css?v=<?= $v ?>">
+    <script src="js/scripts.js?v=<?= $v ?>"></script>
 </head>
 <body>
     <nav class="side-menu">
@@ -142,8 +142,8 @@ $v = max(filemtime('styles.css'), filemtime('others.css'), filemtime('scripts.js
     document.addEventListener('DOMContentLoaded', async function () {
         try {
             const [lineupRes, filesRes] = await Promise.all([
-                fetch('get_lineup.php'),
-                fetch('list_roster_files.php'),
+                fetch('api/get_lineup.php'),
+                fetch('api/list_roster_files.php'),
             ]);
 
             const lineupData = await lineupRes.json();

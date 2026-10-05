@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json');
-require __DIR__ . '/dbConfig.php';
+require dirname(__DIR__) . '/dbConfig.php';
 
 $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
 if (!$con) {
@@ -8,7 +8,7 @@ if (!$con) {
     exit;
 }
 
-$lineupFile = __DIR__ . '/data/lineup.json';
+$lineupFile = dirname(__DIR__) . '/data/lineup.json';
 $lineup = ['formation' => '4-4-2', 'players' => []];
 if (file_exists($lineupFile)) {
     $decoded = json_decode(file_get_contents($lineupFile), true);
@@ -18,7 +18,7 @@ if (file_exists($lineupFile)) {
 // Build map of roster photo base-names → display name
 // e.g. "Ana_C.webp" → key "ana c", display "Ana C"
 $rosterMap = []; // lowercase key => display name
-foreach (array_diff(scandir('roster'), ['.', '..', '.DS_Store']) as $file) {
+foreach (array_diff(scandir(dirname(__DIR__) . '/roster'), ['.', '..', '.DS_Store']) as $file) {
     if (preg_match('/\.webp$/i', $file)) {
         $base = preg_replace('/^\d+/', '', $file);
         $base = preg_replace('/\.webp$/i', '', $base);

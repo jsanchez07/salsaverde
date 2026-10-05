@@ -1,5 +1,5 @@
 <?php
-$directory = 'gallery';
+$directory = dirname(__DIR__) . '/gallery';
 $images = array_diff(scandir($directory), array('..', '.'));
 $images = array_values(array_filter($images, function($image) use ($directory) {
     return preg_match('/\.(jpe?g|png|webp)$/i', $image);
