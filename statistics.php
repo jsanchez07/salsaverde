@@ -16,12 +16,12 @@
     ini_set('display_errors', 'on');
     //echo "the errors are turned on <br />";
     
-    require('dbConfig.php');
-    require_once __DIR__ . '/opponent_h2h.php';
-    require_once __DIR__ . '/lineup_attendance_lib.php';
-    require_once __DIR__ . '/lineup_insights_lib.php';
-    require_once __DIR__ . '/weather_lib.php';
-    require_once __DIR__ . '/weather_insights_lib.php';
+    require __DIR__ . '/dbConfig.php';
+    require_once __DIR__ . '/lib/opponent_h2h.php';
+    require_once __DIR__ . '/lib/lineup_attendance_lib.php';
+    require_once __DIR__ . '/lib/lineup_insights_lib.php';
+    require_once __DIR__ . '/lib/weather_lib.php';
+    require_once __DIR__ . '/lib/weather_insights_lib.php';
 
     $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
     $nextMatchH2h = null;

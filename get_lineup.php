@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json');
-require('dbConfig.php');
+require __DIR__ . '/dbConfig.php';
 
 $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
 if (!$con) {
@@ -8,7 +8,7 @@ if (!$con) {
     exit;
 }
 
-$lineupFile = 'data/lineup.json';
+$lineupFile = __DIR__ . '/data/lineup.json';
 $lineup = ['formation' => '4-4-2', 'players' => []];
 if (file_exists($lineupFile)) {
     $decoded = json_decode(file_get_contents($lineupFile), true);

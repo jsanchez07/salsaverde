@@ -1,10 +1,10 @@
 <?php
 require_once __DIR__ . '/dbConfig.php';
-require_once __DIR__ . '/opponent_h2h.php';
-require_once __DIR__ . '/schedule_source_config.php';
-require_once __DIR__ . '/standings_fetch_acsa.php';
-require_once __DIR__ . '/weather_lib.php';
-require_once __DIR__ . '/field_status_lib.php';
+require_once __DIR__ . '/lib/opponent_h2h.php';
+require_once __DIR__ . '/lib/schedule_source_config.php';
+require_once __DIR__ . '/lib/standings_fetch_acsa.php';
+require_once __DIR__ . '/lib/weather_lib.php';
+require_once __DIR__ . '/lib/field_status_lib.php';
 // mysqli throws on connection failure by default (PHP 8.1+) instead of
 // returning false — without this try/catch, a momentary DB blip took down
 // the entire homepage instead of just skipping the "Up next" banner. The @

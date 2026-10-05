@@ -1,11 +1,11 @@
 <?php
 // Admin only — see admin_auth.php.
-require_once __DIR__ . '/admin_auth.php';
+require_once __DIR__ . '/../lib/admin_auth.php';
 admin_require_login();
 error_reporting(E_ALL);
 ini_set('display_errors', 'on');
 
-require('dbConfig.php');
+require __DIR__ . '/../dbConfig.php';
 
 $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
 if (!$con) {
@@ -25,7 +25,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $addSql = "INSERT INTO players (player_id, player_name, status) VALUES ('$newPlayerId', '$newPlayerName', '1')";
         if (mysqli_query($con, $addSql)) {
             // Redirect back to the admin page after successful update
-            header("Location: admin.php");
+            header("Location: index.php");
             exit();
         } else {
             echo "Error: " . $addSql . "<br>" . mysqli_error($con);
@@ -37,7 +37,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $removeSql = "UPDATE players SET status='0' WHERE player_id='$deletePlayerId'";
         if (mysqli_query($con, $removeSql)) {
             // Redirect back to the admin page after successful update
-            header("Location: admin.php");
+            header("Location: index.php");
             exit();
         } else {
             echo "Error: " . $removeSql . "<br>" . mysqli_error($con);
@@ -49,7 +49,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $ressurectSql = "UPDATE players SET status='1' WHERE player_id='$ressurectPlayerId'";
         if (mysqli_query($con, $ressurectSql)) {
             // Redirect back to the admin page after successful update
-            header("Location: admin.php");
+            header("Location: index.php");
             exit();
         } else {
             echo "Error: " . $ressurectSql . "<br>" . mysqli_error($con);

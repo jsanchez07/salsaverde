@@ -5,7 +5,7 @@
  * locking in kickoff weather once a game starts, and backfilling every game
  * in the games table. Cron only, e.g. once a day plus during games:
  *
- *   0 6 * * *       /usr/local/bin/php /home/.../cron_refresh_weather.php >> .../cron_weather.log 2>&1
+ *   0 6 * * *       /usr/local/bin/php /home/.../salsaverdefc.com/cron/cron_refresh_weather.php >> .../cron_weather.log 2>&1
  *
  * One line per run goes to the log, e.g.
  *   [2026-10-02 6:00 AM CDT] Weather: updated 2 of 2 game(s) | Next: Sat 10/3 8:00 AM vs …: 🌦️ 74°F · Showers · 51% rain · 3.87 in rain in prior 3 days
@@ -16,9 +16,9 @@ if (PHP_SAPI !== 'cli') {
     exit('CLI only');
 }
 
-require_once __DIR__ . '/schedule_parse_lib.php';
-require_once __DIR__ . '/weather_lib.php';
-require __DIR__ . '/dbConfig.php';
+require_once __DIR__ . '/../lib/schedule_parse_lib.php';
+require_once __DIR__ . '/../lib/weather_lib.php';
+require __DIR__ . '/../dbConfig.php';
 
 set_time_limit(300);
 

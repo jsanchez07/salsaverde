@@ -4,12 +4,12 @@
  * Password protection for the admin page and every script that changes
  * data. Include at the very top of each:
  *
- *   require_once __DIR__ . '/admin_auth.php';
+ *   require_once __DIR__ . '/../lib/admin_auth.php';
  *   admin_require_login();        // pages/forms: redirects to the login page
  *   admin_require_login(true);    // fetch() JSON endpoints: 401 JSON instead
  *
  * The password itself is never stored — admin_config.php (gitignored, like
- * dbConfig.php) holds only its hash:
+ * dbConfig.php, in the main site folder) holds only its hash:
  *   <?php $adminPasswordHash = '$2y$10$...';
  * admin_login.php shows the line to paste when that file doesn't exist yet.
  *
@@ -23,7 +23,7 @@ const ADMIN_COOKIE = 'sv_admin';
 const ADMIN_LOGIN_DAYS = 365;
 
 function admin_password_hash(): ?string {
-    $path = __DIR__ . '/admin_config.php';
+    $path = dirname(__DIR__) . '/admin_config.php';
     if (!is_readable($path)) {
         return null;
     }
@@ -76,10 +76,11 @@ function admin_require_login(bool $json = false): void {
         echo json_encode(['success' => false, 'error' => 'Not logged in — reload the admin page and sign in.']);
         exit;
     }
-    $next = basename((string) parse_url($_SERVER['REQUEST_URI'] ?? 'admin.php', PHP_URL_PATH));
+    $next = basename((string) parse_url($_SERVER['REQUEST_URI'] ?? 'index.php', PHP_URL_PATH));
     // Form posts can't be resumed after logging in, so send those back to the admin page.
-    if ($_SERVER['REQUEST_METHOD'] !== 'GET' || $next === '') {
-        $next = 'admin.php';
+    // ("/admin/" itself has no file name, so that's the admin home too.)
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !str_ends_with($next, '.php')) {
+        $next = 'index.php';
     }
     header('Location: admin_login.php?next=' . rawurlencode($next));
     exit;
@@ -91,7 +92,7 @@ const ADMIN_MAX_FAILURES = 8;
 const ADMIN_FAILURE_WINDOW = 15 * 60;
 
 function admin_attempts_path(): string {
-    return __DIR__ . '/data/admin_login_attempts.json';
+    return dirname(__DIR__) . '/data/admin_login_attempts.json';
 }
 
 /** @return array<string,list<int>> address hash => failure timestamps (recent only) */

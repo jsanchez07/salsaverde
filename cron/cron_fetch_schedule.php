@@ -15,8 +15,8 @@ if (PHP_SAPI !== 'cli') {
     exit('CLI only');
 }
 
-require_once __DIR__ . '/schedule_source_config.php';
-require_once __DIR__ . '/schedule_fetch_acsa.php';
+require_once __DIR__ . '/../lib/schedule_source_config.php';
+require_once __DIR__ . '/../lib/schedule_fetch_acsa.php';
 
 $timestamp = '[' . date('Y-m-d H:i:s') . '] ';
 

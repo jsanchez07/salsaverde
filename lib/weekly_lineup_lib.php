@@ -65,7 +65,7 @@ const WEEKLY_LINEUP_FORMATIONS = [
 ];
 
 function weekly_lineup_dir(): string {
-    return __DIR__ . '/data/weekly_lineups';
+    return dirname(__DIR__) . '/data/weekly_lineups';
 }
 
 /** e.g. "2026-09-12 14:00:00" -> "20260912_1400" — stable across schedule re-syncs. */
@@ -195,7 +195,7 @@ function weekly_lineup_substitutes(array $slots, array $availablePlayerIds, arra
  * @return array<string,list<string>>
  */
 function weekly_lineup_position_map(): array {
-    $path = __DIR__ . '/data/lineup.json';
+    $path = dirname(__DIR__) . '/data/lineup.json';
     if (!is_readable($path)) {
         return [];
     }
@@ -227,7 +227,7 @@ function weekly_lineup_position_map(): array {
  * up with no positions set.
  */
 function weekly_lineup_save_player_position(string $playerId, string $positionCsv): bool {
-    $path = __DIR__ . '/data/lineup.json';
+    $path = dirname(__DIR__) . '/data/lineup.json';
     $data = ['formation' => '4-4-2', 'players' => []];
     if (is_readable($path)) {
         $raw = @file_get_contents($path);
@@ -261,7 +261,7 @@ function weekly_lineup_save_player_position(string $playerId, string $positionCs
  */
 function weekly_lineup_roster_photo_map(): array {
     $rosterMap = [];
-    foreach (array_diff(scandir(__DIR__ . '/roster'), ['.', '..', '.DS_Store']) as $file) {
+    foreach (array_diff(scandir(dirname(__DIR__) . '/roster'), ['.', '..', '.DS_Store']) as $file) {
         if (preg_match('/\.webp$/i', $file)) {
             $base = preg_replace('/^\d+/', '', $file);
             $base = preg_replace('/\.webp$/i', '', $base);
@@ -337,7 +337,7 @@ function weekly_lineup_active_players(mysqli $con): array {
  */
 function weekly_lineup_all_time_roster_photo_map(): array {
     $map = [];
-    $dir = __DIR__ . '/all_time_roster';
+    $dir = dirname(__DIR__) . '/all_time_roster';
     foreach (array_diff(scandir($dir), ['.', '..', '.DS_Store']) as $file) {
         if (!preg_match('/\.(webp|jpe?g|png)$/i', $file)) {
             continue;

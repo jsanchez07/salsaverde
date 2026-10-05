@@ -6,8 +6,8 @@
  * remaining schedule as one .ics with an event per game.
  */
 
-require_once __DIR__ . '/schedule_parse_lib.php';
-require_once __DIR__ . '/ics_lib.php';
+require_once __DIR__ . '/lib/schedule_parse_lib.php';
+require_once __DIR__ . '/lib/ics_lib.php';
 
 $games = load_all_from_parsed_schedule();
 

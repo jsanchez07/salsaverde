@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/schedule_source_config.php';
-require_once __DIR__ . '/standings_fetch_acsa.php';
-require_once __DIR__ . '/standings_h2h_lib.php';
+require_once __DIR__ . '/lib/schedule_source_config.php';
+require_once __DIR__ . '/lib/standings_fetch_acsa.php';
+require_once __DIR__ . '/lib/standings_h2h_lib.php';
 require_once __DIR__ . '/dbConfig.php';
 
 $standingsRows = load_parsed_standings();

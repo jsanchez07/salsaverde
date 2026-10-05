@@ -1,6 +1,6 @@
 <?php
 // Admin only — see admin_auth.php.
-require_once __DIR__ . '/admin_auth.php';
+require_once __DIR__ . '/../lib/admin_auth.php';
 admin_require_login();
 /**
  * POST: schedule_paste (textarea), our_team (optional), require_our_team (checkbox optional)
@@ -8,10 +8,10 @@ admin_require_login();
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 
-require_once __DIR__ . '/schedule_parse_lib.php';
+require_once __DIR__ . '/../lib/schedule_parse_lib.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: admin.php');
+    header('Location: index.php');
     exit;
 }
 
@@ -28,21 +28,21 @@ $firstBlockDateYmd = preg_match('/^\d{4}-\d{2}-\d{2}$/', $firstBlock) ? $firstBl
 $schedHash = '#admin-schedule-import';
 
 if (trim($raw) === '') {
-    header('Location: admin.php?schedule_import=empty' . $schedHash);
+    header('Location: index.php?schedule_import=empty' . $schedHash);
     exit;
 }
 
 $games = parse_schedule_paste($raw, $ourTeam, $requireOurTeam, $scheduleBaseYear, $firstBlockDateYmd);
 
 if ($games === []) {
-    header('Location: admin.php?schedule_import=no_rows' . $schedHash);
+    header('Location: index.php?schedule_import=no_rows' . $schedHash);
     exit;
 }
 
 if (!save_parsed_schedule_games($games)) {
-    header('Location: admin.php?schedule_import=write_fail' . $schedHash);
+    header('Location: index.php?schedule_import=write_fail' . $schedHash);
     exit;
 }
 
-header('Location: admin.php?schedule_import=ok&count=' . count($games) . $schedHash);
+header('Location: index.php?schedule_import=ok&count=' . count($games) . $schedHash);
 exit;

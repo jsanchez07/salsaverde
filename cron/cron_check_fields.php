@@ -3,7 +3,7 @@
 /**
  * Onion Creek field status + rainout notifications. Cron only — every 10
  * minutes on Fridays and Saturdays (minute 0,10,20,30,40,50, weekday 5,6):
- *   /usr/local/bin/php /home/.../cron_check_fields.php >> .../cron_fields.log 2>&1
+ *   /usr/local/bin/php /home/.../salsaverdefc.com/cron/cron_check_fields.php >> .../cron_fields.log 2>&1
  *
  * Only reads the league's page when there's a game today or tomorrow, so
  * running it every 10 minutes Friday/Saturday is all it needs. One line per
@@ -19,9 +19,9 @@ if (PHP_SAPI !== 'cli') {
     exit('CLI only');
 }
 
-require_once __DIR__ . '/schedule_parse_lib.php';
-require_once __DIR__ . '/field_status_lib.php';
-require_once __DIR__ . '/rainout_notify_lib.php';
+require_once __DIR__ . '/../lib/schedule_parse_lib.php';
+require_once __DIR__ . '/../lib/field_status_lib.php';
+require_once __DIR__ . '/../lib/rainout_notify_lib.php';
 
 if (in_array('--test-notify', $argv, true)) {
     if (rainout_notify_topic_url() === null) {

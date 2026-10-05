@@ -29,7 +29,7 @@ const FIELD_STATUS_VENUE = 'Onion Creek';
 const FIELD_STATUS_TTL = 5 * 60;
 
 function field_status_cache_path(): string {
-    return __DIR__ . '/data/field_status.json';
+    return dirname(__DIR__) . '/data/field_status.json';
 }
 
 /** @return array{fetched_at:int,read_at:int,text:?string,closed_dates:list<string>,error:string} */

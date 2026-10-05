@@ -1,0 +1,9 @@
+# Only included by other PHP files (or run by cron) — never loaded directly
+# over the web.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

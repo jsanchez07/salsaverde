@@ -14,3 +14,11 @@ deployment:
     # Without it, -a copied the private permissions of the cPanel repo
     # folder onto the live site folder and the whole site went 403.
     - /bin/rsync -a --chmod=D755,F644 --exclude='.git' --exclude='.cpanel.yml' --exclude='data/' ./ $DEPLOYPATH
+    # Old copies from before the lib/ cron/ admin/ reorganization. rsync never
+    # deletes, so without this they'd stay live in the main folder — including
+    # admin save scripts from before the password existed. Listed by name;
+    # nothing else is touched. Safe to leave in: rm -f ignores missing files.
+    - cd $DEPLOYPATH && /bin/rm -f admin_auth.php field_status_lib.php ics_lib.php lineup_attendance_lib.php lineup_insights_lib.php opponent_h2h.php rainout_notify_lib.php schedule_fetch_acsa.php schedule_override.php schedule_parse_lib.php schedule_source_config.php standings_fetch_acsa.php standings_h2h_lib.php weather_insights_lib.php weather_lib.php weekly_lineup_lib.php
+    - cd $DEPLOYPATH && /bin/rm -f cron_check_fields.php cron_refresh_weather.php cron_fetch_schedule.php cron_fetch_standings.php refresh_game_data.php refresh_weather.php
+    - cd $DEPLOYPATH && /bin/rm -f admin_login.php admin_logout.php add_game.php add_stats.php delete_game.php delete_stat.php edit_game.php manage_players.php import_schedule_paste.php save_lineup.php save_player_position.php save_weekly_lineup.php save_weekly_rainout.php get_weekly_lineup.php admin.css admin.js
+    - cd $DEPLOYPATH && /bin/rm -f index_old.php ACSA_field_guide_2024.pdf 'ACSA Spring 2025 Referee Field Guide.pdf' && /bin/rm -rf images_candidates

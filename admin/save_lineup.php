@@ -1,6 +1,6 @@
 <?php
 // Admin only — see admin_auth.php.
-require_once __DIR__ . '/admin_auth.php';
+require_once __DIR__ . '/../lib/admin_auth.php';
 admin_require_login(true);
 header('Content-Type: application/json');
 
@@ -26,7 +26,7 @@ foreach (($data['players'] ?? []) as $p) {
 }
 
 $lineup = ['formation' => $formation, 'players' => $players];
-$file   = 'data/lineup.json';
+$file   = dirname(__DIR__) . '/data/lineup.json';
 
 if (file_put_contents($file, json_encode($lineup)) !== false) {
     echo json_encode(['success' => true]);

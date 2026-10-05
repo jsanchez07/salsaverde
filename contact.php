@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/field_status_lib.php';
+require_once __DIR__ . '/lib/field_status_lib.php';
 
 // Saturday closures (today or later) from the league's fields page, as read
 // by the game-day cron. Sundays are a different league, so they're ignored —

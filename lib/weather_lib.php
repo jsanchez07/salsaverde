@@ -33,7 +33,7 @@ const WEATHER_RAIN_BEFORE_HOURS = 72;
 const WEATHER_PAST_DAYS = 92;
 
 function weather_cache_path(): string {
-    return __DIR__ . '/data/game_weather.json';
+    return dirname(__DIR__) . '/data/game_weather.json';
 }
 
 /** @return array{last_attempt_at:int,games:array<string,array<string,mixed>>} */

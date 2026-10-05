@@ -1,13 +1,13 @@
 <?php
 // Admin only — see admin_auth.php.
-require_once __DIR__ . '/admin_auth.php';
+require_once __DIR__ . '/../lib/admin_auth.php';
 admin_require_login();
     error_reporting(E_ALL);
     ini_set('display_errors', 'on');
     //echo "the errors are turned on <br />";
     
  
-    require('dbConfig.php');
+    require __DIR__ . '/../dbConfig.php';
   
     $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
     if(!$con){
@@ -32,7 +32,7 @@ admin_require_login();
 
         if (mysqli_query($con, $statsSql)) {
             echo "Record also delete from stats successfully";
-            header("Location: admin.php");
+            header("Location: index.php");
             exit();
         } else {
             echo "Error: " . $statsSql . "<br>" . mysqli_error($con);

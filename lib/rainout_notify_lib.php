@@ -15,7 +15,7 @@
 require_once __DIR__ . '/field_status_lib.php';
 
 function rainout_notify_topic_url(): ?string {
-    $path = __DIR__ . '/notify_config.php';
+    $path = dirname(__DIR__) . '/notify_config.php';
     if (!is_readable($path)) {
         return null;
     }
@@ -30,7 +30,7 @@ function rainout_notify_topic_url(): ?string {
 }
 
 function rainout_notified_path(): string {
-    return __DIR__ . '/data/rainout_notified.json';
+    return dirname(__DIR__) . '/data/rainout_notified.json';
 }
 
 /** @return array<string,string> game datetime => 'closed' (what we last told you) */

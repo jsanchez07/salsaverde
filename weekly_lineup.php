@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/weekly_lineup_lib.php';
-require('dbConfig.php');
+require_once __DIR__ . '/lib/weekly_lineup_lib.php';
+require __DIR__ . '/dbConfig.php';
 
 $weekKey = preg_replace('/[^a-zA-Z0-9_]/', '', $_GET['week'] ?? '');
 $week = $weekKey !== '' ? weekly_lineup_find_week($weekKey) : null;

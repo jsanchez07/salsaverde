@@ -1,10 +1,10 @@
 <?php
-require_once __DIR__ . '/admin_auth.php';
+require_once __DIR__ . '/../lib/admin_auth.php';
 
 // Only ever send people back to a page in this folder, never an outside URL.
-$next = basename((string) ($_GET['next'] ?? $_POST['next'] ?? 'admin.php'));
+$next = basename((string) ($_GET['next'] ?? $_POST['next'] ?? 'index.php'));
 if (!preg_match('/^[a-z0-9_]+\.php$/i', $next) || !is_file(__DIR__ . '/' . $next)) {
-    $next = 'admin.php';
+    $next = 'index.php';
 }
 
 $hash = admin_password_hash();
@@ -50,12 +50,12 @@ if ($hash === null) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>Admin Login - Salsa Verde</title>
-    <link rel="stylesheet" href="styles.css?v=<?php echo filemtime(__DIR__ . '/styles.css'); ?>">
-    <link rel="stylesheet" href="others.css?v=<?php echo filemtime(__DIR__ . '/others.css'); ?>">
+    <link rel="stylesheet" href="../styles.css?v=<?php echo filemtime(dirname(__DIR__) . '/styles.css'); ?>">
+    <link rel="stylesheet" href="../others.css?v=<?php echo filemtime(dirname(__DIR__) . '/others.css'); ?>">
 </head>
 <body class="admin-login-page">
     <main class="admin-login">
-        <img src="images/salsa_verde_logo_tiny.webp" alt="Salsa Verde" class="admin-login__logo">
+        <img src="../images/salsa_verde_logo_tiny.webp" alt="Salsa Verde" class="admin-login__logo">
 
         <?php if ($hash === null) { ?>
         <h1>Set up the admin password</h1>
@@ -71,7 +71,7 @@ if ($hash === null) {
         </form>
         <?php } else { ?>
         <ol class="admin-login__steps">
-            <li>In cPanel File Manager, create a file named <strong>admin_config.php</strong> in the same folder as admin.php.</li>
+            <li>In cPanel File Manager, create a file named <strong>admin_config.php</strong> in the main site folder (next to dbConfig.php).</li>
             <li>Paste exactly this into it and save:</li>
         </ol>
         <textarea class="admin-login__setup" readonly rows="3" onclick="this.select()"><?php echo htmlspecialchars($setupLine); ?></textarea>
@@ -90,7 +90,7 @@ if ($hash === null) {
         <p class="admin-login__hint">Stays signed in on this device for <?php echo ADMIN_LOGIN_DAYS; ?> days.</p>
         <?php } ?>
 
-        <p class="admin-login__back"><a href="index.php">&larr; Back to the site</a></p>
+        <p class="admin-login__back"><a href="../index.php">&larr; Back to the site</a></p>
     </main>
 </body>
 </html>

@@ -13,7 +13,7 @@
 require_once __DIR__ . '/schedule_parse_lib.php';
 
 function schedule_override_json_path(): string {
-    return __DIR__ . '/data/schedule_next_override.json';
+    return dirname(__DIR__) . '/data/schedule_next_override.json';
 }
 
 /** @return array{opponent:string,date:string,field:string,game_id:string,source:string}|null */

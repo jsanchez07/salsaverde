@@ -1,12 +1,12 @@
 <?php
 // Admin only — see admin_auth.php.
-require_once __DIR__ . '/admin_auth.php';
+require_once __DIR__ . '/../lib/admin_auth.php';
 admin_require_login();
     error_reporting(E_ALL);
     ini_set('display_errors', 'on');
     //echo "the errors are turned on <br />";
     
-    require('dbConfig.php');
+    require __DIR__ . '/../dbConfig.php';
   
     $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
     if(!$con){
@@ -41,7 +41,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             VALUES ('$game_id', '$datetime', '$result', '$our_score', '$their_score', '$field', '$opponent')";
 
     if (mysqli_query($con, $sql)) {
-        header("Location: admin.php");
+        header("Location: index.php");
         exit();
     } else {
         echo "Error: " . $sql . "<br>" . mysqli_error($con);

@@ -131,7 +131,7 @@ function fetch_and_parse_acsa_standings(string $seasonId, string $divisionId, st
 }
 
 function standings_parsed_json_path(): string {
-    return __DIR__ . '/data/standings_parsed.json';
+    return dirname(__DIR__) . '/data/standings_parsed.json';
 }
 
 /**

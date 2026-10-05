@@ -7,7 +7,7 @@
  */
 
 function schedule_parsed_json_path(): string {
-    return __DIR__ . '/data/schedule_parsed.json';
+    return dirname(__DIR__) . '/data/schedule_parsed.json';
 }
 
 /**
@@ -679,7 +679,7 @@ function schedule_apply_dst_time_adjustment(array $games): array {
 }
 
 function schedule_rainouts_json_path(): string {
-    return __DIR__ . '/data/rained_out_games.json';
+    return dirname(__DIR__) . '/data/rained_out_games.json';
 }
 
 /**
