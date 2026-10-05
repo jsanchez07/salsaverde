@@ -13,7 +13,9 @@ deployment:
     # --chmod: folders 755 / files 644 no matter what the repo clone had.
     # Without it, -a copied the private permissions of the cPanel repo
     # folder onto the live site folder and the whole site went 403.
-    - /bin/rsync -a --chmod=D755,F644 --exclude='.git' --exclude='.cpanel.yml' --exclude='data/' ./ $DEPLOYPATH
+    # Server-only config is excluded by name too, so a deploy can never
+    # overwrite the live database password or login settings.
+    - /bin/rsync -a --chmod=D755,F644 --exclude='.git' --exclude='.cpanel.yml' --exclude='data/' --exclude='dbConfig.php' --exclude='notify_config.php' --exclude='admin_config.php' ./ $DEPLOYPATH
     # Old copies from before the lib/ cron/ admin/ reorganization. rsync never
     # deletes, so without this they'd stay live in the main folder — including
     # admin save scripts from before the password existed. Listed by name;
