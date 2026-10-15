@@ -387,6 +387,27 @@ ini_set('display_errors', 1);
             <div id="players-former" class="players-list players-list--former"></div>
         </div>
 
+        <!-- Delete confirmation: the name has to be typed to enable Delete -->
+        <div id="player-delete-modal" class="modal" style="display:none">
+            <div class="modal-content player-modal player-delete">
+                <span class="close" id="player-delete-close">&times;</span>
+                <h2>Delete player?</h2>
+                <div class="player-delete__who">
+                    <img id="player-delete-photo" alt="">
+                    <strong id="player-delete-name"></strong>
+                </div>
+                <p>This permanently removes them from the site — their photo and positions too. <strong>It can't be undone.</strong></p>
+                <p class="player-delete__note">If they might play again, use <em>Bring back</em> later instead of deleting.</p>
+                <label for="player-delete-confirm">Type <strong id="player-delete-name-hint"></strong> to confirm</label>
+                <input type="text" id="player-delete-confirm" autocomplete="off" spellcheck="false">
+                <p id="player-delete-error" class="player-form__error" hidden></p>
+                <div class="player-delete__buttons">
+                    <button type="button" id="player-delete-cancel" class="player-delete__cancel">Cancel</button>
+                    <button type="button" id="player-delete-go" class="player-delete__go" disabled>Delete</button>
+                </div>
+            </div>
+        </div>
+
         <!-- Add / edit player window -->
         <div id="player-modal" class="modal" style="display:none">
             <div class="modal-content player-modal">
@@ -1319,26 +1340,15 @@ ini_set('display_errors', 1);
                 if (r.success) location.reload(); else { alertInline(el, r.error); move.disabled = false; }
             });
             actions.append(edit, move);
-            // Only for former players with no history (typos, duplicates).
-            // Two clicks, no pop-up: the first arms it for a few seconds.
+            // Only for former players with no history (typos, duplicates);
+            // opens the confirmation window, where the name must be typed.
             if (!onRoster && !p.has_history) {
                 const del = document.createElement('button');
                 del.type = 'button';
                 del.className = 'players-list__delete';
                 del.textContent = 'Delete';
-                del.title = 'No stats or attendance — safe to delete';
-                let armed = null;
-                del.addEventListener('click', async () => {
-                    if (!armed) {
-                        del.textContent = 'Click again to delete';
-                        armed = setTimeout(() => { armed = null; del.textContent = 'Delete'; }, 4000);
-                        return;
-                    }
-                    clearTimeout(armed);
-                    del.disabled = true;
-                    const r = await post({ action: 'delete', player_id: p.player_id });
-                    if (r.success) location.reload(); else { alertInline(el, r.error); del.disabled = false; }
-                });
+                del.title = 'No stats or attendance — can be deleted';
+                del.addEventListener('click', () => openDelete(p));
                 actions.appendChild(del);
             }
             el.append(img, info, actions);
@@ -1410,6 +1420,41 @@ ini_set('display_errors', 1);
         $('player-add-btn').addEventListener('click', () => openModal(null));
         $('player-modal-close').addEventListener('click', () => { modal.style.display = 'none'; });
         window.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
+
+        // ---- delete confirmation ----
+        const delModal = $('player-delete-modal');
+        let deleting = null;
+        function openDelete(p) {
+            deleting = p;
+            $('player-delete-photo').src = '../' + p.photo;
+            $('player-delete-name').textContent = p.player_name;
+            $('player-delete-name-hint').textContent = p.player_name;
+            $('player-delete-confirm').value = '';
+            $('player-delete-go').disabled = true;
+            $('player-delete-error').hidden = true;
+            delModal.style.display = 'flex';
+            $('player-delete-confirm').focus();
+        }
+        function closeDelete() { delModal.style.display = 'none'; deleting = null; }
+        $('player-delete-confirm').addEventListener('input', function () {
+            // Exact name, ignoring case and extra spaces.
+            const norm = t => t.trim().replace(/\s+/g, ' ').toLowerCase();
+            $('player-delete-go').disabled = !deleting || norm(this.value) !== norm(deleting.player_name);
+        });
+        $('player-delete-cancel').addEventListener('click', closeDelete);
+        $('player-delete-close').addEventListener('click', closeDelete);
+        window.addEventListener('click', e => { if (e.target === delModal) closeDelete(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && delModal.style.display === 'flex') closeDelete(); });
+        $('player-delete-go').addEventListener('click', async function () {
+            if (!deleting || this.disabled) return;
+            this.disabled = true;
+            this.textContent = 'Deleting…';
+            const r = await post({ action: 'delete', player_id: deleting.player_id });
+            if (r.success) { location.reload(); return; }
+            $('player-delete-error').textContent = r.error;
+            $('player-delete-error').hidden = false;
+            this.textContent = 'Delete';
+        });
 
         // ---- photo cropper: drag to frame, slider to zoom, saved as 500x500 ----
         const canvas = $('player-photo-canvas');

@@ -957,7 +957,8 @@
 /* Add / edit player window: a centered card over a dimmed page, like the
    schedule import. Overrides the old base .modal box (fixed 20%/30% offsets,
    centered 1.5rem labels) that made this form wide and center-aligned. */
-#player-modal.modal {
+#player-modal.modal,
+#player-delete-modal.modal {
     position: fixed;
     inset: 0;
     top: 0 !important;
@@ -979,7 +980,8 @@
     overflow-y: auto;
 }
 
-#player-modal .modal-content.player-modal {
+#player-modal .modal-content.player-modal,
+#player-delete-modal .modal-content.player-modal {
     position: relative;
     display: block;
     width: 100%;
@@ -993,13 +995,15 @@
     text-align: left;
 }
 
-#player-modal h2 {
+#player-modal h2,
+#player-delete-modal h2 {
     margin: 0 2.5rem 0.6rem 0;
     font-size: 1.35rem;
     color: #0c630c;
 }
 
-#player-modal .close {
+#player-modal .close,
+#player-delete-modal .close {
     position: absolute;
     top: 0.6rem;
     right: 0.8rem;
@@ -1007,7 +1011,8 @@
     line-height: 1;
 }
 
-#player-modal label {
+#player-modal label,
+#player-delete-modal label {
     display: block;
     justify-content: flex-start;
     margin: 0.8rem 0 0.3rem;
@@ -1016,11 +1021,13 @@
     color: #333;
 }
 
-#player-modal label + * {
+#player-modal label + *,
+#player-delete-modal label + * {
     font-size: 1rem;
 }
 
 #player-modal input[type="text"],
+#player-delete-modal input[type="text"],
 #player-modal select {
     width: 100%;
     box-sizing: border-box;
@@ -1151,4 +1158,61 @@
 .admin-page .players-list__actions .players-list__delete {
     border-color: #b91c1c;
     color: #b91c1c;
+}
+
+.admin-page .player-delete__who {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 0.4rem 0 0.6rem;
+    font-size: 1.15rem;
+}
+
+.admin-page .player-delete__who img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #b91c1c;
+}
+
+.admin-page .player-delete p {
+    margin: 0.4rem 0;
+    font-size: 0.92rem;
+}
+
+.admin-page .player-delete__note {
+    color: #666;
+}
+
+.admin-page .player-delete__buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-top: 1rem;
+}
+
+.admin-page .player-delete__buttons button {
+    padding: 0.55rem 1.1rem;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.admin-page .player-delete__cancel {
+    color: #333;
+    background: #fff;
+    border: 1px solid #bbb;
+}
+
+.admin-page .player-delete__go {
+    color: #fff;
+    background: #b91c1c;
+    border: 1px solid #b91c1c;
+}
+
+.admin-page .player-delete__go:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
 }
