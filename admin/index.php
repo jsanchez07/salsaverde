@@ -260,11 +260,14 @@ ini_set('display_errors', 1);
                         <select id="game_stat" name="game_stat" required>
                             <option value="" selected disabled>Select a game</option>
                             <?php
-                            // Fetch game dates from the database
-                            $gamesQuery = "SELECT game_id, date FROM games ORDER BY date DESC";
+                            // e.g. "Sat 10/3/26 · 8 AM · vs The Vicious Turtles" (newest first)
+                            $gamesQuery = "SELECT game_id, date, opponent FROM games ORDER BY date DESC";
                             $gamesResult = mysqli_query($con, $gamesQuery);
                             while ($gamesRow = mysqli_fetch_assoc($gamesResult)) {
-                                echo "<option value='".$gamesRow['game_id']."'>".$gamesRow['date']."</option>";
+                                $ts = strtotime($gamesRow['date']);
+                                $label = date('D n/j/y', $ts) . ' · ' . date(date('i', $ts) === '00' ? 'g A' : 'g:i A', $ts)
+                                    . ' · vs ' . $gamesRow['opponent'];
+                                echo '<option value="' . htmlspecialchars($gamesRow['game_id']) . '">' . htmlspecialchars($label) . '</option>';
                             }
                             ?>
                         </select>
