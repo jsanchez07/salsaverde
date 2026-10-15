@@ -104,20 +104,12 @@
     margin: 0 auto;
 }
 
-/* "Full statistics" sits outside the card box, directly on the photo — give
-   it the same white-pill treatment as the Instagram badge so it stays
-   readable against a busy background. */
+/* "Full statistics →" is the last line inside the card: small and quiet,
+   so it doesn't compete with the date/time headline. */
 .home-opponent-overlay .insight-card__footer {
-    text-align: center;
-    margin-top: 0.6rem;
-}
-
-.home-opponent-overlay .insight-card__footer a {
-    display: inline-block;
-    background: rgba(255, 255, 255, 0.9);
-    padding: 4px 12px;
-    border-radius: 999px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    order: 4;
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
 }
 
 /* Keep the card itself (white background + green border, from the base

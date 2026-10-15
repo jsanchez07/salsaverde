@@ -1005,7 +1005,7 @@ body > main {
     display: none;
 }
 
-.insight-card--rained-out > :not(.insight-card__rained-out) {
+.insight-card--rained-out > :not(.insight-card__rained-out):not(.insight-card__footer) {
     opacity: 0.45;
 }
 

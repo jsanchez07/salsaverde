@@ -165,7 +165,8 @@ function format_field_label(?string $field): string {
 }
 
 /** HTML block for home / stats pages; empty string if no upcoming game */
-function render_next_match_insight_html(?array $h2h): string {
+/** $footerHtml: extra line at the bottom of the card (the homepage's "Full statistics" link). */
+function render_next_match_insight_html(?array $h2h, string $footerHtml = ''): string {
     if ($h2h === null) {
         return '';
     }
@@ -229,5 +230,6 @@ function render_next_match_insight_html(?array $h2h): string {
         . $metaHtml
         . $weatherHtml
         . $h2hBody
+        . $footerHtml
         . '</div>';
 }
