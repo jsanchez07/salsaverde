@@ -35,8 +35,23 @@ function players_photo_dir(): string {
     return players_site_root() . '/players';
 }
 
-function players_photo_path(string $playerId): string {
-    return players_photo_dir() . '/' . preg_replace('/[^A-Za-z0-9]/', '', $playerId) . '.webp';
+/** Where a player's photo goes for a given format (webp normally; jpg/png if the server can't write WebP). */
+function players_photo_path(string $playerId, string $ext = 'webp'): string {
+    return players_photo_dir() . '/' . preg_replace('/[^A-Za-z0-9]/', '', $playerId) . '.' . $ext;
+}
+
+const PLAYER_PHOTO_EXTS = ['webp', 'jpg', 'png', 'gif'];
+
+/** The player's photo file in players/, whatever format it was saved in, or null. */
+function players_photo_file(string $playerId): ?string {
+    foreach (PLAYER_PHOTO_EXTS as $ext) {
+        $path = players_photo_path($playerId, $ext);
+        if (is_file($path)) {
+            return $path;
+        }
+    }
+
+    return null;
 }
 
 /**
@@ -46,8 +61,8 @@ function players_photo_path(string $playerId): string {
  * showing the old one — else the old name-matched photo, else the default.
  */
 function player_photo_url(string $playerId, string $playerName = ''): string {
-    $path = players_photo_path($playerId);
-    if (is_file($path)) {
+    $path = players_photo_file($playerId);
+    if ($path !== null) {
         return 'players/' . basename($path) . '?v=' . filemtime($path);
     }
     if ($playerName !== '') {
@@ -203,51 +218,87 @@ function players_new_id(mysqli $con): string {
 }
 
 /**
- * Turns an uploaded image into the player's photo: checks it's really an
- * image, crops to a centered square, resizes to 500×500 and saves as WebP.
- * Re-encoding also throws away anything in the file that isn't picture data.
+ * Turns an image into the player's photo: checks it's really an image, crops
+ * to a centered square, resizes to 500×500 and saves it (WebP if the server
+ * can write WebP, else JPEG). Re-encoding also throws away anything in the
+ * file that isn't picture data.
+ *
+ * Shared hosting doesn't always have every image format compiled in, so this
+ * never assumes: if the server can't decode this format at all, a verified
+ * image is stored as-is instead (the page shows it as a square anyway, and
+ * the admin cropper already uploads 500×500 JPEGs).
  *
  * @return string '' on success, otherwise what went wrong
  */
-function players_save_photo(string $playerId, string $tmpFile): string {
-    if (!is_file($tmpFile) || filesize($tmpFile) > PLAYER_PHOTO_MAX_UPLOAD) {
+function players_save_photo(string $playerId, string $srcFile): string {
+    if (!is_file($srcFile) || filesize($srcFile) > PLAYER_PHOTO_MAX_UPLOAD) {
         return 'Photo is missing or larger than 8 MB.';
     }
-    $info = @getimagesize($tmpFile);
-    $src = match ($info[2] ?? null) {
-        IMAGETYPE_JPEG => @imagecreatefromjpeg($tmpFile),
-        IMAGETYPE_PNG => @imagecreatefrompng($tmpFile),
-        IMAGETYPE_WEBP => @imagecreatefromwebp($tmpFile),
-        IMAGETYPE_GIF => @imagecreatefromgif($tmpFile),
-        default => false,
-    };
-    if ($src === false) {
+    $info = @getimagesize($srcFile);
+    $type = $info[2] ?? null;
+    $exts = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp', IMAGETYPE_GIF => 'gif'];
+    if (!isset($exts[$type])) {
         return 'That file isn\'t a JPG, PNG, WebP or GIF image.';
     }
-    $w = imagesx($src);
-    $h = imagesy($src);
-    $side = min($w, $h);
-    $dst = imagecreatetruecolor(PLAYER_PHOTO_SIZE, PLAYER_PHOTO_SIZE);
-    imagecopyresampled($dst, $src, 0, 0, (int) (($w - $side) / 2), (int) (($h - $side) / 2),
-        PLAYER_PHOTO_SIZE, PLAYER_PHOTO_SIZE, $side, $side);
-    imagedestroy($src);
-
     if (!is_dir(players_photo_dir()) && !@mkdir(players_photo_dir(), 0755, true)) {
-        imagedestroy($dst);
-        return 'Couldn\'t create the players/ folder on the server.';
+        return 'Couldn\'t create the players/ folder on the server (check its permissions).';
     }
-    // Write to a temp name and rename, so a page never sees a half-written photo.
-    $final = players_photo_path($playerId);
+
+    $reader = [IMAGETYPE_JPEG => 'imagecreatefromjpeg', IMAGETYPE_PNG => 'imagecreatefrompng',
+               IMAGETYPE_WEBP => 'imagecreatefromwebp', IMAGETYPE_GIF => 'imagecreatefromgif'][$type];
+    $src = function_exists($reader) && function_exists('imagecreatetruecolor') ? @$reader($srcFile) : false;
+
+    try {
+        if ($src === false) {
+            // Can't decode this format here: keep the verified original file.
+            return players_store_photo_file($playerId, $exts[$type], static fn($tmp) => @copy($srcFile, $tmp));
+        }
+        $w = imagesx($src);
+        $h = imagesy($src);
+        $side = min($w, $h);
+        $dst = imagecreatetruecolor(PLAYER_PHOTO_SIZE, PLAYER_PHOTO_SIZE);
+        imagecopyresampled($dst, $src, 0, 0, (int) (($w - $side) / 2), (int) (($h - $side) / 2),
+            PLAYER_PHOTO_SIZE, PLAYER_PHOTO_SIZE, $side, $side);
+        imagedestroy($src);
+        $err = function_exists('imagewebp')
+            ? players_store_photo_file($playerId, 'webp', static fn($tmp) => imagewebp($dst, $tmp, 85))
+            : players_store_photo_file($playerId, 'jpg', static fn($tmp) => imagejpeg($dst, $tmp, 88));
+        imagedestroy($dst);
+
+        return $err;
+    } catch (Throwable $e) {
+        return 'Couldn\'t process the photo: ' . $e->getMessage();
+    }
+}
+
+/**
+ * Writes via a temp file + rename (so a page never sees a half-written photo)
+ * and removes the player's photo in any other format.
+ */
+function players_store_photo_file(string $playerId, string $ext, callable $write): string {
+    $final = players_photo_path($playerId, $ext);
     $tmp = $final . '.tmp';
-    $ok = imagewebp($dst, $tmp, 85);
-    imagedestroy($dst);
-    if (!$ok || !@rename($tmp, $final)) {
+    if (!$write($tmp) || !@rename($tmp, $final)) {
         @unlink($tmp);
-        return 'Couldn\'t save the photo on the server.';
+        return 'Couldn\'t save the photo on the server (check the players/ folder\'s permissions).';
     }
     @chmod($final, 0644);
+    foreach (PLAYER_PHOTO_EXTS as $other) {
+        if ($other !== $ext) {
+            @unlink(players_photo_path($playerId, $other));
+        }
+    }
 
     return '';
+}
+
+/** What the server's PHP can do with images — shown when the setup fails. */
+function players_image_support(): string {
+    $f = static fn($fn) => function_exists($fn) ? 'yes' : 'NO';
+
+    return 'GD: ' . $f('imagecreatetruecolor') . ', read JPEG/PNG/WebP: ' . $f('imagecreatefromjpeg') . '/'
+        . $f('imagecreatefrompng') . '/' . $f('imagecreatefromwebp') . ', write WebP: ' . $f('imagewebp')
+        . ', players/ writable: ' . (is_dir(players_photo_dir()) ? (is_writable(players_photo_dir()) ? 'yes' : 'NO') : (is_writable(players_site_root()) ? 'can create' : 'NO'));
 }
 
 /**
@@ -301,7 +352,7 @@ function players_setup_plan(mysqli $con): array {
         if ((int) $row['status'] !== $want) {
             $plan['status_changes'][] = ['player_id' => $row['player_id'], 'name' => $row['player_name'], 'from' => (int) $row['status'], 'to' => $want];
         }
-        if (!is_file(players_photo_path($row['player_id']))) {
+        if (players_photo_file($row['player_id']) === null) {
             $legacy = players_legacy_photo($row['player_name']);
             if ($legacy !== null) {
                 $plan['photos'][] = ['player_id' => $row['player_id'], 'name' => $row['player_name'], 'source' => $legacy];

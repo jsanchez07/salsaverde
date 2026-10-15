@@ -954,8 +954,117 @@
     white-space: pre-wrap;
 }
 
-.admin-page .player-modal {
-    max-width: 460px;
+/* Add / edit player window: a centered card over a dimmed page, like the
+   schedule import. Overrides the old base .modal box (fixed 20%/30% offsets,
+   centered 1.5rem labels) that made this form wide and center-aligned. */
+#player-modal.modal {
+    position: fixed;
+    inset: 0;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 1rem;
+    box-sizing: border-box;
+    align-items: flex-start;
+    justify-content: center;
+    background: rgba(13, 77, 13, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: none;
+    box-shadow: none;
+    z-index: 1200;
+    overflow-y: auto;
+}
+
+#player-modal .modal-content.player-modal {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 440px;
+    margin: 4vh auto;
+    padding: 1.4rem 1.3rem 1.3rem;
+    box-sizing: border-box;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    text-align: left;
+}
+
+#player-modal h2 {
+    margin: 0 2.5rem 0.6rem 0;
+    font-size: 1.35rem;
+    color: #0c630c;
+}
+
+#player-modal .close {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.8rem;
+    font-size: 2rem;
+    line-height: 1;
+}
+
+#player-modal label {
+    display: block;
+    justify-content: flex-start;
+    margin: 0.8rem 0 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #333;
+}
+
+#player-modal label + * {
+    font-size: 1rem;
+}
+
+#player-modal input[type="text"],
+#player-modal select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.5rem 0.6rem;
+    font-size: 1rem;
+    border: 1px solid #b7d7b7;
+    border-radius: 6px;
+}
+
+#player-modal .pos-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+#player-modal .player-photo {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+#player-modal .player-photo__current,
+#player-modal .player-photo__cropper canvas {
+    width: 140px;
+}
+
+#player-modal .player-photo__cropper {
+    width: 100%;
+}
+
+#player-modal .player-photo__cropper canvas {
+    width: 220px;
+}
+
+#player-modal .player-photo__zoom,
+#player-modal .player-photo__pick {
+    margin: 0.4rem 0 0;
+    font-weight: 600;
+}
+
+#player-modal #player-form-save {
+    width: 100%;
+    margin-top: 1rem;
 }
 
 .admin-page .player-form {

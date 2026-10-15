@@ -101,7 +101,7 @@ switch ($action) {
         $stmt = mysqli_prepare($con, 'INSERT INTO players (player_id, player_name, status) VALUES (?, ?, ?)');
         mysqli_stmt_bind_param($stmt, 'ssi', $id, $name, $status);
         if (!mysqli_stmt_execute($stmt)) {
-            @unlink(players_photo_path($id));
+            @unlink((string) players_photo_file($id));
             respond(['success' => false, 'error' => 'Couldn\'t save the player.']);
         }
         players_save_lineup_data($id, $positions, $gender);
@@ -132,7 +132,7 @@ switch ($action) {
             mysqli_stmt_bind_param($stmt, 'ss', $name, $id);
             mysqli_stmt_execute($stmt);
             // Before setup, the photo is still found by name — copy it over so a rename can't lose it.
-            if (!is_file(players_photo_path($id))) {
+            if (players_photo_file($id) === null) {
                 $legacy = players_legacy_photo($existing['player_name']);
                 if ($legacy !== null) {
                     players_save_photo($id, players_site_root() . '/' . $legacy);
@@ -165,7 +165,7 @@ switch ($action) {
 
     case 'setup_apply':
         set_time_limit(300);
-        respond(['success' => true, 'log' => players_setup_apply($con)]);
+        respond(['success' => true, 'log' => players_setup_apply($con), 'support' => players_image_support()]);
 
     default:
         respond(['success' => false, 'error' => 'Unknown action.']);

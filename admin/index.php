@@ -1258,12 +1258,25 @@ ini_set('display_errors', 1);
 
         // Every change reloads the page (the tab is remembered), so the stats
         // dropdowns and lineups pick it up too.
+        // Never throws: a server error page (PHP fatal, timeout, etc.) comes back
+        // as {success:false, error:<what the server said>} instead of hanging.
         async function post(fields, photoBlob) {
             const fd = new FormData();
             Object.entries(fields).forEach(([k, v]) => fd.append(k, v));
             if (photoBlob) fd.append('photo', photoBlob, 'photo.jpg');
-            const res = await fetch('player_save.php', { method: 'POST', body: fd });
-            return res.json();
+            let res, text;
+            try {
+                res = await fetch('player_save.php', { method: 'POST', body: fd });
+                text = await res.text();
+            } catch (e) {
+                return { success: false, error: 'Could not reach the server.' };
+            }
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                const msg = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500);
+                return { success: false, error: 'Server error (' + res.status + '): ' + (msg || 'no details') };
+            }
         }
 
         // ---- lists ----
@@ -1363,7 +1376,7 @@ ini_set('display_errors', 1);
             $('player-photo-pick-label').textContent = p ? 'Change photo…' : 'Choose photo…';
             showError('');
             $('player-form-save').disabled = false;
-            modal.style.display = 'block';
+            modal.style.display = 'flex';
             $('player-form-name').focus();
         }
         $('player-add-btn').addEventListener('click', () => openModal(null));
@@ -1481,9 +1494,16 @@ ini_set('display_errors', 1);
             const r = await post({ action: 'setup_apply' });
             const log = $('players-setup-log');
             log.hidden = false;
-            log.textContent = r.success ? r.log.join('\n') : (r.error || 'Failed.');
-            setupDone = true;
-            this.textContent = 'Done — reload the page';
+            if (r.success) {
+                const failed = r.log.filter(l => l.includes('FAIL'));
+                log.textContent = (failed.length ? failed.length + ' problem(s):\n' + failed.join('\n') + '\n\n' : 'All done.\n\n')
+                    + r.log.join('\n') + (failed.length ? '\n\nServer: ' + r.support : '');
+                setupDone = true;
+                this.textContent = 'Reload the page';
+            } else {
+                log.textContent = r.error;
+                this.textContent = 'Try again';
+            }
             this.disabled = false;
         });
         function escapeHtml(t) {
