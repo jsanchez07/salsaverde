@@ -1402,8 +1402,10 @@ footer p {
     width: 50px;
 }
 
+/* Bottom spacing only: top padding (left from the old embedded-standings
+   iframe) put a white strip above the green page header. */
 #standings{
-    padding: 30px 0;
+    padding: 0 0 30px;
 }
 
 .section-header{

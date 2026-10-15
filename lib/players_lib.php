@@ -405,3 +405,60 @@ function players_status_label(int $status): string {
         default => 'status ' . $status,
     };
 }
+
+/**
+ * IDs of players with any history — a stat, an assist or a week of tracked
+ * attendance. Those can only be moved off the roster, never deleted.
+ *
+ * @return array<string,true>
+ */
+function players_with_history(mysqli $con): array {
+    $ids = [];
+    foreach ([
+        'SELECT DISTINCT player_id FROM stats',
+        'SELECT DISTINCT assisted_by_player_id FROM stats WHERE assisted_by_player_id IS NOT NULL',
+        'SELECT DISTINCT player_id FROM lineup_appearances',
+    ] as $sql) {
+        $result = @mysqli_query($con, $sql);
+        while ($result && $row = mysqli_fetch_row($result)) {
+            $ids[(string) $row[0]] = true;
+        }
+    }
+
+    return $ids;
+}
+
+/**
+ * Deletes a former player who has no history (e.g. a misspelled duplicate):
+ * the database row, their photo and their positions entry.
+ *
+ * @return string '' on success, otherwise why not
+ */
+function players_delete(mysqli $con, string $playerId): string {
+    $p = players_find($con, $playerId);
+    if ($p === null || players_special_status($p['player_name']) !== null) {
+        return 'Unknown player.';
+    }
+    if ((int) $p['status'] !== PLAYER_STATUS_FORMER) {
+        return 'Move them off the roster first.';
+    }
+    if (isset(players_with_history($con)[$playerId])) {
+        return $p['player_name'] . ' has stats or attendance, so they can\'t be deleted — they stay as a former player.';
+    }
+    $stmt = mysqli_prepare($con, 'DELETE FROM players WHERE player_id = ? AND status = ' . PLAYER_STATUS_FORMER);
+    mysqli_stmt_bind_param($stmt, 's', $playerId);
+    if (!mysqli_stmt_execute($stmt)) {
+        return 'Couldn\'t delete the player.';
+    }
+    foreach (PLAYER_PHOTO_EXTS as $ext) {
+        @unlink(players_photo_path($playerId, $ext));
+    }
+    $path = players_site_root() . '/data/lineup.json';
+    $data = json_decode((string) @file_get_contents($path), true);
+    if (is_array($data['players'] ?? null)) {
+        $data['players'] = array_values(array_filter($data['players'], static fn($x) => ($x['player_id'] ?? '') !== $playerId));
+        @file_put_contents($path, json_encode($data), LOCK_EX);
+    }
+
+    return '';
+}

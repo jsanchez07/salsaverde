@@ -8,6 +8,7 @@ admin_require_login(true);
  *   action=add          name, positions (csv), gender, photo (file)
  *   action=update       player_id, name, positions, gender, [photo]
  *   action=set_status   player_id, status (1 = roster, 0 = former)
+ *   action=delete       player_id — former players with no stats/attendance only
  *   action=setup_preview / setup_apply   the one-time photo/roster setup
  * Always answers JSON: {success, error?, player?, ...}
  */
@@ -154,6 +155,10 @@ switch ($action) {
         mysqli_stmt_bind_param($stmt, 'is', $status, $id);
         mysqli_stmt_execute($stmt);
         respond(['success' => true, 'player' => player_payload($con, $id)]);
+
+    case 'delete':
+        $err = players_delete($con, (string) ($_POST['player_id'] ?? ''));
+        respond($err === '' ? ['success' => true] : ['success' => false, 'error' => $err]);
 
     case 'setup_preview':
         $plan = players_setup_plan($con);

@@ -1147,3 +1147,8 @@
     border-radius: 6px;
     cursor: pointer;
 }
+
+.admin-page .players-list__actions .players-list__delete {
+    border-color: #b91c1c;
+    color: #b91c1c;
+}

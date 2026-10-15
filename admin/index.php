@@ -1254,7 +1254,10 @@ ini_set('display_errors', 1);
     <script>
     // ---------------- Players tab (see lib/players_lib.php) ----------------
     (function () {
-        const PLAYERS = <?php echo json_encode(array_merge($statPlayerGroups['On the roster'], $statPlayerGroups['Former players'])); ?>;
+        <?php $playersWithHistory = players_with_history($con); ?>
+        // has_history: has stats/assists/attendance — those can't be deleted.
+        const PLAYERS = <?php echo json_encode(array_map(static fn($p) => $p + ['has_history' => isset($playersWithHistory[$p['player_id']])],
+            array_merge($statPlayerGroups['On the roster'], $statPlayerGroups['Former players']))); ?>;
         const POSITIONS = ['GK', 'RB', 'CB', 'LB', 'CDM', 'CM', 'CAM', 'RM', 'LM', 'RW', 'LW', 'ST', 'CF'];
         const SIZE = 500;
         const $ = id => document.getElementById(id);
@@ -1316,6 +1319,28 @@ ini_set('display_errors', 1);
                 if (r.success) location.reload(); else { alertInline(el, r.error); move.disabled = false; }
             });
             actions.append(edit, move);
+            // Only for former players with no history (typos, duplicates).
+            // Two clicks, no pop-up: the first arms it for a few seconds.
+            if (!onRoster && !p.has_history) {
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'players-list__delete';
+                del.textContent = 'Delete';
+                del.title = 'No stats or attendance — safe to delete';
+                let armed = null;
+                del.addEventListener('click', async () => {
+                    if (!armed) {
+                        del.textContent = 'Click again to delete';
+                        armed = setTimeout(() => { armed = null; del.textContent = 'Delete'; }, 4000);
+                        return;
+                    }
+                    clearTimeout(armed);
+                    del.disabled = true;
+                    const r = await post({ action: 'delete', player_id: p.player_id });
+                    if (r.success) location.reload(); else { alertInline(el, r.error); del.disabled = false; }
+                });
+                actions.appendChild(del);
+            }
             el.append(img, info, actions);
             el.dataset.name = p.player_name.toLowerCase();
             return el;
