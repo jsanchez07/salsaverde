@@ -748,3 +748,293 @@
     background: rgba(0, 0, 0, 0.35);
     border-radius: 50%;
 }
+
+/* ---- Tabs (Games / Stats / Players / Lineups) ---- */
+.admin-page .admin-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 0 auto 1.25rem;
+    padding: 0.6rem 0.5rem;
+    background: #fff;
+    border-bottom: 2px solid #dcfce7;
+    overflow-x: auto;
+}
+
+.admin-page .admin-tabs__tab {
+    flex: 0 0 auto;
+    padding: 0.55rem 1.1rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0c630c;
+    background: #f4faf4;
+    border: 1px solid #b7d7b7;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.admin-page .admin-tabs__tab:hover {
+    background: #dcfce7;
+}
+
+.admin-page .admin-tabs__tab--active,
+.admin-page .admin-tabs__tab--active:hover {
+    color: #fff;
+    background: #228B22;
+    border-color: #228B22;
+}
+
+.admin-page .admin-tab-panel[hidden] {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .admin-page .admin-tabs {
+        justify-content: flex-start;
+    }
+
+    .admin-page .admin-tabs__tab {
+        padding: 0.5rem 0.85rem;
+        font-size: 0.92rem;
+    }
+}
+
+.wl-inactive-pos-hint {
+    display: block;
+    margin: 0.25rem 0;
+    color: #b91c1c;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* ---- Players tab (lists, add/edit window, photo cropper, setup banner) ---- */
+.admin-page .players-admin {
+    max-width: 760px;
+    margin: 0 auto 2rem;
+    padding: 0 1rem;
+}
+
+.admin-page .players-admin__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.admin-page .players-admin__add {
+    padding: 0.55rem 1rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    background: #228B22;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.admin-page .players-admin__group {
+    margin: 1.4rem 0 0.5rem;
+    font-size: 1rem;
+    color: #0c630c;
+}
+
+.admin-page .players-admin__filter {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 0.5rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid #b7d7b7;
+    border-radius: 6px;
+}
+
+.admin-page .players-list__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e2ede2;
+}
+
+.admin-page .players-list__item[hidden] {
+    display: none;
+}
+
+.admin-page .players-list__item img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #228B22;
+    flex: 0 0 auto;
+}
+
+.admin-page .players-list--former .players-list__item img {
+    border-color: #b7b7b7;
+    filter: grayscale(35%);
+}
+
+.admin-page .players-list__info {
+    flex: 1 1 140px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.admin-page .players-list__name {
+    font-weight: 700;
+}
+
+.admin-page .players-list__pos {
+    font-size: 0.82rem;
+    color: #666;
+}
+
+.admin-page .players-list__actions {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.admin-page .players-list__actions button {
+    padding: 0.35rem 0.7rem;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    border: 1px solid #228B22;
+    background: #fff;
+    color: #0c630c;
+    cursor: pointer;
+}
+
+.admin-page .players-list__actions .players-list__off {
+    border-color: #b45309;
+    color: #92400e;
+}
+
+.admin-page .players-list__error {
+    flex-basis: 100%;
+    color: #b91c1c;
+    font-size: 0.85rem;
+}
+
+.admin-page .players-setup {
+    margin: 1rem 0;
+    padding: 0.9rem 1rem;
+    background: #fff8e1;
+    border: 1px solid #f3d27a;
+    border-radius: 8px;
+}
+
+.admin-page .players-setup h3 {
+    margin: 0 0 0.3rem;
+}
+
+.admin-page .players-setup__details p {
+    margin: 0.3rem 0;
+    font-size: 0.88rem;
+}
+
+.admin-page .players-setup button {
+    margin-top: 0.5rem;
+    padding: 0.5rem 1rem;
+    font-weight: 700;
+    color: #fff;
+    background: #b45309;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.admin-page .players-setup__log {
+    max-height: 240px;
+    overflow: auto;
+    font-size: 0.78rem;
+    white-space: pre-wrap;
+}
+
+.admin-page .player-modal {
+    max-width: 460px;
+}
+
+.admin-page .player-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.admin-page .player-form label {
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.admin-page .player-form input[type="text"],
+.admin-page .player-form select {
+    padding: 0.45rem 0.6rem;
+    font-size: 1rem;
+}
+
+.admin-page .player-photo__current,
+.admin-page .player-photo__cropper canvas {
+    display: block;
+    width: 220px;
+    max-width: 100%;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    border: 2px solid #228B22;
+}
+
+.admin-page .player-photo__cropper canvas {
+    cursor: grab;
+    touch-action: none;
+}
+
+.admin-page .player-photo__cropper canvas:active {
+    cursor: grabbing;
+}
+
+.admin-page .player-photo__zoom {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.admin-page .player-photo__hint {
+    margin: 0.2rem 0;
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.admin-page .player-photo__pick input {
+    display: none;
+}
+
+.admin-page .player-photo__pick span {
+    display: inline-block;
+    margin-top: 0.3rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px dashed #228B22;
+    border-radius: 6px;
+    color: #0c630c;
+    cursor: pointer;
+}
+
+.admin-page .player-form__error {
+    margin: 0.3rem 0 0;
+    color: #b91c1c;
+    font-weight: 600;
+}
+
+.admin-page #player-form-save {
+    margin-top: 0.6rem;
+    padding: 0.6rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    background: #228B22;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}

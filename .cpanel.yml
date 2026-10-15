@@ -4,9 +4,10 @@
 #
 # - No --delete: files that only exist on the server stay put (dbConfig.php,
 #   notify_config.php, admin_config.php, logs, uploaded photos).
-# - data/ is skipped entirely: the server writes it (schedule, weather, field
-#   status, saved lineups), and the repo's copy of data/lineup.json would
-#   overwrite the live one.
+# - data/ and players/ are skipped entirely: the server writes them (schedule,
+#   weather, field status, saved lineups; player photos uploaded from the
+#   admin page), and the repo's copy of data/lineup.json would overwrite the
+#   live one.
 deployment:
   tasks:
     - export DEPLOYPATH=/home/hjsd2000/public_html/salsaverdefc.com/
@@ -15,7 +16,7 @@ deployment:
     # folder onto the live site folder and the whole site went 403.
     # Server-only config is excluded by name too, so a deploy can never
     # overwrite the live database password or login settings.
-    - /bin/rsync -a --chmod=D755,F644 --exclude='.git' --exclude='.cpanel.yml' --exclude='data/' --exclude='dbConfig.php' --exclude='notify_config.php' --exclude='admin_config.php' ./ $DEPLOYPATH
+    - /bin/rsync -a --chmod=D755,F644 --exclude='.git' --exclude='.cpanel.yml' --exclude='data/' --exclude='players/' --exclude='dbConfig.php' --exclude='notify_config.php' --exclude='admin_config.php' ./ $DEPLOYPATH
     # Old copies from before the lib/ cron/ admin/ reorganization. rsync never
     # deletes, so without this they'd stay live in the main folder — including
     # admin save scripts from before the password existed. Listed by name;
@@ -24,4 +25,5 @@ deployment:
     - cd $DEPLOYPATH && /bin/rm -f cron_check_fields.php cron_refresh_weather.php cron_fetch_schedule.php cron_fetch_standings.php refresh_game_data.php refresh_weather.php
     - cd $DEPLOYPATH && /bin/rm -f admin_login.php admin_logout.php add_game.php add_stats.php delete_game.php delete_stat.php edit_game.php manage_players.php import_schedule_paste.php save_lineup.php save_player_position.php save_weekly_lineup.php save_weekly_rainout.php get_weekly_lineup.php admin.css admin.js
     - cd $DEPLOYPATH && /bin/rm -f styles.css others.css home.css scripts.js statistics.js gallery.js get_lineup.php list_roster_files.php list_gallery_images.php attendance_stats_fragment.php list_weekly_lineup_weeks.php 'ACSA SPRING 2026 Referee Field Guide.pdf' 'ACSA SPRING 2026 Referee Field Guide_Spanish.pdf'
+    - cd $DEPLOYPATH && /bin/rm -f admin/manage_players.php api/list_roster_files.php
     - cd $DEPLOYPATH && /bin/rm -f index_old.php ACSA_field_guide_2024.pdf 'ACSA Spring 2025 Referee Field Guide.pdf' && /bin/rm -rf images_candidates

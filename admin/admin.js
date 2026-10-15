@@ -364,12 +364,6 @@ document.addEventListener('DOMContentLoaded', function() {
         statIdInput.value = generateID();
     });
 
-    // Set player_id before adding playerform submission
-    const addPlayerNameForm = document.getElementById('manage-players');
-    addPlayerNameForm.addEventListener('submit', function(event) {
-        const addPlayerName = document.getElementById('new-player-id');
-        addPlayerName.value = generateID();
-    });
 
     /********************************** POPULATE TOTAL STATS AREA  **********************************/
     // Process the statsData object

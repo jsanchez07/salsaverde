@@ -1,3 +1,13 @@
+/**
+ * A player's photo, by name. playerPhotos (name → URL) comes from
+ * statistics.php, built from the players table (lib/players_lib.php), so
+ * photos follow the player's ID rather than a file named after them.
+ */
+function playerPhotoSrc(playerName) {
+    const photos = (typeof playerPhotos === 'object' && playerPhotos) || {};
+    return photos[playerName] || 'images/player_default.jpg';
+}
+
 /** Chart colors aligned with site greens (nav #228B22, #006400, #004d00) */
 const CHART = {
     forest: '#228B22',
@@ -423,10 +433,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 avatar.className = 'player-stats-row__avatar';
                 avatar.alt = '';
                 avatar.loading = 'lazy';
-                avatar.src = `all_time_roster/${String(player.player_name).replace(/ /g, '_')}.webp`;
+                avatar.src = playerPhotoSrc(player.player_name);
                 avatar.onerror = function() {
                     this.onerror = null;
-                    this.src = 'all_time_roster/Default.jpg';
+                    this.src = 'images/player_default.jpg';
                 };
                 const nameSpan = document.createElement('span');
                 nameSpan.className = 'player-stats-row__name';
@@ -573,7 +583,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function insightCardRosterPhotoSrc(playerName) {
-        return `all_time_roster/${String(playerName).replace(/ /g, '_')}.webp`;
+        return playerPhotoSrc(playerName);
     }
 
     function makeInsightCardPlayerChip(playerName) {
@@ -586,7 +596,7 @@ document.addEventListener('DOMContentLoaded', function() {
         img.src = insightCardRosterPhotoSrc(playerName);
         img.onerror = function() {
             this.onerror = null;
-            this.src = 'all_time_roster/Default.jpg';
+            this.src = 'images/player_default.jpg';
         };
         const strong = document.createElement('strong');
         strong.textContent = playerName;
@@ -820,8 +830,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         modalContent.appendChild(closeBtn);
 
-        const labelImg = label.replace(/ /g, '_');
-        const photoSrc = `all_time_roster/${labelImg}.webp`;
+        const photoSrc = playerPhotoSrc(label);
         const seasonLabel = formatSeasonModalLabel(selectedSeason);
 
         const card = document.createElement('div');
@@ -833,7 +842,7 @@ document.addEventListener('DOMContentLoaded', function() {
         heroImg.src = photoSrc;
         heroImg.alt = '';
         heroImg.onerror = function() {
-            this.src = 'all_time_roster/Default.jpg';
+            this.src = 'images/player_default.jpg';
         };
         hero.appendChild(heroImg);
         const overlay = document.createElement('div');
@@ -1674,8 +1683,8 @@ function updateGraphForSeason(season) {
         .append('xhtml:div')
         .attr('class', 'chem-graph__avatar-wrap')
         .append('img')
-        .attr('src', d => `all_time_roster/${d.id ? d.id.replace(/ /g, '_') : 'Default'}.webp`)
-        .attr('onerror', "this.onerror=null;this.src='all_time_roster/Default.jpg';")
+        .attr('src', d => playerPhotoSrc(d.id))
+        .attr('onerror', "this.onerror=null;this.src='images/player_default.jpg';")
         .attr('alt', d => d.id);
 
     /* Top transparent circle: clicks on <img> inside foreignObject often don’t bubble to the parent <g> */
@@ -1830,7 +1839,7 @@ function updateGraphForSeason(season) {
     }
 
     function rosterPhotoSrc(playerName) {
-        return `all_time_roster/${String(playerName).replace(/ /g, '_')}.webp`;
+        return playerPhotoSrc(playerName);
     }
 
     function setRosterPhoto(img, playerName) {
@@ -1838,7 +1847,7 @@ function updateGraphForSeason(season) {
         img.alt = playerName;
         img.onerror = function() {
             this.onerror = null;
-            this.src = 'all_time_roster/Default.jpg';
+            this.src = 'images/player_default.jpg';
         };
     }
 

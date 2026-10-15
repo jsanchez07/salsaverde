@@ -30,6 +30,29 @@ ini_set('display_errors', 1);
         echo("Failed to connect to the database");
     }
 
+    // Players for the stats dropdowns and the Players tab (lib/players_lib.php).
+    $statPlayerGroups = [
+        'On the roster' => players_load($con, [PLAYER_STATUS_ROSTER]),
+        'Former players' => players_load($con, [PLAYER_STATUS_FORMER]),
+        'Other' => players_load($con, [PLAYER_STATUS_SYSTEM]),
+    ];
+    /** <optgroup>s of players; "Other" (Own Goal) only where it makes sense — scorer, not assister. */
+    function admin_player_options(array $groups, bool $includeOther): string {
+        $html = '';
+        foreach ($groups as $label => $players) {
+            if ($players === [] || ($label === 'Other' && !$includeOther)) {
+                continue;
+            }
+            $html .= '<optgroup label="' . htmlspecialchars($label) . '">';
+            foreach ($players as $p) {
+                $html .= '<option value="' . htmlspecialchars($p['player_id']) . '">' . htmlspecialchars($p['player_name']) . '</option>';
+            }
+            $html .= '</optgroup>';
+        }
+
+        return $html;
+    }
+
     $weeklyLineupWeeks = weekly_lineup_all_weeks();
 
 
@@ -117,6 +140,16 @@ ini_set('display_errors', 1);
                 <p class="admin-hero__tagline">Games, stats & roster</p>
                 <a class="admin-hero__logout" href="admin_logout.php">Sign out</a>
             </div>
+            <!-- Tabs: each admin area in its own panel instead of one long page.
+                 The last-used tab is remembered, so saving a form (which reloads
+                 the page) brings you back to the same tab. -->
+            <nav class="admin-tabs" role="tablist" aria-label="Admin sections">
+                <button type="button" class="admin-tabs__tab" role="tab" data-tab="games">Games</button>
+                <button type="button" class="admin-tabs__tab" role="tab" data-tab="stats">Stats</button>
+                <button type="button" class="admin-tabs__tab" role="tab" data-tab="players">Players</button>
+                <button type="button" class="admin-tabs__tab" role="tab" data-tab="lineups">Lineups</button>
+            </nav>
+            <div class="admin-tab-panel" id="tab-games" role="tabpanel" data-tab="games">
             <div id="add-game-stats-form-header">
                 <h1>Add a Game</h1>
             </div>
@@ -209,6 +242,12 @@ ini_set('display_errors', 1);
             </div>
             
             
+            <div id="admin-schedule-import-trigger">
+                <button type="button" id="schedule-import-open-btn" class="admin-schedule-import__open-link">Import schedule (backup) &rarr;</button>
+                <span class="admin-schedule-import__open-hint">The schedule normally updates on its own overnight — this is only for pasting it in by hand if that ever breaks.</span>
+            </div>
+            </div><!-- /tab-games -->
+            <div class="admin-tab-panel" id="tab-stats" role="tabpanel" data-tab="stats">
             <div id="add-player-stats-form-header">
                 <h1>Add Stats</h1>
             </div>
@@ -235,14 +274,7 @@ ini_set('display_errors', 1);
                         <input type="search" id="player_stat_filter" class="admin-combobox-filter" autocomplete="off" placeholder="Type to filter the list…" aria-label="Filter players by name" title="Narrows the dropdown; pick from the list below">
                         <select id="player_stat" name="player_stat" required>
                             <option value="" selected disabled>Select a player</option>
-                            <?php
-                            // Fetch player names from the database
-                            $statsQuery = "SELECT player_id, player_name FROM players WHERE status ='1' ORDER BY player_name";
-                            $statsResult = mysqli_query($con, $statsQuery);
-                            while ($statsRow = mysqli_fetch_assoc($statsResult)) {
-                                echo "<option value='".$statsRow['player_id']."'>".$statsRow['player_name']."</option>";
-                            }
-                            ?>
+                            <?php echo admin_player_options($statPlayerGroups, true); ?>
                         </select>
                     </div>
                     <div class="add-player-stats-form-fields">
@@ -261,14 +293,7 @@ ini_set('display_errors', 1);
                             <label for="assisted_by">Assisted by: </label>
                             <select id="assisted_by" name="assisted_by">
                                 <option value = "0">None</option>
-                                <?php
-                                // Fetch player names from the database
-                                
-                                $statsResult = mysqli_query($con, $statsQuery);
-                                while ($statsRow = mysqli_fetch_assoc($statsResult)) {
-                                    echo "<option value='".$statsRow['player_id']."'>".$statsRow['player_name']."</option>";
-                                }
-                                ?>
+                                <?php echo admin_player_options($statPlayerGroups, false); ?>
                             </select>
                         </div>
                         <div id="goalkeeper-saves-container" style="display: none;">
@@ -332,118 +357,74 @@ ini_set('display_errors', 1);
         -->
 
         
-        <div id="manage-players">
-            <div id="manage-players-list-header">
-                <h2>Manage Players</h2>
+            </div><!-- /tab-stats -->
+            <div class="admin-tab-panel" id="tab-players" role="tabpanel" data-tab="players">
+        <!-- Players: the roster and former players, from the players table
+             (lib/players_lib.php). Add, edit (name / photo / positions) and move
+             people on and off the roster here; JS below renders the lists. -->
+        <div id="players-admin" class="players-admin">
+            <div id="players-setup" class="players-setup" hidden>
+                <h3>Finish the player setup</h3>
+                <p>Run this once on the live site after deploying: it lines the database up with the photo folders and copies every photo into the new player-photo folder.</p>
+                <div id="players-setup-details" class="players-setup__details"></div>
+                <button type="button" id="players-setup-apply">Finish setup</button>
+                <pre id="players-setup-log" class="players-setup__log" hidden></pre>
             </div>
-            <div id="add-player-form">
-                <form id="manage-players-form" action="manage_players.php" method="post">
-                    <input type="hidden" id="new-player-id" name="new-player-id">
-                    <div class="manage-players-fields">
-                        <label for="new-player_name">Add Player:</label>
-                        <input type="text" name="new-player-name">
-                        <input type="submit" value="Add Player" name="add-player" id="add-player-submit">
+
+            <div class="players-admin__head">
+                <h2>Players</h2>
+                <button type="button" id="player-add-btn" class="players-admin__add">+ Add player</button>
+            </div>
+
+            <h3 class="players-admin__group">On the roster <span id="players-roster-count"></span></h3>
+            <div id="players-roster" class="players-list"></div>
+
+            <h3 class="players-admin__group">Former players <span id="players-former-count"></span></h3>
+            <input type="search" id="players-former-filter" class="players-admin__filter" placeholder="Search former players…" aria-label="Search former players">
+            <div id="players-former" class="players-list players-list--former"></div>
+        </div>
+
+        <!-- Add / edit player window -->
+        <div id="player-modal" class="modal" style="display:none">
+            <div class="modal-content player-modal">
+                <span class="close" id="player-modal-close">&times;</span>
+                <h2 id="player-modal-title">Add player</h2>
+                <form id="player-form" class="player-form">
+                    <input type="hidden" name="player_id" id="player-form-id">
+                    <label for="player-form-name">Name (as it should appear on the site)</label>
+                    <input type="text" id="player-form-name" name="name" maxlength="40" required autocomplete="off">
+
+                    <label>Positions they can play (click in priority order)</label>
+                    <div id="player-form-positions" class="pos-chips"></div>
+
+                    <label for="player-form-gender">Gender (used to balance the random lineup on the roster page)</label>
+                    <select id="player-form-gender" name="gender">
+                        <option value="">—</option>
+                        <option value="F">F</option>
+                        <option value="M">M</option>
+                    </select>
+
+                    <label>Photo</label>
+                    <div class="player-photo">
+                        <img id="player-photo-current" class="player-photo__current" alt="" hidden>
+                        <div id="player-photo-cropper" class="player-photo__cropper" hidden>
+                            <canvas id="player-photo-canvas" width="500" height="500"></canvas>
+                            <label class="player-photo__zoom">Zoom <input type="range" id="player-photo-zoom" min="1" max="3" step="0.01" value="1"></label>
+                            <p class="player-photo__hint">Drag the photo to frame the face. It's saved as a 500×500 square, like everyone else's.</p>
+                        </div>
+                        <label class="player-photo__pick">
+                            <input type="file" id="player-photo-input" accept="image/*">
+                            <span id="player-photo-pick-label">Choose photo…</span>
+                        </label>
                     </div>
-                    <div class="manage-players-fields">
-                        <label for="remove-player">Remove Player:</label>
-                        <select id="remove-player" name="delete-player-id">
-                            <option value="" selected disabled>Select a player</option>
-                            <?php
-                            // Fetch player names from the database
-                            $playersQuery = "SELECT player_id, player_name FROM players WHERE status ='1' ORDER BY player_name";
-                            $playersResult = mysqli_query($con, $playersQuery);
-                            while ($playersRow = mysqli_fetch_assoc($playersResult)) {
-                                echo "<option value='".$playersRow['player_id']."'>".$playersRow['player_name']."</option>";
-                            }
-                            ?>
-                        </select>
-                        <input type="submit" value="Remove Player" name="delete-player" id="delete-player-submit">
-                    </div>
-                    <div class="manage-players-fields">
-                        <label for="resurrect-player">Resurrect Player:</label>
-                        <select id="resurrect-player" name="resurrect-player-id">
-                            <option value="" selected disabled>Select a player</option>
-                            <?php
-                            // Fetch player names from the database
-                            $playersQuery = "SELECT player_id, player_name FROM players WHERE status ='0' ORDER BY player_name";
-                            $playersResult = mysqli_query($con, $playersQuery);
-                            while ($playersRow = mysqli_fetch_assoc($playersResult)) {
-                                echo "<option value='".$playersRow['player_id']."'>".$playersRow['player_name']."</option>";
-                            }
-                            ?>
-                        </select>
-                        <input type="submit" value="Resurrect Player" name="resurrect-player" id="resurrect-player-submit">
-                    </div>
+
+                    <p id="player-form-error" class="player-form__error" hidden></p>
+                    <button type="submit" id="player-form-save">Save</button>
                 </form>
-            
             </div>
         </div>
-            <div id="admin-schedule-import-trigger">
-                <button type="button" id="schedule-import-open-btn" class="admin-schedule-import__open-link">Import schedule (backup) &rarr;</button>
-                <span class="admin-schedule-import__open-hint">The schedule normally updates on its own overnight — this is only for pasting it in by hand if that ever breaks.</span>
-            </div>
-
-            <div id="schedule-import-modal" class="modal" style="<?php echo !empty($_GET['schedule_import']) ? 'display:block;' : 'display:none;'; ?>">
-                <div class="modal-content">
-                    <span class="close" id="schedule-import-close">&times;</span>
-                    <div id="admin-schedule-import" class="admin-schedule-import">
-                        <h2>Import schedule (paste)</h2>
-                        <p class="admin-schedule-import__help">Select the schedule on the ACSA site and copy it as plain text (works straight from the grid view — team names may show up doubled, that's fine), or paste a tabbed table. Paste the <strong>whole season</strong> once — we keep future kickoffs and show the <strong>next</strong> game on the home/stats preview until that time passes. Re-pasting replaces the saved list.</p>
-                        <form action="import_schedule_paste.php" method="post" class="admin-schedule-import__form">
-                            <label for="schedule_paste">Schedule text</label>
-                            <textarea id="schedule_paste" name="schedule_paste" rows="12" cols="80" placeholder="Copy/paste straight from the ACSA schedule page (e.g. Saturday, September 12, 2026 / Thunder Bunnies / Salsa Verde / 2:00 pm / OCSC 4 / Division 4 / Match). Or tabbed rows: Time, Home, Result, Visitor, … with Week N - Saturday, February 14 lines between weeks. Or one line per game: 03/22/2025 10:00 AM Salsa Verde vs Opponent FC"></textarea>
-                            <div class="admin-schedule-import__row">
-                                <label for="our_team">Our team (for table paste — picks the other club as opponent):</label>
-                                <input type="text" id="our_team" name="our_team" value="Salsa Verde" size="32">
-                            </div>
-                            <div class="admin-schedule-import__row">
-                                <label for="schedule_base_year">Season year (optional):</label>
-                                <input type="number" id="schedule_base_year" name="schedule_base_year" min="2000" max="2100" step="1" placeholder="e.g. 2026" size="8">
-                                <span class="admin-schedule-import__hint">Used for <code>Week … February 14</code> lines that have no year.</span>
-                            </div>
-                            <div class="admin-schedule-import__row">
-                                <label for="schedule_first_block_date">First block date (optional):</label>
-                                <input type="date" id="schedule_first_block_date" name="schedule_first_block_date">
-                                <span class="admin-schedule-import__hint">If the first game rows appear <em>above</em> the first <code>Week N - …</code> line, set that Saturday’s date here.</span>
-                            </div>
-                            <div class="admin-schedule-import__row">
-                                <label>
-                                    <input type="checkbox" name="all_lines" value="1" id="all_lines">
-                                    Parse <strong>all</strong> table rows (ignore “line must mention our team” — still uses Home/Visitor + team name above to find the opponent)
-                                </label>
-                            </div>
-                            <button type="submit" class="admin-schedule-import__submit">Parse and save</button>
-                        </form>
-                    <?php
-                    if (!empty($_GET['schedule_import'])) {
-                        $si = $_GET['schedule_import'];
-                        $cnt = isset($_GET['count']) ? (int) $_GET['count'] : 0;
-                        if ($si === 'ok') {
-                            echo '<p class="admin-schedule-flash admin-schedule-flash--ok">Saved <strong>' . $cnt . '</strong> game(s). The next upcoming match on the home page will use this list until that kickoff passes.</p>';
-                        } elseif ($si === 'empty') {
-                            echo '<p class="admin-schedule-flash admin-schedule-flash--err">Paste was empty.</p>';
-                        } elseif ($si === 'no_rows') {
-                            echo '<p class="admin-schedule-flash admin-schedule-flash--err">No games could be parsed. For <strong>table paste</strong>, use tab-separated rows with <strong>Week … Month D</strong> lines. If the first rows are above the first Week line, set <strong>First block date</strong>. Or paste one line per game with a date and <strong>vs Opponent</strong>.</p>';
-                        } elseif ($si === 'write_fail') {
-                            echo '<p class="admin-schedule-flash admin-schedule-flash--err">Could not save the schedule file. Check that the <code>data</code> folder is writable on the server.</p>';
-                        }
-                    }
-                    ?>
-                    </div>
-                </div>
-            </div>
-
-            <script>
-            (function () {
-                const modal   = document.getElementById('schedule-import-modal');
-                const openBtn = document.getElementById('schedule-import-open-btn');
-                const closeEl = document.getElementById('schedule-import-close');
-                openBtn.addEventListener('click', () => { modal.style.display = 'block'; });
-                closeEl.addEventListener('click', () => { modal.style.display = 'none'; });
-                window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
-            })();
-            </script>
-
+            </div><!-- /tab-players -->
+            <div class="admin-tab-panel" id="tab-lineups" role="tabpanel" data-tab="lineups">
         <!----------------------------- Manage Lineup ---------------------------------->
         <div id="manage-lineup-header">
             <h2>Manage Lineup</h2>
@@ -522,7 +503,8 @@ ini_set('display_errors', 1);
                             <button type="button" id="wl-inactive-add-btn">Add</button>
                         </div>
                         <div id="wl-inactive-pos-wrap" class="wl-inactive-pos-wrap" style="display:none">
-                            <span class="wl-inactive-pos-label">Positions they can sub at (click in priority order):</span>
+                            <span class="wl-inactive-pos-label">Positions they can play (click in priority order) — required:</span>
+                            <span id="wl-inactive-pos-hint" class="wl-inactive-pos-hint" hidden>Pick at least one position first.</span>
                             <div id="wl-inactive-pos-chips" class="pos-chips"></div>
                         </div>
                     </div>
@@ -558,6 +540,69 @@ ini_set('display_errors', 1);
                 <a id="wl-view-link" class="wl-view-link" href="#" target="_blank" rel="noopener" style="display:none"></a>
             </div>
         </div>
+
+            </div><!-- /tab-lineups -->
+
+            <div id="schedule-import-modal" class="modal" style="<?php echo !empty($_GET['schedule_import']) ? 'display:block;' : 'display:none;'; ?>">
+                <div class="modal-content">
+                    <span class="close" id="schedule-import-close">&times;</span>
+                    <div id="admin-schedule-import" class="admin-schedule-import">
+                        <h2>Import schedule (paste)</h2>
+                        <p class="admin-schedule-import__help">Select the schedule on the ACSA site and copy it as plain text (works straight from the grid view — team names may show up doubled, that's fine), or paste a tabbed table. Paste the <strong>whole season</strong> once — we keep future kickoffs and show the <strong>next</strong> game on the home/stats preview until that time passes. Re-pasting replaces the saved list.</p>
+                        <form action="import_schedule_paste.php" method="post" class="admin-schedule-import__form">
+                            <label for="schedule_paste">Schedule text</label>
+                            <textarea id="schedule_paste" name="schedule_paste" rows="12" cols="80" placeholder="Copy/paste straight from the ACSA schedule page (e.g. Saturday, September 12, 2026 / Thunder Bunnies / Salsa Verde / 2:00 pm / OCSC 4 / Division 4 / Match). Or tabbed rows: Time, Home, Result, Visitor, … with Week N - Saturday, February 14 lines between weeks. Or one line per game: 03/22/2025 10:00 AM Salsa Verde vs Opponent FC"></textarea>
+                            <div class="admin-schedule-import__row">
+                                <label for="our_team">Our team (for table paste — picks the other club as opponent):</label>
+                                <input type="text" id="our_team" name="our_team" value="Salsa Verde" size="32">
+                            </div>
+                            <div class="admin-schedule-import__row">
+                                <label for="schedule_base_year">Season year (optional):</label>
+                                <input type="number" id="schedule_base_year" name="schedule_base_year" min="2000" max="2100" step="1" placeholder="e.g. 2026" size="8">
+                                <span class="admin-schedule-import__hint">Used for <code>Week … February 14</code> lines that have no year.</span>
+                            </div>
+                            <div class="admin-schedule-import__row">
+                                <label for="schedule_first_block_date">First block date (optional):</label>
+                                <input type="date" id="schedule_first_block_date" name="schedule_first_block_date">
+                                <span class="admin-schedule-import__hint">If the first game rows appear <em>above</em> the first <code>Week N - …</code> line, set that Saturday’s date here.</span>
+                            </div>
+                            <div class="admin-schedule-import__row">
+                                <label>
+                                    <input type="checkbox" name="all_lines" value="1" id="all_lines">
+                                    Parse <strong>all</strong> table rows (ignore “line must mention our team” — still uses Home/Visitor + team name above to find the opponent)
+                                </label>
+                            </div>
+                            <button type="submit" class="admin-schedule-import__submit">Parse and save</button>
+                        </form>
+                    <?php
+                    if (!empty($_GET['schedule_import'])) {
+                        $si = $_GET['schedule_import'];
+                        $cnt = isset($_GET['count']) ? (int) $_GET['count'] : 0;
+                        if ($si === 'ok') {
+                            echo '<p class="admin-schedule-flash admin-schedule-flash--ok">Saved <strong>' . $cnt . '</strong> game(s). The next upcoming match on the home page will use this list until that kickoff passes.</p>';
+                        } elseif ($si === 'empty') {
+                            echo '<p class="admin-schedule-flash admin-schedule-flash--err">Paste was empty.</p>';
+                        } elseif ($si === 'no_rows') {
+                            echo '<p class="admin-schedule-flash admin-schedule-flash--err">No games could be parsed. For <strong>table paste</strong>, use tab-separated rows with <strong>Week … Month D</strong> lines. If the first rows are above the first Week line, set <strong>First block date</strong>. Or paste one line per game with a date and <strong>vs Opponent</strong>.</p>';
+                        } elseif ($si === 'write_fail') {
+                            echo '<p class="admin-schedule-flash admin-schedule-flash--err">Could not save the schedule file. Check that the <code>data</code> folder is writable on the server.</p>';
+                        }
+                    }
+                    ?>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+            (function () {
+                const modal   = document.getElementById('schedule-import-modal');
+                const openBtn = document.getElementById('schedule-import-open-btn');
+                const closeEl = document.getElementById('schedule-import-close');
+                openBtn.addEventListener('click', () => { modal.style.display = 'block'; });
+                closeEl.addEventListener('click', () => { modal.style.display = 'none'; });
+                window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+            })();
+            </script>
 
         <!----------------------------- Modal ------------------------------------------>
         <div id="edit-modal" class="modal" style="display:none">
@@ -810,6 +855,7 @@ ini_set('display_errors', 1);
         const inactiveAddBtn  = document.getElementById('wl-inactive-add-btn');
         const inactivePosWrap  = document.getElementById('wl-inactive-pos-wrap');
         const inactivePosChips = document.getElementById('wl-inactive-pos-chips');
+        const inactivePosHint  = document.getElementById('wl-inactive-pos-hint');
         const rainoutToggle   = document.getElementById('wl-rainout-toggle');
         const rainoutHint     = document.getElementById('wl-rainout-hint');
 
@@ -873,13 +919,11 @@ ini_set('display_errors', 1);
                     removeMark.className = 'wl-chip__remove';
                     removeMark.textContent = '✕';
                     chip.appendChild(removeMark);
-                    appendPositionsBadge(chip, p);
                     chip.title = 'Remove ' + p.player_name + ' from this game';
                     chip.addEventListener('click', () => removeFormerPlayer(p));
                 } else {
                     chip.className = 'wl-chip' + (current.available_player_ids.includes(p.player_id) ? ' wl-chip--active' : '');
                     chip.textContent = p.player_name;
-                    appendPositionsBadge(chip, p);
                     chip.addEventListener('click', () => {
                         const idx = current.available_player_ids.indexOf(p.player_id);
                         if (idx >= 0) {
@@ -1033,6 +1077,7 @@ ini_set('display_errors', 1);
                     const i = inactivePositions.indexOf(pos);
                     if (i >= 0) inactivePositions.splice(i, 1);
                     else          inactivePositions.push(pos);
+                    inactivePosHint.hidden = inactivePositions.length > 0 || inactivePosHint.hidden;
                     renderInactivePosChips();
                 });
                 inactivePosChips.appendChild(btn);
@@ -1143,6 +1188,14 @@ ini_set('display_errors', 1);
             const pid = inactiveSelect.value;
             const idx = (current.inactive_players || []).findIndex(p => p.player_id === pid);
             if (idx === -1) return;
+            // Positions are required: they're what the pick list and the subs
+            // list show next to the name.
+            if (!inactivePositions.length) {
+                inactivePosWrap.style.display = '';
+                inactivePosHint.hidden = false;
+                return;
+            }
+            inactivePosHint.hidden = true;
             const [player] = current.inactive_players.splice(idx, 1);
             player.positions = inactivePositions.slice();
             player.is_former = true;
@@ -1193,6 +1246,281 @@ ini_set('display_errors', 1);
             }
             setTimeout(() => { statusEl.textContent = ''; }, 3500);
         });
+    })();
+    </script>
+    <script>
+    // ---------------- Players tab (see lib/players_lib.php) ----------------
+    (function () {
+        const PLAYERS = <?php echo json_encode(array_merge($statPlayerGroups['On the roster'], $statPlayerGroups['Former players'])); ?>;
+        const POSITIONS = ['GK', 'RB', 'CB', 'LB', 'CDM', 'CM', 'CAM', 'RM', 'LM', 'RW', 'LW', 'ST', 'CF'];
+        const SIZE = 500;
+        const $ = id => document.getElementById(id);
+
+        // Every change reloads the page (the tab is remembered), so the stats
+        // dropdowns and lineups pick it up too.
+        async function post(fields, photoBlob) {
+            const fd = new FormData();
+            Object.entries(fields).forEach(([k, v]) => fd.append(k, v));
+            if (photoBlob) fd.append('photo', photoBlob, 'photo.jpg');
+            const res = await fetch('player_save.php', { method: 'POST', body: fd });
+            return res.json();
+        }
+
+        // ---- lists ----
+        function row(p) {
+            const el = document.createElement('div');
+            el.className = 'players-list__item';
+            const img = document.createElement('img');
+            img.src = '../' + p.photo;
+            img.alt = '';
+            img.loading = 'lazy';
+            const info = document.createElement('div');
+            info.className = 'players-list__info';
+            const name = document.createElement('span');
+            name.className = 'players-list__name';
+            name.textContent = p.player_name;
+            const pos = document.createElement('span');
+            pos.className = 'players-list__pos';
+            pos.textContent = p.positions.length ? p.positions.join(' · ') : 'no positions yet';
+            info.append(name, pos);
+            const actions = document.createElement('div');
+            actions.className = 'players-list__actions';
+            const edit = document.createElement('button');
+            edit.type = 'button';
+            edit.textContent = 'Edit';
+            edit.addEventListener('click', () => openModal(p));
+            const move = document.createElement('button');
+            move.type = 'button';
+            const onRoster = p.status === 1;
+            move.textContent = onRoster ? 'Move off roster' : 'Bring back';
+            move.className = onRoster ? 'players-list__off' : 'players-list__on';
+            move.addEventListener('click', async () => {
+                move.disabled = true;
+                const r = await post({ action: 'set_status', player_id: p.player_id, status: onRoster ? 0 : 1 });
+                if (r.success) location.reload(); else { alertInline(el, r.error); move.disabled = false; }
+            });
+            actions.append(edit, move);
+            el.append(img, info, actions);
+            el.dataset.name = p.player_name.toLowerCase();
+            return el;
+        }
+        function alertInline(el, msg) {
+            let e = el.querySelector('.players-list__error');
+            if (!e) { e = document.createElement('div'); e.className = 'players-list__error'; el.appendChild(e); }
+            e.textContent = msg || 'Something went wrong.';
+        }
+        function renderLists() {
+            const roster = PLAYERS.filter(p => p.status === 1);
+            const former = PLAYERS.filter(p => p.status === 0);
+            $('players-roster').replaceChildren(...roster.map(row));
+            $('players-former').replaceChildren(...former.map(row));
+            $('players-roster-count').textContent = '(' + roster.length + ')';
+            $('players-former-count').textContent = '(' + former.length + ')';
+        }
+        $('players-former-filter').addEventListener('input', function () {
+            const q = this.value.trim().toLowerCase();
+            $('players-former').querySelectorAll('.players-list__item').forEach(el => {
+                el.hidden = q !== '' && !el.dataset.name.includes(q);
+            });
+        });
+
+        // ---- add / edit window ----
+        const modal = $('player-modal');
+        let editing = null;
+        let positions = [];
+        function renderPositions() {
+            const box = $('player-form-positions');
+            box.replaceChildren();
+            POSITIONS.forEach(pos => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                const i = positions.indexOf(pos);
+                b.className = 'pos-chip' + (i >= 0 ? ' pos-chip--active' : '');
+                b.textContent = pos + (i >= 0 ? ' ' + (i + 1) : '');
+                b.addEventListener('click', () => {
+                    const j = positions.indexOf(pos);
+                    if (j >= 0) positions.splice(j, 1); else positions.push(pos);
+                    renderPositions();
+                });
+                box.appendChild(b);
+            });
+        }
+        function showError(msg) {
+            $('player-form-error').textContent = msg;
+            $('player-form-error').hidden = !msg;
+        }
+        function openModal(p) {
+            editing = p || null;
+            $('player-modal-title').textContent = p ? 'Edit ' + p.player_name : 'Add player';
+            $('player-form-id').value = p ? p.player_id : '';
+            $('player-form-name').value = p ? p.player_name : '';
+            $('player-form-gender').value = p ? p.gender : '';
+            positions = p ? p.positions.slice() : [];
+            renderPositions();
+            resetCropper();
+            $('player-photo-current').hidden = !p;
+            if (p) $('player-photo-current').src = '../' + p.photo;
+            $('player-photo-pick-label').textContent = p ? 'Change photo…' : 'Choose photo…';
+            showError('');
+            $('player-form-save').disabled = false;
+            modal.style.display = 'block';
+            $('player-form-name').focus();
+        }
+        $('player-add-btn').addEventListener('click', () => openModal(null));
+        $('player-modal-close').addEventListener('click', () => { modal.style.display = 'none'; });
+        window.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
+
+        // ---- photo cropper: drag to frame, slider to zoom, saved as 500x500 ----
+        const canvas = $('player-photo-canvas');
+        const ctx = canvas.getContext('2d');
+        let img = null, baseScale = 1, zoom = 1, ox = 0, oy = 0;
+        function resetCropper() {
+            img = null;
+            $('player-photo-input').value = '';
+            $('player-photo-cropper').hidden = true;
+            $('player-photo-zoom').value = 1;
+        }
+        function clampAndDraw() {
+            const s = baseScale * zoom;
+            const w = img.width * s, h = img.height * s;
+            ox = Math.min(0, Math.max(SIZE - w, ox));
+            oy = Math.min(0, Math.max(SIZE - h, oy));
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, SIZE, SIZE);
+            ctx.drawImage(img, ox, oy, w, h);
+        }
+        $('player-photo-input').addEventListener('change', function () {
+            const file = this.files && this.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const im = new Image();
+            im.onload = () => {
+                img = im;
+                baseScale = Math.max(SIZE / im.width, SIZE / im.height);
+                zoom = 1;
+                $('player-photo-zoom').value = 1;
+                ox = (SIZE - im.width * baseScale) / 2;
+                oy = (SIZE - im.height * baseScale) / 2;
+                $('player-photo-cropper').hidden = false;
+                $('player-photo-current').hidden = true;
+                clampAndDraw();
+            };
+            im.onerror = () => showError("That file couldn't be opened as an image.");
+            im.src = url;
+        });
+        $('player-photo-zoom').addEventListener('input', function () {
+            if (!img) return;
+            const before = baseScale * zoom;
+            zoom = parseFloat(this.value);
+            const after = baseScale * zoom;
+            // Zoom around the center of the square.
+            ox = SIZE / 2 - (SIZE / 2 - ox) * (after / before);
+            oy = SIZE / 2 - (SIZE / 2 - oy) * (after / before);
+            clampAndDraw();
+        });
+        let drag = null;
+        canvas.addEventListener('pointerdown', e => {
+            if (!img) return;
+            canvas.setPointerCapture(e.pointerId);
+            drag = { x: e.clientX, y: e.clientY };
+        });
+        canvas.addEventListener('pointermove', e => {
+            if (!drag) return;
+            const ratio = SIZE / canvas.getBoundingClientRect().width;
+            ox += (e.clientX - drag.x) * ratio;
+            oy += (e.clientY - drag.y) * ratio;
+            drag = { x: e.clientX, y: e.clientY };
+            clampAndDraw();
+        });
+        ['pointerup', 'pointercancel'].forEach(t => canvas.addEventListener(t, () => { drag = null; }));
+
+        // ---- save ----
+        $('player-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            showError('');
+            if (!positions.length) return showError('Pick at least one position.');
+            if (!editing && !img) return showError('Choose a photo.');
+            $('player-form-save').disabled = true;
+            const blob = img ? await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.92)) : null;
+            try {
+                const r = await post({
+                    action: editing ? 'update' : 'add',
+                    player_id: editing ? editing.player_id : '',
+                    name: $('player-form-name').value,
+                    positions: positions.join(','),
+                    gender: $('player-form-gender').value,
+                }, blob);
+                if (r.success) { location.reload(); return; }
+                showError(r.error || 'Something went wrong.');
+            } catch (err) {
+                showError('Could not reach the server.');
+            }
+            $('player-form-save').disabled = false;
+        });
+
+        // ---- one-time setup banner ----
+        (async function () {
+            try {
+                const r = await post({ action: 'setup_preview' });
+                if (!r.success) return;
+                const plan = r.plan;
+                if (!plan.status_changes.length && !plan.new_players.length && !plan.photos) return;
+                const parts = [];
+                if (plan.status_changes.length) parts.push('<strong>Roster changes:</strong> ' + plan.status_changes.map(escapeHtml).join(', '));
+                if (plan.new_players.length) parts.push('<strong>Add from old photos:</strong> ' + plan.new_players.map(escapeHtml).join(', '));
+                if (plan.photos) parts.push('<strong>Photos to copy:</strong> ' + plan.photos);
+                $('players-setup-details').innerHTML = parts.map(p => '<p>' + p + '</p>').join('');
+                $('players-setup').hidden = false;
+            } catch (e) {}
+        })();
+        let setupDone = false;
+        $('players-setup-apply').addEventListener('click', async function () {
+            if (setupDone) { location.reload(); return; }
+            this.disabled = true;
+            this.textContent = 'Working…';
+            const r = await post({ action: 'setup_apply' });
+            const log = $('players-setup-log');
+            log.hidden = false;
+            log.textContent = r.success ? r.log.join('\n') : (r.error || 'Failed.');
+            setupDone = true;
+            this.textContent = 'Done — reload the page';
+            this.disabled = false;
+        });
+        function escapeHtml(t) {
+            return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        }
+
+        renderLists();
+    })();
+    </script>
+    <script>
+    // Admin tabs. Remembers the last tab (forms reload the page after saving)
+    // and supports links like admin/#lineups.
+    (function () {
+        const tabs = document.querySelectorAll('.admin-tabs__tab');
+        const panels = document.querySelectorAll('.admin-tab-panel');
+        const names = Array.from(tabs, t => t.dataset.tab);
+        function show(name) {
+            if (!names.includes(name)) name = names[0];
+            tabs.forEach(t => {
+                const on = t.dataset.tab === name;
+                t.classList.toggle('admin-tabs__tab--active', on);
+                t.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            panels.forEach(p => { p.hidden = p.dataset.tab !== name; });
+            try { localStorage.setItem('svAdminTab', name); } catch (e) {}
+        }
+        tabs.forEach(t => t.addEventListener('click', () => {
+            show(t.dataset.tab);
+            history.replaceState(null, '', '#' + t.dataset.tab);
+        }));
+        let start = location.hash.slice(1);
+        if (!names.includes(start)) {
+            try { start = localStorage.getItem('svAdminTab') || ''; } catch (e) { start = ''; }
+        }
+        // Coming back from the schedule import lands on the Games tab, where its button lives.
+        if (new URLSearchParams(location.search).has('schedule_import')) start = 'games';
+        show(start);
     })();
     </script>
 </body>

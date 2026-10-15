@@ -129,26 +129,14 @@ $v = max(filemtime(__DIR__ . '/css/styles.css'), filemtime(__DIR__ . '/css/other
         ],
     };
 
-    function getPlayerImage(playerName, rosterFiles) {
-        const norm = playerName.toLowerCase().replace(/\s+/g, '_');
-        const match = rosterFiles.find(f => {
-            if (f.includes('.DS_Store')) return false;
-            const base = f.replace(/^\d+/, '').replace(/\.webp$/i, '').toLowerCase();
-            return base === norm;
-        });
-        return match ? 'roster/' + match : null;
-    }
 
     document.addEventListener('DOMContentLoaded', async function () {
         try {
-            const [lineupRes, filesRes] = await Promise.all([
-                fetch('api/get_lineup.php'),
-                fetch('api/list_roster_files.php'),
-            ]);
-
+            // The roster (with each player's photo) and the memorial entry come
+            // from the players table — see lib/players_lib.php.
+            const lineupRes = await fetch('api/get_lineup.php');
             const lineupData = await lineupRes.json();
-            const rosterFiles = await filesRes.json();
-            const { formation: defaultFormation, players } = lineupData;
+            const { formation: defaultFormation, players, memorial } = lineupData;
 
             const lineupNote = document.getElementById('lineup-note');
             let selectedEl = null;         // pitch player selected first
@@ -186,7 +174,7 @@ $v = max(filemtime(__DIR__ . '/css/styles.css'), filemtime(__DIR__ . '/css/other
                 const removedId = pitchEl.dataset.playerId;
                 const pitchImg  = pitchEl.querySelector('img');
                 const pitchName = pitchEl.querySelector('.pitch__player-name');
-                pitchImg.src  = getPlayerImage(player.player_name, rosterFiles) || 'images/salsa_verde_logo_tiny.webp';
+                pitchImg.src  = player.photo || 'images/salsa_verde_logo_tiny.webp';
                 pitchImg.alt  = player.player_name;
                 pitchName.textContent = player.player_name.split(' ')[0];
                 pitchEl.dataset.playerId = player.player_id;
@@ -280,8 +268,7 @@ $v = max(filemtime(__DIR__ . '/css/styles.css'), filemtime(__DIR__ . '/css/other
 
                     const imgEl = document.createElement('img');
                     if (player) {
-                        const src = getPlayerImage(player.player_name, rosterFiles);
-                        imgEl.src = src || 'images/salsa_verde_logo_tiny.webp';
+                        imgEl.src = player.photo || 'images/salsa_verde_logo_tiny.webp';
                         imgEl.alt = player.player_name;
                     } else {
                         imgEl.src = 'images/salsa_verde_logo_tiny.webp';
@@ -436,25 +423,10 @@ $v = max(filemtime(__DIR__ . '/css/styles.css'), filemtime(__DIR__ . '/css/other
                 renderLineup(formationSelect.value);
             });
 
-            // Squad list — driven by roster PHOTOS so no one with a picture gets left out.
-            // DB data (positions, gender) is merged in where available.
-            const dbByName = {};
-            players.forEach(p => { dbByName[p.player_name.toLowerCase()] = p; });
-
+            // Squad list: everyone on the roster, ordered by first position.
             const posOrder = ['GK', 'RB', 'CB', 'LB', 'CDM', 'CM', 'CAM', 'RM', 'LM', 'RW', 'LW', 'ST', 'CF', ''];
 
-            const squadPlayers = rosterFiles
-                .filter(f => !f.includes('.DS_Store') && f.replace(/\.webp$/i, '').toLowerCase() !== 'marisol')
-                .map(f => {
-                    const rawName = f.replace(/\.webp$/i, '').replace(/_/g, ' ');
-                    const db = dbByName[rawName.toLowerCase()] || null;
-                    return {
-                        player_name: db ? db.player_name : rawName,
-                        player_id:   db ? db.player_id   : '',
-                        position:    db ? db.position : '',
-                        imgFile:     f,
-                    };
-                })
+            const squadPlayers = players.slice()
                 .sort((a, b) => {
                     const firstPos = p => p.position ? p.position.split(',')[0].trim() : '';
                     const ai = posOrder.indexOf(firstPos(a));
@@ -471,7 +443,7 @@ $v = max(filemtime(__DIR__ . '/css/styles.css'), filemtime(__DIR__ . '/css/other
                 item.className = 'roster-list-item';
 
                 const img = document.createElement('img');
-                img.src = 'roster/' + player.imgFile;
+                img.src = player.photo || 'images/salsa_verde_logo_tiny.webp';
                 img.alt = player.player_name;
                 img.className = 'roster-list-item__img';
 
@@ -570,9 +542,8 @@ $v = max(filemtime(__DIR__ . '/css/styles.css'), filemtime(__DIR__ . '/css/other
             // Initial squad on-field sync (first renderLineup ran before items existed)
             updateSquadState();
 
-            // Memorial entry — always shown if her photo exists in the roster folder
-            const marisolFile = rosterFiles.find(f => f.replace(/\.webp$/i, '').toLowerCase() === 'marisol');
-            if (marisolFile) {
+            // Memorial entry (Marisol) — from the players table, shown after the squad.
+            if (memorial) {
                 const divider = document.createElement('div');
                 divider.className = 'roster-list-memorial-divider';
                 listEl.appendChild(divider);
@@ -581,8 +552,8 @@ $v = max(filemtime(__DIR__ . '/css/styles.css'), filemtime(__DIR__ . '/css/other
                 card.className = 'roster-list-item roster-list-item--memorial';
 
                 const mImg = document.createElement('img');
-                mImg.src = 'roster/' + marisolFile;
-                mImg.alt = 'Marisol';
+                mImg.src = memorial.photo;
+                mImg.alt = memorial.player_name;
                 mImg.className = 'roster-list-item__img';
 
                 const mInfo = document.createElement('div');
@@ -590,7 +561,7 @@ $v = max(filemtime(__DIR__ . '/css/styles.css'), filemtime(__DIR__ . '/css/other
 
                 const mName = document.createElement('span');
                 mName.className = 'roster-list-item__name';
-                mName.textContent = 'Marisol';
+                mName.textContent = memorial.player_name;
 
                 const sf = document.createElement('img');
                 sf.src = 'images/sunflower.webp';

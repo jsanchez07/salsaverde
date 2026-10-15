@@ -21,6 +21,7 @@
     require_once __DIR__ . '/lib/lineup_attendance_lib.php';
     require_once __DIR__ . '/lib/lineup_insights_lib.php';
     require_once __DIR__ . '/lib/weather_lib.php';
+    require_once __DIR__ . '/lib/players_lib.php';
     require_once __DIR__ . '/lib/weather_insights_lib.php';
 
     $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
@@ -117,6 +118,8 @@
     <script>
         var gamesData = <?php echo $gamesJson; ?>;
         var statsData = <?php echo $statsJson; ?>;
+        // Player name → photo URL (players table), used by playerPhotoSrc() in statistics.js.
+        var playerPhotos = <?php echo json_encode($con ? players_photo_map_by_name($con) : new stdClass()); ?>;
         //console.log(gamesData);
         //console.log(statsData);
     </script>
