@@ -1,7 +1,7 @@
-/** e.g. "Sat 10/3/26 · 8 AM · vs The Vicious Turtles" — same as the Add Stats game dropdown. */
+/** e.g. "10/3/26 · 8 AM · vs The Vicious Turtles" — same as the Add Stats game dropdown. */
 function gameLabel(game) {
     const d = new Date(String(game.date).replace(' ', 'T'));
-    const day = d.toLocaleDateString('en-US', { weekday: 'short', month: 'numeric', day: 'numeric', year: '2-digit' }).replace(',', '');
+    const day = d.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' });
     const h = d.getHours() % 12 || 12;
     const time = h + (d.getMinutes() ? ':' + String(d.getMinutes()).padStart(2, '0') : '') + (d.getHours() < 12 ? ' AM' : ' PM');
     return `${day} · ${time} · vs ${game.opponent}`;
