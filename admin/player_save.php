@@ -24,6 +24,26 @@ function respond(array $data): void {
     exit;
 }
 
+// Anything unexpected comes back as a readable JSON error instead of a bare
+// 500 (production hides PHP error text, so "Server error (500): no details"
+// was all the admin page could show).
+set_exception_handler(static function (Throwable $e): void {
+    if (!headers_sent()) {
+        http_response_code(200);
+    }
+    echo json_encode(['success' => false, 'error' => 'Server error: ' . $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')']);
+});
+register_shutdown_function(static function (): void {
+    $err = error_get_last();
+    if ($err !== null && in_array($err['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+        if (!headers_sent()) {
+            http_response_code(200);
+            header('Content-Type: application/json');
+        }
+        echo json_encode(['success' => false, 'error' => 'Server error: ' . $err['message'] . ' (' . basename($err['file']) . ':' . $err['line'] . ')']);
+    }
+});
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     respond(['success' => false, 'error' => 'POST only']);
 }
@@ -38,7 +58,9 @@ $action = (string) ($_POST['action'] ?? '');
 /** @return array{0:?string,1:list<string>,2:string,3:string} [error, positions, gender, name] */
 function read_player_fields(): array {
     $name = trim(preg_replace('/\s+/', ' ', (string) ($_POST['name'] ?? '')));
-    if ($name === '' || mb_strlen($name) > 40) {
+    // strlen, not mb_strlen: the mbstring extension isn't on every host
+    // (it wasn't on ours — this crashed the add form with a bare 500).
+    if ($name === '' || strlen($name) > 40) {
         return ['Enter a name (up to 40 characters).', [], '', $name];
     }
     if (players_special_status($name) !== null) {
