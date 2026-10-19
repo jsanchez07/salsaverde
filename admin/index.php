@@ -1281,6 +1281,7 @@ ini_set('display_errors', 1);
             array_merge($statPlayerGroups['On the roster'], $statPlayerGroups['Former players']))); ?>;
         const POSITIONS = ['GK', 'RB', 'CB', 'LB', 'CDM', 'CM', 'CAM', 'RM', 'LM', 'RW', 'LW', 'ST', 'CF'];
         const SIZE = 500;
+        const DEFAULT_PHOTO = <?php echo json_encode(PLAYER_DEFAULT_PHOTO); ?>;
         const $ = id => document.getElementById(id);
 
         // Every change reloads the page (the tab is remembered), so the stats
@@ -1409,9 +1410,11 @@ ini_set('display_errors', 1);
             positions = p ? p.positions.slice() : [];
             renderPositions();
             resetCropper();
-            $('player-photo-current').hidden = !p;
-            if (p) $('player-photo-current').src = '../' + p.photo;
-            $('player-photo-pick-label').textContent = p ? 'Change photo…' : 'Choose photo…';
+            // New players start with the grey default picture; a photo is optional
+            // and can be added any time later with Edit.
+            $('player-photo-current').hidden = false;
+            $('player-photo-current').src = '../' + (p ? p.photo : DEFAULT_PHOTO);
+            $('player-photo-pick-label').textContent = (p && p.photo !== DEFAULT_PHOTO) ? 'Change photo…' : 'Add photo (optional)…';
             showError('');
             $('player-form-save').disabled = false;
             modal.style.display = 'flex';
@@ -1525,7 +1528,6 @@ ini_set('display_errors', 1);
             e.preventDefault();
             showError('');
             if (!positions.length) return showError('Pick at least one position.');
-            if (!editing && !img) return showError('Choose a photo.');
             $('player-form-save').disabled = true;
             const blob = img ? await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.92)) : null;
             try {

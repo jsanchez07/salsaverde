@@ -5,7 +5,7 @@ admin_require_login(true);
 
 /**
  * Players tab actions (POST, multipart so a photo can come along):
- *   action=add          name, positions (csv), gender, photo (file)
+ *   action=add          name, positions (csv), gender, [photo] (file; default picture if none)
  *   action=update       player_id, name, positions, gender, [photo]
  *   action=set_status   player_id, status (1 = roster, 0 = former)
  *   action=delete       player_id — former players with no stats/attendance only
@@ -88,15 +88,16 @@ switch ($action) {
         if (players_name_taken($con, $name)) {
             respond(['success' => false, 'error' => 'There\'s already a player named "' . $name . '". Use a different name (e.g. add an initial).']);
         }
-        $photo = uploaded_photo();
-        if ($photo === null) {
-            respond(['success' => false, 'error' => 'Choose a photo.']);
-        }
         $id = players_new_id($con);
-        // Photo first: if it fails, nothing gets added half-way.
-        $photoErr = players_save_photo($id, $photo);
-        if ($photoErr !== '') {
-            respond(['success' => false, 'error' => $photoErr]);
+        // The photo is optional — without one they get the grey default
+        // picture until one is added with Edit. If one was sent, save it
+        // first: if that fails, nothing gets added half-way.
+        $photo = uploaded_photo();
+        if ($photo !== null) {
+            $photoErr = players_save_photo($id, $photo);
+            if ($photoErr !== '') {
+                respond(['success' => false, 'error' => $photoErr]);
+            }
         }
         $status = PLAYER_STATUS_ROSTER;
         $stmt = mysqli_prepare($con, 'INSERT INTO players (player_id, player_name, status) VALUES (?, ?, ?)');
