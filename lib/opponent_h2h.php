@@ -160,7 +160,7 @@ function format_field_label(?string $field): string {
         case '3':
             return 'EMP';
         default:
-            return $field !== '' ? htmlspecialchars($field) : 'TBD';
+            return $field !== '' ? htmlspecialchars(schedule_field_label($field)) : 'TBD';
     }
 }
 

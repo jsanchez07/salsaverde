@@ -15,6 +15,7 @@
  */
 
 require_once __DIR__ . '/field_status_lib.php';
+require_once __DIR__ . '/schedule_parse_lib.php';
 
 function rainout_notify_topic_url(): ?string {
     $path = dirname(__DIR__) . '/notify_config.php';
@@ -119,7 +120,7 @@ function rainout_notify_check(array $games): string {
         }
 
         $when = date('D M j, g:i A', strtotime($dt));
-        $vs = 'vs ' . ($game['opponent'] ?? '') . ' — ' . $when . ', ' . ($game['field'] ?? '');
+        $vs = 'vs ' . ($game['opponent'] ?? '') . ' — ' . $when . ', ' . schedule_field_label((string) ($game['field'] ?? ''));
         $sent = match ($kind) {
             'Rained out' => rainout_notify_send(
                 'Rained out: ' . $vs,

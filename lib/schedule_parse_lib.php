@@ -6,6 +6,35 @@
  * kickoff + 1.5 hours (see schedule_pick_next_banner_row).
  */
 
+/**
+ * ACSA's venue cell also holds the division ("OCSC 3\n   Division 4"):
+ * keep just the field, with the whitespace collapsed → "OCSC 3".
+ */
+function schedule_clean_field(string $field): string {
+    $field = preg_replace('/\bDivision\s+\S+/i', '', $field);
+
+    return trim(preg_replace('/\s+/', ' ', $field), " \t\n\r\0\x0B,-|");
+}
+
+/** What the site shows for a field: "OCSC 3" → "OCSC Field #3"; anything else as is. */
+function schedule_field_label(string $field): string {
+    $field = schedule_clean_field($field);
+
+    return preg_match('/^OCSC\s*(?:Field\s*)?#?\s*(\d+)$/i', $field, $m) ? 'OCSC Field #' . $m[1] : $field;
+}
+
+/** Cleans every game's field (the saved schedule may predate schedule_clean_field()). */
+function schedule_clean_game_fields(array $games): array {
+    foreach ($games as &$g) {
+        if (isset($g['field'])) {
+            $g['field'] = schedule_clean_field((string) $g['field']);
+        }
+    }
+    unset($g);
+
+    return $games;
+}
+
 function schedule_parsed_json_path(): string {
     return dirname(__DIR__) . '/data/schedule_parsed.json';
 }
@@ -762,7 +791,7 @@ function load_next_from_parsed_schedule(): ?array {
     if (!is_array($j) || empty($j['games']) || !is_array($j['games'])) {
         return null;
     }
-    $games = schedule_apply_manual_rainouts(schedule_apply_dst_time_adjustment($j['games']));
+    $games = schedule_apply_manual_rainouts(schedule_apply_dst_time_adjustment(schedule_clean_game_fields($j['games'])));
     usort($games, static function ($a, $b) {
         return strcmp((string) ($a['datetime'] ?? ''), (string) ($b['datetime'] ?? ''));
     });
@@ -811,7 +840,7 @@ function load_all_from_parsed_schedule(): array {
         return [];
     }
 
-    $games = schedule_apply_manual_rainouts(schedule_apply_dst_time_adjustment($j['games']));
+    $games = schedule_apply_manual_rainouts(schedule_apply_dst_time_adjustment(schedule_clean_game_fields($j['games'])));
     usort($games, static function ($a, $b) {
         return strcmp((string) ($a['datetime'] ?? ''), (string) ($b['datetime'] ?? ''));
     });

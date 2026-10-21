@@ -91,7 +91,7 @@ function parse_acsa_schedule_html(string $html, string $ourTeam): array {
             $games[] = [
                 'datetime' => $dateAttr,
                 'opponent' => $opponent,
-                'field' => $venueNode !== null ? trim($venueNode->textContent) : '',
+                'field' => $venueNode !== null ? schedule_clean_field($venueNode->textContent) : '',
                 'status' => $status,
             ];
         }
