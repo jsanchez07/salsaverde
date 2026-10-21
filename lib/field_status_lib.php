@@ -32,7 +32,7 @@ function field_status_cache_path(): string {
     return dirname(__DIR__) . '/data/field_status.json';
 }
 
-/** @return array{fetched_at:int,read_at:int,text:?string,closed_dates:list<string>,error:string} */
+/** @return array{fetched_at:int,read_at:int,text:?string,closed_dates:list<string>,open_dates:list<string>,error:string} */
 function field_status_load_cache(): array {
     $path = field_status_cache_path();
     $j = is_readable($path) ? json_decode((string) @file_get_contents($path), true) : null;
@@ -43,6 +43,7 @@ function field_status_load_cache(): array {
         'read_at' => (int) ($j['read_at'] ?? 0),
         'text' => isset($j['text']) ? (string) $j['text'] : null,
         'closed_dates' => is_array($j['closed_dates'] ?? null) ? array_values($j['closed_dates']) : [],
+        'open_dates' => is_array($j['open_dates'] ?? null) ? array_values($j['open_dates']) : [],
         'error' => (string) ($j['error'] ?? ''),
     ];
 }
@@ -119,13 +120,36 @@ function field_status_parse_html(string $html): array {
  * @return list<string>
  */
 function field_status_closed_dates(string $text, DateTimeImmutable $now): array {
+    return field_status_dates_where($text, $now, static fn(string $s): bool =>
+        preg_match('/\b(closed|cancel+ed|rained out)\b/i', $s) && !preg_match('/\bnot\s+(closed|cancel)/i', $s));
+}
+
+/**
+ * Dates a status line says are open, e.g. "Fields open 10/17 & 10/18.".
+ * A sentence that also mentions closed/cancelled/pending is skipped, so a
+ * mixed line ("Open 10/17, closed 10/18") never confirms either date as open.
+ *
+ * @return list<string>
+ */
+function field_status_open_dates(string $text, DateTimeImmutable $now): array {
+    return field_status_dates_where($text, $now, static fn(string $s): bool =>
+        preg_match('/\bopen\b/i', $s) && !preg_match('/\b(not\s+open|closed|cancel|rained|pending)/i', $s));
+}
+
+/**
+ * The dates (Y-m-d) mentioned in the sentences $matches accepts.
+ *
+ * @param callable(string):bool $matches
+ * @return list<string>
+ */
+function field_status_dates_where(string $text, DateTimeImmutable $now, callable $matches): array {
     $dates = [];
     foreach (preg_split('/(?<=[.!;])\s+|\n/', $text) as $sentence) {
-        if (!preg_match('/\b(closed|cancel+ed|rained out)\b/i', $sentence) || preg_match('/\bnot\s+(closed|cancel)/i', $sentence)) {
+        if (!$matches($sentence)) {
             continue;
         }
-        if (preg_match_all('#\b(\d{1,2})/(\d{1,2})\b#', $sentence, $matches, PREG_SET_ORDER)) {
-            foreach ($matches as $m) {
+        if (preg_match_all('#\b(\d{1,2})/(\d{1,2})\b#', $sentence, $found, PREG_SET_ORDER)) {
+            foreach ($found as $m) {
                 $d = $now->setDate((int) $now->format('Y'), (int) $m[1], (int) $m[2]);
                 // 12/31 read in early January is last year; 1/2 read in late December is next year.
                 if ($d < $now->modify('-180 days')) {
@@ -178,6 +202,7 @@ function field_status_refresh(array $datetimes): string {
     if ($fresh['text'] !== null) {
         $cache['text'] = $fresh['text'];
         $cache['closed_dates'] = field_status_closed_dates($fresh['text'], $now);
+        $cache['open_dates'] = field_status_open_dates($fresh['text'], $now);
         $cache['read_at'] = time();
     }
     $cache['error'] = $fresh['error'];
@@ -194,17 +219,29 @@ function field_status_refresh(array $datetimes): string {
         : 'checked: ' . field_status_describe($cache);
 }
 
-/** e.g. "\"Fields closed 10/3. Pending 10/4.\" (closed: 10/3)" */
+/** e.g. "\"Fields closed 10/3. Pending 10/4.\" (closed: 10/3)" or "\"Fields open 10/17 & 10/18.\" (open: 10/17, 10/18)" */
 function field_status_describe(array $cache): string {
     if ($cache['text'] === null) {
         return 'unknown';
     }
-    $closed = array_map(static fn($d) => date('n/j', strtotime($d)), $cache['closed_dates']);
+    $md = static fn(array $dates): string => implode(', ', array_map(static fn($d) => date('n/j', strtotime($d)), $dates));
+    $parts = [];
+    if ($cache['closed_dates'] !== []) {
+        $parts[] = 'closed: ' . $md($cache['closed_dates']);
+    }
+    if (($cache['open_dates'] ?? []) !== []) {
+        $parts[] = 'open: ' . $md($cache['open_dates']);
+    }
 
-    return '"' . $cache['text'] . '"' . ($closed !== [] ? ' (closed: ' . implode(', ', $closed) . ')' : ' (no closures)');
+    return '"' . $cache['text'] . '" (' . ($parts !== [] ? implode('; ', $parts) : 'no closures') . ')';
 }
 
 /** True when the Onion Creek status says this game's date is closed and the game is at an OCSC field. */
 function field_status_closes_game(array $cache, string $datetime, string $field): bool {
     return stripos($field, 'OCSC') === 0 && in_array(substr($datetime, 0, 10), $cache['closed_dates'], true);
+}
+
+/** True when the Onion Creek status says this game's date is open and the game is at an OCSC field. */
+function field_status_opens_game(array $cache, string $datetime, string $field): bool {
+    return stripos($field, 'OCSC') === 0 && in_array(substr($datetime, 0, 10), $cache['open_dates'], true);
 }

@@ -3,7 +3,9 @@
 /**
  * Phone notification (via ntfy — https://ntfy.sh) the first time a game
  * starts counting as closed under field_status_closes_game(), and again if
- * the field goes back to OPEN before kickoff. Tapping the notification opens
+ * the field goes back to OPEN before kickoff. Also one the first time the
+ * league's status names the game's date as open ("Fields open 10/17 &
+ * 10/18.") — the all-clear for that weekend. Tapping the notification opens
  * the Ateamo field status page so you can check it yourself.
  *
  * The topic lives in notify_config.php (gitignored — anyone who knows the
@@ -33,7 +35,7 @@ function rainout_notified_path(): string {
     return dirname(__DIR__) . '/data/rainout_notified.json';
 }
 
-/** @return array<string,string> game datetime => 'closed' (what we last told you) */
+/** @return array<string,string> game datetime => 'closed' | 'open' (what we last told you) */
 function rainout_notified_load(): array {
     $path = rainout_notified_path();
     $j = is_readable($path) ? json_decode((string) @file_get_contents($path), true) : null;
@@ -102,32 +104,44 @@ function rainout_notify_check(array $games): string {
             continue;
         }
         $closed = field_status_closes_game($cache, $dt, (string) ($game['field'] ?? ''));
-        $wasClosed = ($notified[$dt] ?? null) === 'closed';
-        if ($closed === $wasClosed) {
+        $open = !$closed && field_status_opens_game($cache, $dt, (string) ($game['field'] ?? ''));
+        $last = $notified[$dt] ?? null;
+        // closed → "Rained out"; was closed, not anymore → "Back ON";
+        // first time the date is listed as open → "Fields open". Each once.
+        if ($closed && $last !== 'closed') {
+            $kind = 'Rained out';
+        } elseif (!$closed && $last === 'closed') {
+            $kind = 'Back ON';
+        } elseif ($open && $last === null) {
+            $kind = 'Fields open';
+        } else {
             continue;
         }
 
         $when = date('D M j, g:i A', strtotime($dt));
         $vs = 'vs ' . ($game['opponent'] ?? '') . ' — ' . $when . ', ' . ($game['field'] ?? '');
-        $sent = $closed
-            ? rainout_notify_send(
+        $sent = match ($kind) {
+            'Rained out' => rainout_notify_send(
                 'Rained out: ' . $vs,
                 'Onion Creek status: "' . $cache['text'] . '" Tap to check the field status page.',
                 ['cloud_with_rain']
-            )
-            : rainout_notify_send(
+            ),
+            'Back ON' => rainout_notify_send(
                 'Back ON: ' . $vs,
                 'Onion Creek no longer lists this date as closed. Status now: "' . $cache['text'] . '" Tap to check.',
                 ['white_check_mark']
-            );
-        $log[] = ($sent ? 'sent ' : 'FAILED to send ') . '"' . ($closed ? 'Rained out' : 'Back ON') . ' ' . $vs . '"'
+            ),
+            default => rainout_notify_send(
+                'Fields open: ' . $vs,
+                'Onion Creek status: "' . $cache['text'] . '" Game is on.',
+                ['white_check_mark', 'soccer']
+            ),
+        };
+        $log[] = ($sent ? 'sent ' : 'FAILED to send ') . '"' . $kind . ' ' . $vs . '"'
             . ($sent ? '' : ' (' . $GLOBALS['rainout_notify_last_error'] . ')');
         if ($sent) {
-            if ($closed) {
-                $notified[$dt] = 'closed';
-            } else {
-                unset($notified[$dt]);
-            }
+            // After "Back ON" it's 'open' too, so no extra "Fields open" follows.
+            $notified[$dt] = $kind === 'Rained out' ? 'closed' : 'open';
             $changed = true;
         }
     }
