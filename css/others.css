@@ -1440,3 +1440,189 @@ body > main {
         font-size: 0.85rem;
     }
 }
+
+/* Gallery "Then and Now": drag-to-compare sliders (js/gallery.js). The
+   "then" photo sits on top, clipped to the left of --pos; "now" shows to the
+   right. --ar is each pair's shape (3 / 2 landscape, 2 / 3 portrait). */
+.then-now-hint {
+    margin: 0.4rem 16px 1.25rem;
+    text-align: center;
+    font-size: 0.95rem;
+    color: #555;
+}
+
+.then-now-hint__icon {
+    display: inline-block;
+    margin-right: 0.25rem;
+    font-weight: 700;
+    color: #228B22;
+}
+
+#then-now-team {
+    display: flex;
+    justify-content: center;
+    margin: 0 16px 40px;
+}
+
+#then-now-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 40px;
+    margin: 0 20px 50px;
+}
+
+.then-now {
+    --pos: 50%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+}
+
+.then-now__name {
+    margin: 0 0 0.5rem;
+    font-size: 1.3rem;
+}
+
+.then-now__frame {
+    position: relative;
+    height: 315px;
+    aspect-ratio: var(--ar);
+    max-width: 100%;
+    overflow: hidden;
+    border-radius: 10px;
+    cursor: ew-resize;
+    user-select: none;
+    -webkit-user-select: none;
+    /* Sideways drags move the slider; up/down still scrolls the page. */
+    touch-action: pan-y;
+}
+
+.then-now--team .then-now__frame {
+    height: 440px;
+}
+
+.then-now__frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+
+.then-now__then {
+    clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+}
+
+.then-now__handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    width: 0;
+    outline: none;
+}
+
+/* The divider line */
+.then-now__handle::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -1.5px;
+    width: 3px;
+    background: #fff;
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.45);
+}
+
+.then-now__grip {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff;
+    color: #228B22;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    transition: transform 0.15s ease;
+}
+
+.then-now--dragging .then-now__grip,
+.then-now__handle:focus-visible .then-now__grip {
+    transform: translate(-50%, -50%) scale(1.12);
+}
+
+.then-now__handle:focus-visible .then-now__grip {
+    box-shadow: 0 0 0 3px #228B22, 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.then-now__label {
+    position: absolute;
+    top: 10px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.then-now__label--then {
+    left: 10px;
+}
+
+.then-now__label--now {
+    right: 10px;
+}
+
+.then-now--then-hidden .then-now__label--then,
+.then-now--now-hidden .then-now__label--now {
+    opacity: 0;
+}
+
+/* The one-time "you can drag this" wiggle glides; normal dragging doesn't. */
+.then-now--nudging .then-now__then {
+    transition: clip-path 0.6s ease-in-out;
+}
+
+.then-now--nudging .then-now__handle {
+    transition: left 0.6s ease-in-out;
+}
+
+@media (max-width: 768px) {
+    #then-now-container {
+        grid-template-columns: 1fr;
+        margin: 0 0 40px;
+    }
+
+    #then-now-team {
+        margin: 0 0 40px;
+    }
+
+    .then-now__frame,
+    .then-now--team .then-now__frame {
+        width: calc(100vw - 32px);
+        height: auto;
+        max-height: 75vh;
+    }
+
+    .then-now__name {
+        font-size: 1.1rem;
+    }
+}

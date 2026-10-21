@@ -94,29 +94,88 @@ document.addEventListener('DOMContentLoaded', function() {
     showSlide(currentSlide);
 });
 
+// Then/now compare sliders: "then" shows left of the divider, "now" right.
+// Drag anywhere on the photo (or the handle), tap/click to jump, or use the
+// arrow keys on the handle. Vertical swipes still scroll the page on phones
+// (touch-action: pan-y in the CSS).
 document.addEventListener('DOMContentLoaded', function() {
-    const switchingImagesContainers = document.querySelectorAll('.switching-images');
+    const sliders = document.querySelectorAll('.then-now');
 
-    switchingImagesContainers.forEach(container => {
-        const images = container.querySelectorAll('img');
-        let currentIndex = 0;
+    sliders.forEach(slider => {
+        const frame = slider.querySelector('.then-now__frame');
+        const handle = slider.querySelector('.then-now__handle');
+        let dragging = false;
 
-        // Function to switch images
-        function switchImages() {
-            // Hide the current image
-            images[currentIndex].classList.remove('active');
-
-            // Calculate the next index
-            currentIndex = (currentIndex + 1) % images.length;
-
-            // Show the next image
-            images[currentIndex].classList.add('active');
+        function setPos(pct) {
+            pct = Math.max(0, Math.min(100, pct));
+            slider.style.setProperty('--pos', pct + '%');
+            handle.setAttribute('aria-valuenow', Math.round(pct));
+            // Fade a label once its side is mostly hidden.
+            slider.classList.toggle('then-now--then-hidden', pct < 15);
+            slider.classList.toggle('then-now--now-hidden', pct > 85);
         }
 
-        // Set the first image as active initially
-        images[currentIndex].classList.add('active');
+        function posFromEvent(e) {
+            const r = frame.getBoundingClientRect();
+            return ((e.clientX - r.left) / r.width) * 100;
+        }
 
-        // Switch images every 3 seconds (3000 milliseconds)
-        setInterval(switchImages, 3000);
+        frame.addEventListener('pointerdown', e => {
+            dragging = true;
+            slider.classList.add('then-now--used', 'then-now--dragging');
+            try { frame.setPointerCapture(e.pointerId); } catch (err) { /* keeps working without capture */ }
+            setPos(posFromEvent(e));
+        });
+        frame.addEventListener('pointermove', e => {
+            if (dragging) setPos(posFromEvent(e));
+        });
+        const stop = () => {
+            dragging = false;
+            slider.classList.remove('then-now--dragging');
+        };
+        frame.addEventListener('pointerup', stop);
+        frame.addEventListener('pointercancel', stop);
+
+        handle.addEventListener('keydown', e => {
+            const now = Number(handle.getAttribute('aria-valuenow'));
+            const moves = { ArrowLeft: now - 5, ArrowRight: now + 5, Home: 0, End: 100 };
+            if (e.key in moves) {
+                e.preventDefault();
+                slider.classList.add('then-now--used');
+                setPos(moves[e.key]);
+            }
+        });
+
+        setPos(50);
     });
+
+    // A one-time wiggle on the first slider when it scrolls into view, so
+    // it's obvious the photos can be dragged. Skipped for reduced motion,
+    // and if someone already touched it.
+    const first = sliders[0];
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (first && !reduceMotion && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => {
+            if (!entries[0].isIntersecting) return;
+            io.disconnect();
+            const steps = [50, 30, 70, 50];
+            let i = 0;
+            first.classList.add('then-now--nudging');
+            const tick = () => {
+                if (first.classList.contains('then-now--used')) {
+                    first.classList.remove('then-now--nudging');
+                    return;
+                }
+                first.style.setProperty('--pos', steps[i] + '%');
+                i++;
+                if (i < steps.length) {
+                    setTimeout(tick, 650);
+                } else {
+                    setTimeout(() => first.classList.remove('then-now--nudging'), 650);
+                }
+            };
+            setTimeout(tick, 400);
+        }, { threshold: 0.6 });
+        io.observe(first);
+    }
 });

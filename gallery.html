@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Salsa Verde Soccer Team Picture Gallery">
     <title>Salsa Verde Picture Gallery</title>
-    <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/others.css">
-    <script src="js/gallery.js"></script>
+    <link rel="stylesheet" href="css/styles.css?v=2">
+    <link rel="stylesheet" href="css/others.css?v=2">
+    <script src="js/gallery.js?v=2"></script>
     <script async src="js/scripts.js" lazy></script>
 </head>
 <body>
@@ -65,55 +65,100 @@
                 <!-- Thumbnails will be dynamically generated here -->
             </div>
             <div class="photo-header">
-                <h1>Salsa Verde Then and Now</h2>
+                <h1>Salsa Verde Then and Now</h1>
             </div>
-            <div id="switching-images-team">
-                <div class="switching-images">
-                    <h2 class="switching-images-name">Salsa Verde</h2>
-                    <img src="images/old_salsa_verde.webp" alt="Switching Image 1" class="switching-image">
-                    <img src="images/team_full_2_3-2.webp" alt="Switching Image 3" class="switching-image">
-                </div>
+            <!-- Then/now compare sliders (js/gallery.js): the "then" photo is
+                 on the left of the divider, "now" on the right. Drag the
+                 handle, or tap/click anywhere on a photo, to move it. -->
+            <p class="then-now-hint"><span class="then-now-hint__icon" aria-hidden="true">&#8596;</span> Drag the slider across each photo to see then and now</p>
+            <div id="then-now-team">
+                <figure class="then-now then-now--team" style="--ar: 3 / 2">
+                    <h2 class="then-now__name">Salsa Verde</h2>
+                    <div class="then-now__frame">
+                        <img class="then-now__now" src="images/team_full_2_3-2.webp" alt="Salsa Verde now" loading="lazy">
+                        <img class="then-now__then" src="images/old_salsa_verde.webp" alt="Salsa Verde then" loading="lazy">
+                        <span class="then-now__label then-now__label--then" aria-hidden="true">Then</span>
+                        <span class="then-now__label then-now__label--now" aria-hidden="true">Now</span>
+                        <div class="then-now__handle" role="slider" tabindex="0" aria-label="Salsa Verde: slide between then and now" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                            <span class="then-now__grip" aria-hidden="true">&#8249;&#8250;</span>
+                        </div>
+                    </div>
+                </figure>
             </div>
 
-            <div id="switching-images-container">
-                
-
-                <div class="switching-images">
-                    <h2 class="switching-images-name">Martin</h2>
-                    <img src="images/Martin_then_bw.webp" alt="Switching Image 1" class="switching-image">
-                    <img src="images/Martin_now_bw.webp" alt="Switching Image 2" class="switching-image">
-                </div>
-
-                <div class="switching-images">
-                    <h2 class="switching-images-name">Santi</h2>
-                    <img src="images/Santi_then.webp" alt="Switching Image 1" class="switching-image">
-                    <img src="images/Santi_now.webp" alt="Switching Image 2" class="switching-image">
-                </div>
-
-                <div class="switching-images">
-                    <h2 class="switching-images-name">Carlos</h2>
-                    <img src="images/Carlos_then_bw.webp" alt="Switching Image 1" class="switching-image">
-                    <img src="images/Carlos_now_bw.webp" alt="Switching Image 2" class="switching-image">
-                </div>
-
-                <div class="switching-images">
-                    <h2 class="switching-images-name">Frank</h2>
-                    <img src="images/Frank_then.webp" alt="Switching Image 1" class="switching-image">
-                    <img src="images/Frank_now.webp" alt="Switching Image 2" class="switching-image">
-                </div>
-
-                <div class="switching-images">
-                    <h2 class="switching-images-name">Collen</h2>
-                    <img src="images/Colleen_then.webp" alt="Switching Image 1" class="switching-image">
-                    <img src="images/Colleen_now.webp" alt="Switching Image 2" class="switching-image">
-                </div>
-
-                <div class="switching-images">
-                    <h2 class="switching-images-name">Jessica</h2>
-                    <img src="images/Jessica_then.webp" alt="Switching Image 1" class="switching-image">
-                    <img src="images/Jessica_now.webp" alt="Switching Image 2" class="switching-image">
-                </div>
-
+            <div id="then-now-container">
+                <figure class="then-now" style="--ar: 3 / 2">
+                    <h2 class="then-now__name">Martin</h2>
+                    <div class="then-now__frame">
+                        <img class="then-now__now" src="images/Martin_now_bw.webp" alt="Martin now" loading="lazy">
+                        <img class="then-now__then" src="images/Martin_then_bw.webp" alt="Martin then" loading="lazy">
+                        <span class="then-now__label then-now__label--then" aria-hidden="true">Then</span>
+                        <span class="then-now__label then-now__label--now" aria-hidden="true">Now</span>
+                        <div class="then-now__handle" role="slider" tabindex="0" aria-label="Martin: slide between then and now" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                            <span class="then-now__grip" aria-hidden="true">&#8249;&#8250;</span>
+                        </div>
+                    </div>
+                </figure>
+                <figure class="then-now" style="--ar: 3 / 2">
+                    <h2 class="then-now__name">Santi</h2>
+                    <div class="then-now__frame">
+                        <img class="then-now__now" src="images/Santi_now.webp" alt="Santi now" loading="lazy">
+                        <img class="then-now__then" src="images/Santi_then.webp" alt="Santi then" loading="lazy">
+                        <span class="then-now__label then-now__label--then" aria-hidden="true">Then</span>
+                        <span class="then-now__label then-now__label--now" aria-hidden="true">Now</span>
+                        <div class="then-now__handle" role="slider" tabindex="0" aria-label="Santi: slide between then and now" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                            <span class="then-now__grip" aria-hidden="true">&#8249;&#8250;</span>
+                        </div>
+                    </div>
+                </figure>
+                <figure class="then-now" style="--ar: 3 / 2">
+                    <h2 class="then-now__name">Carlos</h2>
+                    <div class="then-now__frame">
+                        <img class="then-now__now" src="images/Carlos_now_bw.webp" alt="Carlos now" loading="lazy">
+                        <img class="then-now__then" src="images/Carlos_then_bw.webp" alt="Carlos then" loading="lazy">
+                        <span class="then-now__label then-now__label--then" aria-hidden="true">Then</span>
+                        <span class="then-now__label then-now__label--now" aria-hidden="true">Now</span>
+                        <div class="then-now__handle" role="slider" tabindex="0" aria-label="Carlos: slide between then and now" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                            <span class="then-now__grip" aria-hidden="true">&#8249;&#8250;</span>
+                        </div>
+                    </div>
+                </figure>
+                <figure class="then-now" style="--ar: 2 / 3">
+                    <h2 class="then-now__name">Frank</h2>
+                    <div class="then-now__frame">
+                        <img class="then-now__now" src="images/Frank_now.webp" alt="Frank now" loading="lazy">
+                        <img class="then-now__then" src="images/Frank_then.webp" alt="Frank then" loading="lazy">
+                        <span class="then-now__label then-now__label--then" aria-hidden="true">Then</span>
+                        <span class="then-now__label then-now__label--now" aria-hidden="true">Now</span>
+                        <div class="then-now__handle" role="slider" tabindex="0" aria-label="Frank: slide between then and now" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                            <span class="then-now__grip" aria-hidden="true">&#8249;&#8250;</span>
+                        </div>
+                    </div>
+                </figure>
+                <figure class="then-now" style="--ar: 2 / 3">
+                    <h2 class="then-now__name">Collen</h2>
+                    <div class="then-now__frame">
+                        <img class="then-now__now" src="images/Colleen_now.webp" alt="Collen now" loading="lazy">
+                        <img class="then-now__then" src="images/Colleen_then.webp" alt="Collen then" loading="lazy">
+                        <span class="then-now__label then-now__label--then" aria-hidden="true">Then</span>
+                        <span class="then-now__label then-now__label--now" aria-hidden="true">Now</span>
+                        <div class="then-now__handle" role="slider" tabindex="0" aria-label="Collen: slide between then and now" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                            <span class="then-now__grip" aria-hidden="true">&#8249;&#8250;</span>
+                        </div>
+                    </div>
+                </figure>
+                <figure class="then-now" style="--ar: 2 / 3">
+                    <h2 class="then-now__name">Jessica</h2>
+                    <div class="then-now__frame">
+                        <img class="then-now__now" src="images/Jessica_now.webp" alt="Jessica now" loading="lazy">
+                        <img class="then-now__then" src="images/Jessica_then.webp" alt="Jessica then" loading="lazy">
+                        <span class="then-now__label then-now__label--then" aria-hidden="true">Then</span>
+                        <span class="then-now__label then-now__label--now" aria-hidden="true">Now</span>
+                        <div class="then-now__handle" role="slider" tabindex="0" aria-label="Jessica: slide between then and now" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                            <span class="then-now__grip" aria-hidden="true">&#8249;&#8250;</span>
+                        </div>
+                    </div>
+                </figure>
             </div>
         </section>
     </main>
