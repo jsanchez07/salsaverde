@@ -1202,8 +1202,20 @@ body > main {
     color: #fff;
 }
 
+.field-status-box--open {
+    background: #16a34a;
+    border-color: #15803d;
+}
+
+.field-status-box--open .field-status-box__venue,
+.field-status-box--open .field-status-box__text,
+.field-status-box--open .field-status-box__meta {
+    color: #fff;
+}
+
 /* #contact so it outranks the page's green "#contact a" link color. */
-#contact .field-status-box--closed a {
+#contact .field-status-box--closed a,
+#contact .field-status-box--open a {
     color: #fff;
     font-weight: 700;
     text-decoration: underline;
