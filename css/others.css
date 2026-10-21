@@ -1626,3 +1626,12 @@ body > main {
         font-size: 1.1rem;
     }
 }
+
+/* Resources: "Not updated for this week yet" — the default yellow box; the
+   link gets its own line so it's easy to tap. */
+.field-status-box--pending .field-status-box__meta a {
+    display: block;
+    width: fit-content;
+    margin-top: 0.35rem;
+    font-weight: 700;
+}
