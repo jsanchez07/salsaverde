@@ -957,6 +957,27 @@ body > main {
     border-radius: 999px;
 }
 
+/* League confirmed the game's date open (schedule row + "Up next" card). */
+.fields-open-pill {
+    display: inline-block;
+    align-self: center;
+    margin: 0 0 0.5rem;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #dcfce7;
+    border: 1px solid #16a34a;
+    color: #15803d;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.schedule-game__side .fields-open-pill {
+    align-self: flex-end;
+    margin: 0;
+}
+
 .schedule-game__cal {
     font-size: 1.1rem;
     line-height: 1;

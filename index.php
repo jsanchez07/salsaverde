@@ -104,6 +104,8 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
                     $ts = strtotime((string) $game['datetime']);
                     $isNext = !$isRainedOut && $nextGameTimestamp !== null && $ts === $nextGameTimestamp;
                     $isPast = !$isRainedOut && !$isNext && $ts < time();
+                    $isFieldsOpen = !$isRainedOut && !$isPast
+                        && field_status_opens_game($fieldStatus, (string) $game['datetime'], (string) ($game['field'] ?? ''));
                     $logo = $teamLogos[strtolower((string) $game['opponent'])] ?? null;
                     $icsHref = 'schedule_ics.php?dt=' . urlencode((string) $game['datetime']);
                     $weather = weather_for_game($weatherCache, (string) $game['datetime']);
@@ -135,6 +137,7 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
                     </div>
                     <div class="schedule-game__side">
                         <?php if ($isNext) { ?><span class="schedule-game__badge">NEXT</span><?php } ?>
+                        <?php if ($isFieldsOpen) { ?><span class="fields-open-pill" title="Onion Creek lists this date as open">&#10003; Fields open</span><?php } ?>
                         <?php if (!$isRainedOut) { ?>
                         <a class="schedule-game__cal" href="<?php echo htmlspecialchars($icsHref); ?>" download title="Add this match to your calendar">&#128197;</a>
                         <?php } ?>
