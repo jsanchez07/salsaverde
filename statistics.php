@@ -156,6 +156,17 @@
                 <?php } ?>
             </div>
 
+            <!-- Tabs, like the admin page: one section at a time instead of one
+                 long scroll. The last-used tab is remembered, and links like
+                 statistics.php#attendance open that tab. -->
+            <nav class="stats-tabs" role="tablist" aria-label="Statistics sections">
+                <button type="button" class="stats-tabs__tab" role="tab" data-tab="games">Games</button>
+                <button type="button" class="stats-tabs__tab" role="tab" data-tab="players">Players</button>
+                <button type="button" class="stats-tabs__tab" role="tab" data-tab="chemistry">Chemistry</button>
+                <button type="button" class="stats-tabs__tab" role="tab" data-tab="attendance">Attendance</button>
+            </nav>
+
+            <div class="stats-tab-panel" id="tab-games" role="tabpanel" data-tab="games">
             <div id="games-filter-container"  class="list-filter">
                 <label for="games-filter">Game Results by Season:</label>
                 <select id="games-filter">
@@ -246,6 +257,9 @@
                 </div>
             </div>
             <?php echo render_weather_patterns_html(compute_weather_patterns($gamesData)); ?>
+            </div><!-- /tab-games -->
+
+            <div class="stats-tab-panel" id="tab-players" role="tabpanel" data-tab="players">
             <div id="season-filter-container"  class="list-filter">
                 <label for="season-filter">Player Stats by Season:</label>
                 <select id="season-filter">
@@ -295,6 +309,10 @@
                         <canvas id="player-yellow-cards-chart"></canvas>
                 </div>
             </div>
+            </div><!-- /all-stats-filter-container -->
+            </div><!-- /tab-players -->
+
+            <div class="stats-tab-panel" id="tab-chemistry" role="tabpanel" data-tab="chemistry">
             <div id="best-connection-card" class="insight-card insight-card--chemistry">
                 <h2 class="insight-card__title">Team connections</h2>
                 <h3 class="insight-card__subtitle" id="busiest-pair-subtitle">Busiest pair</h3>
@@ -311,7 +329,9 @@
         </div>
         <div id="graph-container"></div>
             <script src="https://d3js.org/d3.v6.min.js"></script>
-        </div>
+            </div><!-- /tab-chemistry -->
+
+            <div class="stats-tab-panel" id="tab-attendance" role="tabpanel" data-tab="attendance">
         <div id="attendance-filter-container" class="list-filter">
             <label for="attendance-season-filter">Attendance Stats</label>
             <select id="attendance-season-filter">
@@ -351,7 +371,59 @@
             });
         })();
         </script>
+            </div><!-- /tab-attendance -->
         </section>
+        <script>
+        // Stats tabs. Remembers the last tab and supports links like statistics.php#attendance.
+        (function () {
+            var tabs = document.querySelectorAll('.stats-tabs__tab');
+            var panels = document.querySelectorAll('.stats-tab-panel');
+            var names = Array.prototype.map.call(tabs, function (t) { return t.dataset.tab; });
+            var chemistryDrawn = false;
+            function show(name) {
+                if (names.indexOf(name) === -1) { name = names[0]; }
+                tabs.forEach(function (t) {
+                    var on = t.dataset.tab === name;
+                    t.classList.toggle('stats-tabs__tab--active', on);
+                    t.setAttribute('aria-selected', on ? 'true' : 'false');
+                });
+                panels.forEach(function (p) { p.hidden = p.dataset.tab !== name; });
+                try { localStorage.setItem('svStatsTab', name); } catch (e) {}
+                // The chemistry graph sizes itself to its box, which has no
+                // width while its tab is hidden — redraw it the first time
+                // the tab is opened (re-picking the season does exactly that).
+                if (name === 'chemistry' && !chemistryDrawn) {
+                    chemistryDrawn = true;
+                    var f = document.getElementById('chemistry-filter');
+                    if (f && f.options.length) { f.dispatchEvent(new Event('change')); }
+                }
+            }
+            tabs.forEach(function (t) {
+                t.addEventListener('click', function () {
+                    show(t.dataset.tab);
+                    history.replaceState(null, '', '#' + t.dataset.tab);
+                    // Switching from further down: scroll so the new tab starts right under the tab bar.
+                    var bar = document.querySelector('.stats-tabs');
+                    var panel = document.getElementById('tab-' + t.dataset.tab);
+                    if (bar && panel) {
+                        var under = bar.getBoundingClientRect().bottom;
+                        var top = panel.getBoundingClientRect().top;
+                        if (top < under) { window.scrollBy(0, top - under); }
+                    }
+                });
+            });
+            var start = location.hash.slice(1);
+            if (names.indexOf(start) === -1) {
+                try { start = localStorage.getItem('svStatsTab') || ''; } catch (e) { start = ''; }
+            }
+            // statistics.js builds the charts on DOMContentLoaded; show the tab after that.
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function () { show(start); });
+            } else {
+                show(start);
+            }
+        })();
+        </script>
         <div id="chemistryModal" class="modal">
             <div class="modal-content">
                 <span class="close">&times;</span>

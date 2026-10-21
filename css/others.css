@@ -1367,3 +1367,76 @@ body > main {
     font-weight: 700;
     color: #0c630c;
 }
+
+/* Statistics page tabs (Games / Players / Chemistry / Attendance) — same
+   look as the admin page's tabs. Sticky, so you can switch from anywhere;
+   below 1024px they sit under the fixed 65px top bar. */
+.stats-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 1.5rem auto 0;
+    padding: 0.6rem 0.5rem;
+    background: #fff;
+    border-bottom: 2px solid #dcfce7;
+    overflow-x: auto;
+}
+
+.stats-tabs__tab {
+    flex: 0 0 auto;
+    padding: 0.55rem 1.1rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0c630c;
+    background: #f4faf4;
+    border: 1px solid #b7d7b7;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.stats-tabs__tab:hover {
+    background: #dcfce7;
+}
+
+.stats-tabs__tab--active,
+.stats-tabs__tab--active:hover {
+    color: #fff;
+    background: #228B22;
+    border-color: #228B22;
+}
+
+.stats-tab-panel[hidden] {
+    display: none;
+}
+
+/* The section filters had 100px above them to separate the old long page;
+   at the top of a tab that's just a gap. */
+#statistics .stats-tab-panel > .list-filter:first-child {
+    margin-top: 1.5rem;
+}
+
+/* Same for the chemistry filter, under the Team connections card. */
+#statistics #tab-chemistry #chemistry-filter-container {
+    margin-top: 2rem;
+}
+
+@media (max-width: 1024px) {
+    .stats-tabs {
+        top: 65px;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-tabs {
+        gap: 0.3rem;
+        padding: 0.5rem 0.4rem;
+    }
+
+    .stats-tabs__tab {
+        padding: 0.45rem 0.7rem;
+        font-size: 0.85rem;
+    }
+}
