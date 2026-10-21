@@ -257,6 +257,11 @@ body > main {
     color: #444;
 }
 
+/* "In weather like this" record under the head-to-head (stats page). */
+.insight-card__body + .insight-card__weather {
+    margin: 0.5rem 0 0;
+}
+
 /* A phrase that shouldn't be split across lines ("Record (W-D-L): 0-1-0."). */
 .insight-card__nw {
     white-space: nowrap;

@@ -220,8 +220,10 @@ function render_next_match_insight_html(?array $h2h, string $footerHtml = '', bo
     // On a rainout, also show the rain that led up to it — the kickoff
     // forecast alone ("19% rain") doesn't explain why the fields are closed.
     $similar = $h2h['similar_weather'] ?? null;
+    // Shown after the head-to-head record (stats page only — see $compact).
+    $similarHtml = '';
     if (!$closed && !$compact && $similar !== null) {
-        $weatherHtml .= '<p class="insight-card__meta insight-card__weather"><span class="insight-card__nw">In weather like this</span> '
+        $similarHtml = '<p class="insight-card__meta insight-card__weather"><span class="insight-card__nw">In weather like this</span> '
             . '<span class="insight-card__nw">(' . $similar['lo'] . '–' . $similar['hi'] . '°' . ($similar['sky'] !== null ? ', ' . $similar['sky'] : '') . ')</span> '
             . '<span class="insight-card__nw">we\'re <strong>' . $similar['w'] . '-' . $similar['d'] . '-' . $similar['l'] . '</strong></span></p>';
     }
@@ -237,6 +239,7 @@ function render_next_match_insight_html(?array $h2h, string $footerHtml = '', bo
         . $metaHtml
         . $weatherHtml
         . $h2hBody
+        . $similarHtml
         . $footerHtml
         . '</div>';
 }
