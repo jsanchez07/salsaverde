@@ -137,7 +137,7 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
                     </div>
                     <div class="schedule-game__side">
                         <?php if ($isNext) { ?><span class="schedule-game__badge">NEXT</span><?php } ?>
-                        <?php if ($isFieldsOpen) { ?><span class="fields-open-pill" title="Onion Creek lists this date as open">&#10003; Fields open</span><?php } ?>
+                        <?php if ($isFieldsOpen) { ?><span class="fields-open-pill" title="Onion Creek lists this date as open">Fields open</span><?php } ?>
                         <?php if (!$isRainedOut) { ?>
                         <a class="schedule-game__cal" href="<?php echo htmlspecialchars($icsHref); ?>" download title="Add this match to your calendar">&#128197;</a>
                         <?php } ?>

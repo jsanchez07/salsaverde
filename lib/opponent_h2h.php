@@ -208,7 +208,7 @@ function render_next_match_insight_html(?array $h2h, string $footerHtml = ''): s
         : '';
     // League confirmed this date open: a small green pill under "Up next".
     $openHtml = !$closed && field_status_opens_game(field_status_load_cache(), (string) $next['date'], (string) ($next['field'] ?? ''))
-        ? '<span class="fields-open-pill" title="Onion Creek lists this date as open">&#10003; Fields open</span>'
+        ? '<span class="fields-open-pill" title="Onion Creek lists this date as open">Fields open</span>'
         : '';
     $titleHtml = '<h2 class="insight-card__title">Up next</h2>' . $openHtml;
     $metaText = $when . ' · ' . htmlspecialchars(strip_tags($field));
