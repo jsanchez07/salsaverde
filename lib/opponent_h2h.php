@@ -173,7 +173,7 @@ function render_next_match_insight_html(?array $h2h, string $footerHtml = '', bo
     }
     $next = $h2h['next'];
     $dt = strtotime($next['date']);
-    $when = $dt ? date('l, M j, Y \a\t g:i A', $dt) : htmlspecialchars($next['date']);
+    $when = $dt ? date('M j, Y \a\t g:i A', $dt) : htmlspecialchars($next['date']);
     $opp = htmlspecialchars($next['opponent']);
     $field = format_field_label($next['field'] ?? '');
 
