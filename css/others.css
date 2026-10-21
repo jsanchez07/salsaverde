@@ -257,6 +257,11 @@ body > main {
     color: #444;
 }
 
+/* A phrase that shouldn't be split across lines ("Record (W-D-L): 0-1-0."). */
+.insight-card__nw {
+    white-space: nowrap;
+}
+
 .insight-card__hint {
     margin: 0 0 0.5rem;
     font-size: 0.88rem;

@@ -166,7 +166,8 @@ function format_field_label(?string $field): string {
 
 /** HTML block for home / stats pages; empty string if no upcoming game */
 /** $footerHtml: extra line at the bottom of the card (the homepage's "Full statistics" link). */
-function render_next_match_insight_html(?array $h2h, string $footerHtml = ''): string {
+/** $compact: the homepage's card over the hero photo — leaves out the "in weather like this" record so it stays small. */
+function render_next_match_insight_html(?array $h2h, string $footerHtml = '', bool $compact = false): string {
     if ($h2h === null) {
         return '';
     }
@@ -187,10 +188,12 @@ function render_next_match_insight_html(?array $h2h, string $footerHtml = ''): s
         $ga = (int) $h2h['goals_against'];
         $diff = $gf - $ga;
         $diffStr = ($diff > 0 ? '+' : '') . $diff;
-        $h2hBody = '<p class="insight-card__body">Prior meetings: <strong>' . $played . '</strong>. '
-            . 'Record (W-D-L): <strong>' . $w . '-' . $d . '-' . $l . '</strong>. '
-            . 'Goals <strong>' . $gf . '</strong>–<strong>' . $ga . '</strong> '
-            . '(diff <strong>' . htmlspecialchars($diffStr) . '</strong>).</p>';
+        // Each phrase is kept on one line (insight-card__nw), so on a phone it
+        // wraps between phrases instead of splitting "0-1-0" across lines.
+        $h2hBody = '<p class="insight-card__body"><span class="insight-card__nw">Prior meetings: <strong>' . $played . '</strong>.</span> '
+            . '<span class="insight-card__nw">Record (W-D-L): <strong>' . $w . '-' . $d . '-' . $l . '</strong>.</span> '
+            . '<span class="insight-card__nw">Goals <strong>' . $gf . '</strong>–<strong>' . $ga . '</strong> '
+            . '(diff <strong>' . htmlspecialchars($diffStr) . '</strong>).</span></p>';
     }
 
     $weather = weather_for_game(weather_load_cache(), (string) $next['date']);
@@ -211,16 +214,16 @@ function render_next_match_insight_html(?array $h2h, string $footerHtml = ''): s
         ? '<span class="fields-open-pill" title="Onion Creek lists this date as open">Fields open</span>'
         : '';
     $titleHtml = '<h2 class="insight-card__title">Up next</h2>' . $openHtml;
-    $metaText = $when . ' · ' . htmlspecialchars(strip_tags($field));
+    $metaText = $when . ' · <span class="insight-card__nw">' . htmlspecialchars(strip_tags($field)) . '</span>';
     $metaHtml = '<p class="insight-card__meta">'
         . ($closed ? '<span class="insight-card__struck">' . $metaText . '</span>' : $metaText) . '</p>';
     // On a rainout, also show the rain that led up to it — the kickoff
     // forecast alone ("19% rain") doesn't explain why the fields are closed.
     $similar = $h2h['similar_weather'] ?? null;
-    if (!$closed && $similar !== null) {
-        $weatherHtml .= '<p class="insight-card__meta insight-card__weather">In weather like this ('
-            . $similar['lo'] . '–' . $similar['hi'] . '°' . ($similar['sky'] !== null ? ', ' . $similar['sky'] : '') . ') we\'re '
-            . $similar['w'] . '-' . $similar['d'] . '-' . $similar['l'] . '</p>';
+    if (!$closed && !$compact && $similar !== null) {
+        $weatherHtml .= '<p class="insight-card__meta insight-card__weather"><span class="insight-card__nw">In weather like this</span> '
+            . '<span class="insight-card__nw">(' . $similar['lo'] . '–' . $similar['hi'] . '°' . ($similar['sky'] !== null ? ', ' . $similar['sky'] : '') . ')</span> '
+            . '<span class="insight-card__nw">we\'re <strong>' . $similar['w'] . '-' . $similar['d'] . '-' . $similar['l'] . '</strong></span></p>';
     }
     $rainBefore = $closed ? weather_rain_before_summary($weather) : '';
     if ($rainBefore !== '') {

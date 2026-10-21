@@ -81,7 +81,7 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
             <?php if ($nextMatchH2h !== null) { ?>
             <div class="home-opponent-overlay" aria-label="Next match preview">
                 <div class="match-insights match-insights--home">
-                    <?php echo render_next_match_insight_html($nextMatchH2h, '<p class="insight-card__footer"><a href="statistics.php">Full statistics &rarr;</a></p>'); ?>
+                    <?php echo render_next_match_insight_html($nextMatchH2h, '<p class="insight-card__footer"><a href="statistics.php">Full statistics &rarr;</a></p>', true); ?>
                 </div>
             </div>
             <?php } ?>
