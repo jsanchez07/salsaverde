@@ -82,7 +82,6 @@ $saturdayList = static fn(array $dates): string => implode(' & ', array_map(stat
                         <div class="field-status-box__text">Not updated for this week yet</div>
                         <div class="field-status-box__meta">
                             The league hasn't posted the field status for <?php echo htmlspecialchars(date('l, M j', strtotime($nextOcscGame))); ?> yet.
-                            We check every 10 minutes on Fridays and Saturdays.
                             <a href="<?php echo htmlspecialchars(FIELD_STATUS_PAGE_URL); ?>" target="_blank" rel="noopener">Check the league's page &rarr;</a>
                         </div>
                     </div>
