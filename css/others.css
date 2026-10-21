@@ -1487,9 +1487,11 @@ body > main {
 
 .then-now__frame {
     position: relative;
-    height: 315px;
+    /* Sized by width so the box always keeps the photo's shape: a fixed
+       height plus max-width squeezed narrow columns into a taller box, and
+       object-fit: cover then cut the sides off (Santi, far left, vanished). */
+    width: min(100%, calc(315px * var(--ar)));
     aspect-ratio: var(--ar);
-    max-width: 100%;
     overflow: hidden;
     border-radius: 10px;
     cursor: ew-resize;
@@ -1499,8 +1501,12 @@ body > main {
     touch-action: pan-y;
 }
 
+.then-now--team {
+    width: 100%;
+}
+
 .then-now--team .then-now__frame {
-    height: 440px;
+    width: min(100%, calc(440px * var(--ar)));
 }
 
 .then-now__frame img {
@@ -1617,9 +1623,7 @@ body > main {
 
     .then-now__frame,
     .then-now--team .then-now__frame {
-        width: calc(100vw - 32px);
-        height: auto;
-        max-height: 75vh;
+        width: min(100vw - 32px, calc(75vh * var(--ar)));
     }
 
     .then-now__name {
