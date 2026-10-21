@@ -50,6 +50,24 @@ function weekly_lineup_positions_html(array $positions): string {
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Salsa Verde weekly game lineup">
     <title>Salsa Verde Weekly Lineup</title>
+<?php
+// Link previews (iMessage, WhatsApp, GroupMe…): the logo plus which game this
+// lineup is for. og:image must be a full URL, so it's built from the host.
+$shareBase = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'salsaverdefc.com') . '/';
+$shareDesc = $week !== null
+    ? 'vs ' . $week['opponent'] . ' — ' . date('D M j, g:i A', strtotime($week['datetime'])) . ($week['field'] !== '' ? ', ' . $week['field'] : '')
+    : 'Salsa Verde weekly game lineup';
+?>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Salsa Verde FC">
+    <meta property="og:title" content="Salsa Verde Weekly Lineup">
+    <meta property="og:description" content="<?php echo htmlspecialchars($shareDesc); ?>">
+    <meta property="og:image" content="<?php echo htmlspecialchars($shareBase); ?>images/share_card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
     <link rel="stylesheet" href="css/styles.css?v=<?php echo filemtime(__DIR__ . '/css/styles.css'); ?>">
     <link rel="stylesheet" href="css/others.css?v=<?php echo filemtime(__DIR__ . '/css/others.css'); ?>">
     <script src="js/scripts.js?v=<?php echo filemtime(__DIR__ . '/js/scripts.js'); ?>"></script>
