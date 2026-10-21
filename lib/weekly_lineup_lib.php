@@ -111,7 +111,8 @@ function weekly_lineup_all_weeks(): array {
             'week_key' => $key,
             'datetime' => (string) $game['datetime'],
             'opponent' => (string) ($game['opponent'] ?? ''),
-            'field'    => (string) ($game['field'] ?? ''),
+            // "OCSC Field #3", not "OCSC 3 Division 4" — same label as the Up next card.
+            'field'    => schedule_field_label((string) ($game['field'] ?? '')),
             'rained_out'        => ($game['status'] ?? null) === 'rained_out',
             'rained_out_manual' => !empty($game['rained_out_manual']),
         ];
