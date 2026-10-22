@@ -3,6 +3,7 @@ require_once __DIR__ . '/schedule_override.php';
 require_once __DIR__ . '/schedule_parse_lib.php';
 require_once __DIR__ . '/weather_lib.php';
 require_once __DIR__ . '/field_status_lib.php';
+require_once __DIR__ . '/games_lib.php';
 
 /**
  * Head-to-head from DB: games vs $opponent strictly before $beforeDatetime.
@@ -125,7 +126,8 @@ function compute_similar_weather_record(mysqli $con, string $nextDate): ?array {
     $sky = weather_sky_group($forecast['code']);
 
     $played = [];
-    $result = mysqli_query($con, 'SELECT date, result FROM games');
+    // Forfeits are skipped: the weather had nothing to do with them.
+    $result = mysqli_query($con, 'SELECT date, result FROM games WHERE ' . (games_has_forfeit_column($con) ? 'forfeit = 0' : '1'));
     while ($result && $row = mysqli_fetch_assoc($result)) {
         $w = weather_for_game($cache, (string) $row['date']);
         if ($w !== null && $w['temp_f'] !== null && abs((int) round($w['temp_f']) - $temp) <= 5) {

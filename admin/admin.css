@@ -111,6 +111,21 @@
     margin-top: 0;
 }
 
+/* "Forfeit" checkbox: box and text on one line. */
+.admin-page .forfeit-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+}
+
+.admin-page .forfeit-check input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: #228b22;
+}
+
 .admin-page #add-game input[type="date"],
 .admin-page #add-game input[type="text"],
 .admin-page #add-game select {

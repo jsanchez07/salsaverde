@@ -251,7 +251,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 row.id =  `game-${game.id || game.game_id}`;
                 // Two-digit year ("9/26/26") so the table fits on a phone.
                 row.insertCell(0).textContent = new Date(game.date).toLocaleDateString(undefined, { year: '2-digit', month: 'numeric', day: 'numeric' });
-                row.insertCell(1).textContent = formatResult(game.result);
+                row.insertCell(1).textContent = formatResult(game.result) + (String(game.forfeit) === '1' ? ' (forfeit)' : '');
                 // One "3–4" column instead of separate our/their columns keeps the table phone-width.
                 const scoreCell = row.insertCell(2);
                 scoreCell.textContent = `${game.our_score}–${game.their_score}`;
@@ -702,7 +702,7 @@ document.addEventListener('DOMContentLoaded', function() {
         header.appendChild(titleEl);
         const subEl = document.createElement('p');
         subEl.className = 'sv-modal-card__subtitle';
-        subEl.textContent = `vs ${game.opponent} · ${game.our_score}–${game.their_score} (${formatResult(game.result)})`;
+        subEl.textContent = `vs ${game.opponent} · ${game.our_score}–${game.their_score} (${formatResult(game.result)}${String(game.forfeit) === '1' ? ' by forfeit' : ''})`;
         header.appendChild(subEl);
         if (game.weather) {
             const weatherEl = document.createElement('p');

@@ -6,6 +6,7 @@ error_reporting(E_ALL);
 ini_set('display_errors', 'on');
 
 require __DIR__ . '/../dbConfig.php';
+require_once __DIR__ . '/../lib/games_lib.php';
 
 $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
 if (!$con) {
@@ -35,8 +36,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $result = '1';
     }
 
+    $forfeit = !empty($_POST['forfeit']) ? 1 : 0;
+    if ($forfeit && !games_has_forfeit_column($con)) {
+        die('Forfeits need a one-time database update first: run migrations/003_games_forfeit.sql in phpMyAdmin, then save the game again.');
+    }
+    $forfeitSet = games_has_forfeit_column($con) ? ", forfeit=$forfeit" : '';
+
     // Update data in the database
-    $sql = "UPDATE games SET date='$datetime', result='$result', our_score='$our_score', their_score='$their_score', field='$field', opponent='$opponent' WHERE game_id='$game_id'";
+    $sql = "UPDATE games SET date='$datetime', result='$result', our_score='$our_score', their_score='$their_score', field='$field', opponent='$opponent'$forfeitSet WHERE game_id='$game_id'";
 
     if (mysqli_query($con, $sql)) {
         // Redirect back to the admin page after successful update

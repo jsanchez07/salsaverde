@@ -142,6 +142,7 @@ document.addEventListener('DOMContentLoaded', function() {
             result: gameResult,
             our_score: gameOurScore,
             their_score: gameTheirScore,
+            forfeit: String(game.forfeit) === '1',
             opponent: gameOpponent,
             season: getSeason(gameDate)
         };
@@ -172,7 +173,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 c0.textContent = formatDate(gamesStats[gameID].date);
                 const c1 = row.insertCell(1);
                 c1.dataset.label = labelFor[1];
-                c1.textContent = formatResult(gamesStats[gameID].result);
+                c1.textContent = formatResult(gamesStats[gameID].result) + (gamesStats[gameID].forfeit ? ' (forfeit)' : '');
                 const c2 = row.insertCell(2);
                 c2.dataset.label = labelFor[2];
                 c2.textContent = gamesStats[gameID].our_score;
@@ -194,6 +195,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 editButton.setAttribute('data-their-score', gamesStats[gameID].their_score);
                 editButton.setAttribute('data-field', gamesStats[gameID].field);
                 editButton.setAttribute('data-opponent', gamesStats[gameID].opponent);
+                editButton.setAttribute('data-forfeit', gamesStats[gameID].forfeit ? '1' : '0');
                 actionCell.appendChild(editButton);
             }
         }
@@ -240,6 +242,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('edit_their_score').value = gameTheirScore;
                 document.getElementById('edit_field').value = gameField;
                 document.getElementById('edit_opponent_input').value = gameOpponent;
+                document.getElementById('edit_forfeit').checked = this.getAttribute('data-forfeit') === '1';
                     
                 modal.style.display = 'block';
             });

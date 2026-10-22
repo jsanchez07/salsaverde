@@ -11,6 +11,7 @@
  */
 
 require_once __DIR__ . '/weekly_lineup_lib.php';
+require_once __DIR__ . '/games_lib.php';
 
 /**
  * Same season buckets statistics.js uses for its filters: spring = Jan-Jun,
@@ -102,12 +103,19 @@ function lineup_attendance_available_seasons(mysqli $con): array {
 }
 
 /**
+ * Played games only: a forfeit's result says nothing about who was on the
+ * field, so it's left out of every "how did we do when…" comparison
+ * (attendance impact, squad size). Attendance itself still counts.
+ *
  * @return array<string,array{our_score:int,their_score:int,result:string}>
  */
 function lineup_attendance_games_by_week_key(mysqli $con): array {
-    $result = mysqli_query($con, 'SELECT date, our_score, their_score, result FROM games');
+    $result = mysqli_query($con, 'SELECT date, our_score, their_score, result, ' . games_forfeit_select($con) . ' FROM games');
     $byWeekKey = [];
     while ($row = mysqli_fetch_assoc($result)) {
+        if ((string) $row['forfeit'] === '1') {
+            continue;
+        }
         $weekKey = weekly_lineup_week_key((string) $row['date']);
         if ($weekKey === null) {
             continue;

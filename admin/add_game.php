@@ -7,6 +7,7 @@ admin_require_login();
     //echo "the errors are turned on <br />";
     
     require __DIR__ . '/../dbConfig.php';
+    require_once __DIR__ . '/../lib/games_lib.php';
   
     $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
     if(!$con){
@@ -36,9 +37,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $result = '1';
     }
   
+    // Forfeit: enter the league's score (e.g. 2-0) and tick the box.
+    $forfeit = !empty($_POST['forfeit']) ? 1 : 0;
+    if ($forfeit && !games_has_forfeit_column($con)) {
+        die('Forfeits need a one-time database update first: run migrations/003_games_forfeit.sql in phpMyAdmin, then add the game again.');
+    }
+    $forfeitCol = games_has_forfeit_column($con) ? ', forfeit' : '';
+    $forfeitVal = games_has_forfeit_column($con) ? ", $forfeit" : '';
+
     // Insert data into the database
-    $sql = "INSERT INTO games (game_id, date, result, our_score, their_score, field, opponent) 
-            VALUES ('$game_id', '$datetime', '$result', '$our_score', '$their_score', '$field', '$opponent')";
+    $sql = "INSERT INTO games (game_id, date, result, our_score, their_score, field, opponent$forfeitCol) 
+            VALUES ('$game_id', '$datetime', '$result', '$our_score', '$their_score', '$field', '$opponent'$forfeitVal)";
 
     if (mysqli_query($con, $sql)) {
         header("Location: index.php");

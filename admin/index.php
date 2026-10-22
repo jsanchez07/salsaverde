@@ -24,6 +24,7 @@ ini_set('display_errors', 1);
     
     require __DIR__ . '/../dbConfig.php';
     require_once __DIR__ . '/../lib/weekly_lineup_lib.php';
+    require_once __DIR__ . '/../lib/games_lib.php';
 
     $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
     if(!$con){
@@ -56,7 +57,7 @@ ini_set('display_errors', 1);
     $weeklyLineupWeeks = weekly_lineup_all_weeks();
 
 
-    $gamesQuery = "SELECT game_id, date, result, our_score, their_score, field, opponent from games ORDER BY date DESC";
+    $gamesQuery = "SELECT game_id, date, result, our_score, their_score, " . games_forfeit_select($con) . ", field, opponent from games ORDER BY date DESC";
     $gamesResult = mysqli_query($con, $gamesQuery);
     $numGames = mysqli_num_rows($gamesResult);
 
@@ -175,6 +176,8 @@ ini_set('display_errors', 1);
 
                     <label for="their_score">Their Score:</label>
                     <input type="text" id="their_score" name="their_score" required>
+
+                    <label class="forfeit-check"><input type="checkbox" id="forfeit" name="forfeit" value="1"> Forfeit &mdash; enter the league's score (e.g. 2&ndash;0), no goals/assists</label>
 
                     <label for="field">Field:</label>
                     <select id="field" name="field">
@@ -660,6 +663,10 @@ ini_set('display_errors', 1);
                     <div class = "edit-modal-fields">
                         <label for="edit_their_score">Their Score:</label>
                         <input type="text" id="edit_their_score" name="their_score" required>
+                    </div>
+
+                    <div class = "edit-modal-fields">
+                        <label class="forfeit-check"><input type="checkbox" id="edit_forfeit" name="forfeit" value="1"> Forfeit</label>
                     </div>
 
                     <div class = "edit-modal-fields">

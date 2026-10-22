@@ -23,6 +23,7 @@
     require_once __DIR__ . '/lib/weather_lib.php';
     require_once __DIR__ . '/lib/players_lib.php';
     require_once __DIR__ . '/lib/weather_insights_lib.php';
+    require_once __DIR__ . '/lib/games_lib.php';
 
     $con = mysqli_connect($localhost, $DBusername, $DBpassword, $database);
     $nextMatchH2h = null;
@@ -42,7 +43,7 @@
     }
 
     //games Query
-    $gamesQuery = "SELECT game_id, date, result, our_score, their_score, field, opponent from games ORDER BY date DESC";
+    $gamesQuery = "SELECT game_id, date, result, our_score, their_score, " . games_forfeit_select($con) . ", field, opponent from games ORDER BY date DESC";
     $gamesResult = mysqli_query($con, $gamesQuery);
     $numGames = mysqli_num_rows($gamesResult);
 
@@ -256,7 +257,7 @@
                     <canvas id="game-stats-line-chart" style="min-height: 400px; min-width: 300px;"></canvas>
                 </div>
             </div>
-            <?php echo render_weather_patterns_html(compute_weather_patterns($gamesData)); ?>
+            <?php echo render_weather_patterns_html(compute_weather_patterns(array_filter($gamesData, static fn($g) => (string) $g['forfeit'] !== '1'))); ?>
             </div><!-- /tab-games -->
 
             <div class="stats-tab-panel" id="tab-players" role="tabpanel" data-tab="players">
