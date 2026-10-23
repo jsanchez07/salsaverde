@@ -23,7 +23,7 @@ if ($dtParam !== null) {
 
 $events = [];
 foreach ($games as $game) {
-    if (($game['status'] ?? null) === 'rained_out') {
+    if (($game['status'] ?? null) === 'rained_out' || !empty($game['forfeit'])) {
         continue;
     }
     $kickoff = schedule_kickoff_chicago_from_string((string) ($game['datetime'] ?? ''));

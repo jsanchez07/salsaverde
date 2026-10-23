@@ -1639,3 +1639,42 @@ body > main {
     margin-top: 0.35rem;
     font-weight: 700;
 }
+
+/* Opponent forfeited (admin weekly lineup): the rainout layout in green,
+   so it reads as "no game" but good news. */
+.schedule-game--forfeit {
+    background: #f0fdf4;
+    border-color: #86efac;
+}
+
+.schedule-game--forfeit .schedule-game__date {
+    background: #16a34a;
+}
+
+.schedule-game__forfeit {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #fff;
+    background: #16a34a;
+    padding: 3px 9px;
+    border-radius: 6px;
+}
+
+.insight-card--forfeit .insight-card__rained-out span {
+    background: #16a34a;
+}
+
+/* The note is the point of the card, so it isn't faded like the rest. */
+.insight-card--rained-out.insight-card--forfeit > .insight-card__forfeit-note {
+    opacity: 1;
+    font-weight: 600;
+    color: #14532d;
+}
+
+.insight-card--forfeit .insight-card__struck {
+    text-decoration-color: #16a34a;
+}

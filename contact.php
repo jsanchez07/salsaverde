@@ -23,7 +23,7 @@ $fieldStatusChecked = (new DateTimeImmutable('@' . $fieldStatus['read_at']))->se
 $nextOcscGame = null;
 foreach (load_all_from_parsed_schedule() as $g) {
     $d = substr((string) ($g['datetime'] ?? ''), 0, 10);
-    if ($d >= $today && stripos((string) ($g['field'] ?? ''), 'OCSC') === 0 && ($g['status'] ?? null) !== 'rained_out') {
+    if ($d >= $today && stripos((string) ($g['field'] ?? ''), 'OCSC') === 0 && ($g['status'] ?? null) !== 'rained_out' && empty($g['forfeit'])) {
         $nextOcscGame = $d;
         break;
     }

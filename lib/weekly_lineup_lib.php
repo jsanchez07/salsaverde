@@ -86,7 +86,7 @@ function weekly_lineup_file_path(string $weekKey): string {
 }
 
 /**
- * @return list<array{week_key:string,datetime:string,opponent:string,field:string,rained_out:bool,rained_out_manual:bool}>
+ * @return list<array{week_key:string,datetime:string,opponent:string,field:string,rained_out:bool,rained_out_manual:bool,forfeit:bool}>
  */
 function weekly_lineup_all_weeks(): array {
     $path = schedule_parsed_json_path();
@@ -99,7 +99,7 @@ function weekly_lineup_all_weeks(): array {
         return [];
     }
 
-    $games = schedule_apply_manual_rainouts(schedule_apply_dst_time_adjustment($j['games']));
+    $games = schedule_apply_manual_forfeits(schedule_apply_manual_rainouts(schedule_apply_dst_time_adjustment($j['games'])));
 
     $weeks = [];
     foreach ($games as $game) {
@@ -115,6 +115,7 @@ function weekly_lineup_all_weeks(): array {
             'field'    => schedule_field_label((string) ($game['field'] ?? '')),
             'rained_out'        => ($game['status'] ?? null) === 'rained_out',
             'rained_out_manual' => !empty($game['rained_out_manual']),
+            'forfeit'           => !empty($game['forfeit']),
         ];
     }
 

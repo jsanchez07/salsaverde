@@ -654,9 +654,11 @@ function schedule_pick_next_banner_row(array $rows, callable $getDateStr): ?arra
         if ($kick === null) {
             continue;
         }
-        if (schedule_row_is_rained_out($row, $kick->format('Y-m-d H:i:s'))) {
+        // Forfeits too: "Forfeit win — no game" stays up for the whole game day.
+        $forfeit = !empty($row['forfeit']);
+        if ($forfeit || schedule_row_is_rained_out($row, $kick->format('Y-m-d H:i:s'))) {
             if (schedule_now_chicago() < $kick->modify('tomorrow')) {
-                return $row + ['rained_out' => true];
+                return $forfeit ? $row : $row + ['rained_out' => true];
             }
             continue;
         }
@@ -750,6 +752,65 @@ function save_manual_rainout(string $datetime, bool $rainedOut): bool {
     return @file_put_contents($path, json_encode(['datetimes' => $datetimes], JSON_PRETTY_PRINT)) !== false;
 }
 
+function schedule_forfeits_json_path(): string {
+    return dirname(__DIR__) . '/data/forfeited_games.json';
+}
+
+/**
+ * Games the other team forfeited, marked from the admin page ahead of time
+ * so nobody shows up. Keyed by the same (DST-adjusted) datetime as manual
+ * rainouts. The result itself (the league's 2-0) is entered like any game,
+ * with the Forfeit box ticked.
+ *
+ * @return array<string,true>
+ */
+function load_manual_forfeits(): array {
+    $path = schedule_forfeits_json_path();
+    $j = is_readable($path) ? json_decode((string) @file_get_contents($path), true) : null;
+    if (!is_array($j) || !isset($j['datetimes']) || !is_array($j['datetimes'])) {
+        return [];
+    }
+
+    return array_fill_keys(array_map('strval', $j['datetimes']), true);
+}
+
+function save_manual_forfeit(string $datetime, bool $forfeit): bool {
+    $set = load_manual_forfeits();
+    if ($forfeit) {
+        $set[$datetime] = true;
+    } else {
+        unset($set[$datetime]);
+    }
+    $datetimes = array_keys($set);
+    sort($datetimes);
+
+    $path = schedule_forfeits_json_path();
+    if (!is_dir(dirname($path))) {
+        @mkdir(dirname($path), 0755, true);
+    }
+
+    return @file_put_contents($path, json_encode(['datetimes' => $datetimes], JSON_PRETTY_PRINT)) !== false;
+}
+
+/**
+ * Sets 'forfeit' => true on games marked forfeited. Like manual rainouts,
+ * must run after schedule_apply_dst_time_adjustment().
+ *
+ * @param list<array<string,mixed>> $games
+ * @return list<array<string,mixed>>
+ */
+function schedule_apply_manual_forfeits(array $games): array {
+    $manual = load_manual_forfeits();
+    foreach ($games as &$g) {
+        if (isset($manual[(string) ($g['datetime'] ?? '')])) {
+            $g['forfeit'] = true;
+        }
+    }
+    unset($g);
+
+    return $games;
+}
+
 /**
  * Marks manually rained-out games with the same status ACSA's own scrape
  * uses, so everything already checking status === 'rained_out' (homepage,
@@ -791,7 +852,7 @@ function load_next_from_parsed_schedule(): ?array {
     if (!is_array($j) || empty($j['games']) || !is_array($j['games'])) {
         return null;
     }
-    $games = schedule_apply_manual_rainouts(schedule_apply_dst_time_adjustment(schedule_clean_game_fields($j['games'])));
+    $games = schedule_apply_manual_forfeits(schedule_apply_manual_rainouts(schedule_apply_dst_time_adjustment(schedule_clean_game_fields($j['games']))));
     usort($games, static function ($a, $b) {
         return strcmp((string) ($a['datetime'] ?? ''), (string) ($b['datetime'] ?? ''));
     });
@@ -814,6 +875,7 @@ function load_next_from_parsed_schedule(): ?array {
         'field' => isset($picked['field']) ? (string) $picked['field'] : '',
         'source' => 'paste',
         'rained_out' => !empty($picked['rained_out']),
+        'forfeit' => !empty($picked['forfeit']),
     ];
 }
 
@@ -840,7 +902,7 @@ function load_all_from_parsed_schedule(): array {
         return [];
     }
 
-    $games = schedule_apply_manual_rainouts(schedule_apply_dst_time_adjustment(schedule_clean_game_fields($j['games'])));
+    $games = schedule_apply_manual_forfeits(schedule_apply_manual_rainouts(schedule_apply_dst_time_adjustment(schedule_clean_game_fields($j['games']))));
     usort($games, static function ($a, $b) {
         return strcmp((string) ($a['datetime'] ?? ''), (string) ($b['datetime'] ?? ''));
     });

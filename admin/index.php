@@ -498,7 +498,7 @@ ini_set('display_errors', 1);
                     <select id="wl-week-select">
                         <option value="">— select a game —</option>
                         <?php foreach ($weeklyLineupWeeks as $w) { ?>
-                        <option value="<?php echo htmlspecialchars($w['week_key']); ?>"><?php echo htmlspecialchars(date('M j', strtotime($w['datetime'])) . ' vs ' . $w['opponent'] . ($w['rained_out'] ? ' (rained out)' : '')); ?></option>
+                        <option value="<?php echo htmlspecialchars($w['week_key']); ?>"><?php echo htmlspecialchars(date('M j', strtotime($w['datetime'])) . ' vs ' . $w['opponent'] . ($w['rained_out'] ? ' (rained out)' : '') . ($w['forfeit'] ? ' (forfeit)' : '')); ?></option>
                         <?php } ?>
                     </select>
                 </div>
@@ -517,6 +517,10 @@ ini_set('display_errors', 1);
                 <div class="wl-rainout">
                     <label><input type="checkbox" id="wl-rainout-toggle"> Rained out</label>
                     <span id="wl-rainout-hint" class="wl-empty-hint">Hides the lineup on the shareable page and leaves this week out of attendance stats. Saves right away.</span>
+                </div>
+                <div class="wl-rainout">
+                    <label><input type="checkbox" id="wl-forfeit-toggle"> Opponent forfeited</label>
+                    <span class="wl-empty-hint">Shows "Forfeit win — no game" on the homepage, schedule and shareable page, and leaves this week out of attendance stats. Saves right away. Enter the league's score (e.g. 2&ndash;0) under Games with Forfeit ticked.</span>
                 </div>
                 <div class="wl-availability">
                     <h3 class="wl-subheading">Available this week</h3>
@@ -889,6 +893,7 @@ ini_set('display_errors', 1);
         const inactivePosHint  = document.getElementById('wl-inactive-pos-hint');
         const rainoutToggle   = document.getElementById('wl-rainout-toggle');
         const rainoutHint     = document.getElementById('wl-rainout-hint');
+        const forfeitToggle   = document.getElementById('wl-forfeit-toggle');
 
         const POSITIONS = ['GK', 'RB', 'CB', 'LB', 'CDM', 'CM', 'CAM', 'RM', 'LM', 'RW', 'LW', 'ST', 'CF'];
         const RANK = ['①','②','③','④','⑤'];
@@ -1163,6 +1168,7 @@ ini_set('display_errors', 1);
             formationSelect.value = current.formation;
             adminBody.style.display = '';
             renderRainout();
+            forfeitToggle.checked = !!current.forfeit;
             renderAll();
             updateViewLink();
         });
@@ -1201,6 +1207,31 @@ ini_set('display_errors', 1);
                 statusEl.className   = 'manage-lineup-status manage-lineup-status--err';
             }
             renderRainout();
+            setTimeout(() => { statusEl.textContent = ''; }, 3500);
+        });
+
+        forfeitToggle.addEventListener('change', async function () {
+            if (!current) return;
+            const want = this.checked;
+            const option = weekSelect.querySelector('option[value="' + CSS.escape(current.week_key) + '"]');
+            statusEl.className = 'manage-lineup-status';
+            try {
+                const res = await fetch('save_weekly_forfeit.php', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ week_key: current.week_key, forfeit: want }),
+                });
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error || 'unknown');
+                current.forfeit = want;
+                if (option) option.textContent = option.textContent.replace(/ \(forfeit\)$/, '') + (want ? ' (forfeit)' : '');
+                statusEl.textContent = want ? 'Marked as a forfeit.' : 'Forfeit cleared.';
+                statusEl.className   = 'manage-lineup-status manage-lineup-status--ok';
+            } catch (e) {
+                this.checked = !want;
+                statusEl.textContent = 'Error: ' + e.message;
+                statusEl.className   = 'manage-lineup-status manage-lineup-status--err';
+            }
             setTimeout(() => { statusEl.textContent = ''; }, 3500);
         });
 

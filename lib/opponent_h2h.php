@@ -203,6 +203,10 @@ function render_next_match_insight_html(?array $h2h, string $footerHtml = '', bo
     $weatherHtml = $weatherText === '' ? '' : '<p class="insight-card__meta insight-card__weather">'
         . (empty($weather['final']) ? 'Forecast: ' : '') . htmlspecialchars($weatherText) . '</p>';
 
+    if (!empty($next['forfeit'])) {
+        return render_forfeit_insight_html($next, $when, $field, $footerHtml);
+    }
+
     $closed = !empty($next['rained_out'])
         || field_status_closes_game(field_status_load_cache(), (string) $next['date'], (string) ($next['field'] ?? ''));
     // Rained out: a purple "Rained out" strip across the top in place of the
@@ -242,6 +246,24 @@ function render_next_match_insight_html(?array $h2h, string $footerHtml = '', bo
         . $weatherHtml
         . $h2hBody
         . $similarHtml
+        . $footerHtml
+        . '</div>';
+}
+
+/**
+ * "Up next" for a game the other team forfeited: a green "Forfeit win" strip
+ * in place of the title (same layout as a rainout), the date struck through,
+ * and one line saying there's no game, so nobody heads out.
+ */
+function render_forfeit_insight_html(array $next, string $when, string $field, string $footerHtml): string {
+    $opp = htmlspecialchars(trim((string) $next['opponent']));
+
+    return '<div class="insight-card insight-card--next insight-card--rained-out insight-card--forfeit" role="region" aria-label="Upcoming opponent">'
+        . '<div class="insight-card__rained-out" aria-label="Forfeit win, no game"><span>Forfeit win</span></div>'
+        . '<h2 class="insight-card__title">Up next</h2>'
+        . '<p class="insight-card__opponent">vs <strong>' . $opp . '</strong></p>'
+        . '<p class="insight-card__meta"><span class="insight-card__struck">' . $when . ' · <span class="insight-card__nw">' . htmlspecialchars(strip_tags($field)) . '</span></span></p>'
+        . '<p class="insight-card__body insight-card__forfeit-note">' . $opp . ' forfeited. No game this week, no need to come out.</p>'
         . $footerHtml
         . '</div>';
 }

@@ -101,7 +101,7 @@ function rainout_notify_check(array $games): string {
 
     foreach ($games as $game) {
         $dt = (string) ($game['datetime'] ?? '');
-        if ($dt === '' || substr($dt, 0, 10) < $today || ($game['status'] ?? null) === 'rained_out') {
+        if ($dt === '' || substr($dt, 0, 10) < $today || ($game['status'] ?? null) === 'rained_out' || !empty($game['forfeit'])) {
             continue;
         }
         $closed = field_status_closes_game($cache, $dt, (string) ($game['field'] ?? ''));

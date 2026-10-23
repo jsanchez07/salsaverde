@@ -59,9 +59,10 @@ function lineup_attendance_week_condition(string $season, string $column = 'week
         $conditions[] = "$column BETWEEN '$start' AND '$end'";
     }
 
+    // Forfeited weeks too: nobody was supposed to show up.
     $rainedOut = [];
     foreach (weekly_lineup_all_weeks() as $w) {
-        if ($w['rained_out'] && preg_match('/^\d{8}_\d{4}$/', $w['week_key'])) {
+        if (($w['rained_out'] || $w['forfeit']) && preg_match('/^\d{8}_\d{4}$/', $w['week_key'])) {
             $rainedOut[] = "'" . $w['week_key'] . "'";
         }
     }

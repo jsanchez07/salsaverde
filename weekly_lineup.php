@@ -55,7 +55,7 @@ function weekly_lineup_positions_html(array $positions): string {
 // lineup is for. og:image must be a full URL, so it's built from the host.
 $shareBase = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'salsaverdefc.com') . '/';
 $shareDesc = $week !== null
-    ? 'vs ' . $week['opponent'] . ' — ' . date('D M j, g:i A', strtotime($week['datetime'])) . ($week['field'] !== '' ? ', ' . $week['field'] : '')
+    ? ($week['forfeit'] ? 'Forfeit win, no game: ' : '') . 'vs ' . $week['opponent'] . ' — ' . date('D M j, g:i A', strtotime($week['datetime'])) . ($week['field'] !== '' ? ', ' . $week['field'] : '')
     : 'Salsa Verde weekly game lineup';
 ?>
     <meta property="og:type" content="website">
@@ -111,6 +111,8 @@ $shareDesc = $week !== null
 
             <?php if ($week['rained_out']) { ?>
             <p class="standings-empty"><span class="schedule-game__rained-out">Rained out</span><br>This game was called off — no lineup this week.</p>
+            <?php } elseif ($week['forfeit']) { ?>
+            <p class="standings-empty"><span class="schedule-game__forfeit">Forfeit win</span><br><?php echo htmlspecialchars(trim($week['opponent'])); ?> forfeited &mdash; no game this week, no need to come out.</p>
             <?php } elseif ($lineup === null) { ?>
             <p class="standings-empty">The lineup for this game hasn't been posted yet — check back soon.</p>
             <?php } else { ?>

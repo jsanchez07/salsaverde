@@ -101,17 +101,19 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
                     // only; the lineup/attendance rainout is still set from the admin page.
                     $isRainedOut = ($game['status'] ?? null) === 'rained_out'
                         || field_status_closes_game($fieldStatus, (string) $game['datetime'], (string) ($game['field'] ?? ''));
+                    // Opponent forfeited (admin weekly lineup): no game, so nobody heads out.
+                    $isForfeit = !$isRainedOut && !empty($game['forfeit']);
                     $ts = strtotime((string) $game['datetime']);
-                    $isNext = !$isRainedOut && $nextGameTimestamp !== null && $ts === $nextGameTimestamp;
-                    $isPast = !$isRainedOut && !$isNext && $ts < time();
-                    $isFieldsOpen = !$isRainedOut && !$isPast
+                    $isNext = !$isRainedOut && !$isForfeit && $nextGameTimestamp !== null && $ts === $nextGameTimestamp;
+                    $isPast = !$isRainedOut && !$isForfeit && !$isNext && $ts < time();
+                    $isFieldsOpen = !$isRainedOut && !$isForfeit && !$isPast
                         && field_status_opens_game($fieldStatus, (string) $game['datetime'], (string) ($game['field'] ?? ''));
                     $logo = $teamLogos[strtolower((string) $game['opponent'])] ?? null;
                     $icsHref = 'schedule_ics.php?dt=' . urlencode((string) $game['datetime']);
                     $weather = weather_for_game($weatherCache, (string) $game['datetime']);
                     $weatherText = weather_summary($weather);
                 ?>
-                <div class="schedule-game<?php echo $isNext ? ' schedule-game--next' : ''; ?><?php echo $isRainedOut ? ' schedule-game--rained-out' : ''; ?><?php echo $isPast ? ' schedule-game--past' : ''; ?>">
+                <div class="schedule-game<?php echo $isNext ? ' schedule-game--next' : ''; ?><?php echo $isRainedOut ? ' schedule-game--rained-out' : ''; ?><?php echo $isForfeit ? ' schedule-game--forfeit' : ''; ?><?php echo $isPast ? ' schedule-game--past' : ''; ?>">
                     <div class="schedule-game__date">
                         <span class="schedule-game__weekday"><?php echo htmlspecialchars(date('D', $ts)); ?></span>
                         <span class="schedule-game__day"><?php echo htmlspecialchars(date('j', $ts)); ?></span>
@@ -124,11 +126,13 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
                         <div class="schedule-game__opponent">vs <?php echo htmlspecialchars((string) $game['opponent']); ?></div>
                         <?php if ($isRainedOut) { ?>
                         <div class="schedule-game__rained-out">Rained out</div>
+                        <?php } elseif ($isForfeit) { ?>
+                        <div class="schedule-game__forfeit">Forfeit win &mdash; no game</div>
                         <?php } else { ?>
                         <div class="schedule-game__time"><?php echo htmlspecialchars(date('g:i A', $ts)); ?></div>
                         <?php if (!empty($game['field'])) { ?><div class="schedule-game__field"><?php echo htmlspecialchars(schedule_field_label((string) $game['field'])); ?></div><?php } ?>
                         <?php } ?>
-                        <?php if ($weatherText !== '') { ?>
+                        <?php if ($weatherText !== '' && !$isForfeit) { ?>
                         <div class="schedule-game__weather" title="<?php echo empty($weather['final']) ? 'Forecast for kickoff — updates until game time' : 'Weather at kickoff'; ?>"><?php echo empty($weather['final']) ? 'Forecast: ' : ''; ?><?php echo htmlspecialchars($weatherText); ?></div>
                         <?php } ?>
                         <?php if ($isRainedOut && ($rainBefore = weather_rain_before_summary($weather)) !== '') { ?>
@@ -138,7 +142,7 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
                     <div class="schedule-game__side">
                         <?php if ($isNext) { ?><span class="schedule-game__badge">NEXT</span><?php } ?>
                         <?php if ($isFieldsOpen) { ?><span class="fields-open-pill" title="Onion Creek lists this date as open">Fields open</span><?php } ?>
-                        <?php if (!$isRainedOut) { ?>
+                        <?php if (!$isRainedOut && !$isForfeit) { ?>
                         <a class="schedule-game__cal" href="<?php echo htmlspecialchars($icsHref); ?>" download title="Add this match to your calendar">&#128197;</a>
                         <?php } ?>
                     </div>
