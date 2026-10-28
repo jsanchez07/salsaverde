@@ -3,18 +3,21 @@ require_once __DIR__ . '/schedule_override.php';
 require_once __DIR__ . '/schedule_parse_lib.php';
 require_once __DIR__ . '/weather_lib.php';
 require_once __DIR__ . '/field_status_lib.php';
+require_once __DIR__ . '/standings_h2h_lib.php';
 require_once __DIR__ . '/games_lib.php';
 
 /**
  * Head-to-head from DB: games vs $opponent strictly before $beforeDatetime.
+ * Names are compared by standings_team_key() (lowercase, letters and digits
+ * only), so the league's "Chelsea F.C" matches our "Chelsea FC".
  * @return array{played:int,wins:int,draws:int,losses:int,goals_for:int,goals_against:int}
  */
 function compute_h2h_before_kickoff(mysqli $con, string $opponent, string $beforeDatetime): array {
-    $oppEsc = mysqli_real_escape_string($con, $opponent);
     $beforeEsc = mysqli_real_escape_string($con, $beforeDatetime);
+    $oppKey = standings_team_key($opponent);
 
-    $h2hQuery = "SELECT result, our_score, their_score, date FROM games 
-                 WHERE opponent = '$oppEsc' AND date < '$beforeEsc' 
+    $h2hQuery = "SELECT opponent, result, our_score, their_score, date FROM games 
+                 WHERE date < '$beforeEsc' 
                  ORDER BY date DESC";
     $h2hResult = mysqli_query($con, $h2hQuery);
 
@@ -27,6 +30,9 @@ function compute_h2h_before_kickoff(mysqli $con, string $opponent, string $befor
 
     if ($h2hResult) {
         while ($row = mysqli_fetch_assoc($h2hResult)) {
+            if ($oppKey === '' || standings_team_key((string) $row['opponent']) !== $oppKey) {
+                continue;
+            }
             $played++;
             $goalsFor += (int) $row['our_score'];
             $goalsAgainst += (int) $row['their_score'];
