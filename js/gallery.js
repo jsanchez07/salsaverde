@@ -42,47 +42,73 @@ function updateActiveThumbnail() {
     });
 }
 
+// Puts the carousel back on the current slide without scrolling the page
+// (showSlide scrolls the thumbnail strip into view, which can jump the page).
+function syncSlide() {
+    const slides = document.querySelectorAll('.carousel-item');
+    currentSlide = Math.max(0, Math.min(currentSlide, slides.length - 1));
+    document.querySelector('.carousel-inner').style.transform = `translateX(${-currentSlide * 100}%)`;
+    document.querySelectorAll('#carousel-previews img').forEach((thumbnail, index) => {
+        thumbnail.classList.toggle('active', index === currentSlide);
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     const carouselInner = document.getElementById('carousel-images');
     const previewsContainer = document.getElementById('carousel-previews');
     const imageFolder = 'gallery'; // Folder where images are stored
-    let currentSlide = 0;
 
     // Fetch the list of images from the PHP script
     fetch('api/list_gallery_images.php')
         .then(response => response.json())
         .then(images => {
             if (Array.isArray(images)) {
-                images.forEach((image, index) => {
-                    if (image.match(/\.(jpe?g|png|webp)$/i)) {
-                        const img = document.createElement('img');
-                        img.src = `${imageFolder}/${image}`;
-                        img.alt = `Gallery Image ${index + 1}`;
-                        img.classList.add('carousel-item');
-                        if (index === 0) {
-                            img.classList.add('active');
-                        }
-                        carouselInner.appendChild(img);
-
-                        // Generate thumbnails
-                        const thumbnail = document.createElement('img');
-                        thumbnail.src = img.src;
-                        thumbnail.alt = img.alt;
-                        thumbnail.classList.add('thumbnail');
-                        if (index === 0) {
-                            thumbnail.classList.add('active');
-                        }
-                        previewsContainer.appendChild(thumbnail);
-
-                        // Add click event listener to the thumbnail
-                        thumbnail.addEventListener('click', () => {
-                            // Update the current slide index
-                            currentSlide = index;
-                            console.log('currentSlide:', currentSlide);
-                            // Show the selected slide
-                            showSlide(currentSlide);
-                        });
+                images.filter(image => image.match(/\.(jpe?g|png|webp)$/i)).forEach((image, index) => {
+                    const img = document.createElement('img');
+                    img.src = `${imageFolder}/${image}`;
+                    img.alt = `Gallery Image ${index + 1}`;
+                    img.classList.add('carousel-item');
+                    if (index === 0) {
+                        img.classList.add('active');
                     }
+                    carouselInner.appendChild(img);
+
+                    // Generate thumbnails
+                    const thumbnail = document.createElement('img');
+                    thumbnail.src = img.src;
+                    thumbnail.alt = img.alt;
+                    thumbnail.classList.add('thumbnail');
+                    if (index === 0) {
+                        thumbnail.classList.add('active');
+                    }
+                    previewsContainer.appendChild(thumbnail);
+
+                    // Position is looked up on click, since photos that fail
+                    // to load get removed and shift the ones after them.
+                    thumbnail.addEventListener('click', () => {
+                        showSlide([...previewsContainer.children].indexOf(thumbnail));
+                    });
+
+                    // Photos sometimes fail to load (the host drops a request
+                    // now and then). Try once more; if it still fails, take
+                    // it out of both the carousel and the thumbnail strip
+                    // instead of showing a broken "?" image.
+                    const removePhoto = () => {
+                        if (!img.isConnected) return;
+                        const removedIndex = [...carouselInner.children].indexOf(img);
+                        img.remove();
+                        thumbnail.remove();
+                        if (removedIndex < currentSlide) currentSlide--;
+                        syncSlide();
+                    };
+                    [img, thumbnail].forEach(el => {
+                        let retried = false;
+                        el.addEventListener('error', () => {
+                            if (retried) return removePhoto();
+                            retried = true;
+                            setTimeout(() => { el.src = `${imageFolder}/${image}?retry=1`; }, 1000);
+                        });
+                    });
                 });
             } else {
                 console.error('Error: Expected an array of images');
