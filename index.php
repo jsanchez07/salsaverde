@@ -65,6 +65,15 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
     <div class="site-content">
     <main>
         <section id="home" class="home-section home-section--hero">
+            <!-- Background video. Desktop: fills the hero behind the logo and card.
+                 Phones: the full 16:9 frame as its own strip right above the card
+                 (the script further down moves it there), so the card doesn't cover
+                 it and nothing is cropped off the sides. Only one file downloads;
+                 the poster shows until it plays, and stays for reduced motion /
+                 data saver / iPhone Low Power Mode. -->
+            <video class="hero-video" muted loop playsinline preload="none" aria-hidden="true"
+                   data-src-mobile="videos/hero_mobile.mp4" data-poster-mobile="videos/hero_mobile_poster.jpg"
+                   data-src-desktop="videos/hero_desktop.mp4" data-poster-desktop="videos/hero_desktop_poster.jpg"></video>
 
             <a href="https://www.instagram.com/salsaverde_fc/" target="_blank" class="ig-badge" title="Instagram" aria-label="Salsa Verde on Instagram">
                 <img src="images/Instagram_icon.png" alt="">
@@ -85,6 +94,45 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
                 </div>
             </div>
             <?php } ?>
+            <script>
+                (function () {
+                    var hero = document.currentScript.parentElement;
+                    var v = hero.querySelector('.hero-video');
+                    var card = hero.querySelector('.home-opponent-overlay');
+                    var logo = hero.querySelector('#main-logo img');
+                    // Phones: the video fills the band between the logo and the
+                    // Up next card, edge to edge (cropped to fit). Wider screens:
+                    // full background behind everything, as before.
+                    var phone = window.matchMedia('(max-width: 768px)');
+                    function layout() {
+                        if (phone.matches && card && logo) {
+                            var h = hero.getBoundingClientRect();
+                            var top = logo.getBoundingClientRect().bottom - h.top + 12;
+                            var bottom = card.getBoundingClientRect().top - h.top - 12;
+                            v.classList.add('hero-video--strip');
+                            v.style.top = top + 'px';
+                            v.style.height = Math.max(0, bottom - top) + 'px';
+                        } else {
+                            v.classList.remove('hero-video--strip');
+                            v.style.top = '';
+                            v.style.height = '';
+                        }
+                    }
+                    layout();
+                    window.addEventListener('resize', layout);
+                    window.addEventListener('load', layout);
+                    if (logo) logo.addEventListener('load', layout);
+
+                    v.poster = phone.matches ? v.dataset.posterMobile : v.dataset.posterDesktop;
+                    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                        || (navigator.connection && navigator.connection.saveData);
+                    if (calm) return;
+                    v.src = phone.matches ? v.dataset.srcMobile : v.dataset.srcDesktop;
+                    v.preload = 'auto';
+                    var p = v.play();
+                    if (p && p.catch) p.catch(function () {});
+                })();
+            </script>
         </section>
 
         <section id="schedule">

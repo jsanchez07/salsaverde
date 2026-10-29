@@ -311,3 +311,23 @@
 footer {
     border-top: 6px solid #228B22;
 }
+
+/* Background video behind the logo and Up next card (index.php). Fills the
+   hero like the photo did; the photo stays as the background underneath
+   until the poster/video paints. */
+.hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+}
+
+/* Phones: the video fills the band between the logo and the Up next card,
+   edge to edge — index.php's script sets top/height from where those two
+   actually are, since the card's height varies. */
+.hero-video--strip {
+    left: 0;
+    right: 0;
+}
