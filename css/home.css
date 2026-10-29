@@ -314,14 +314,28 @@ footer {
 
 /* Background video behind the logo and Up next card (index.php). Fills the
    hero like the photo did; the photo stays as the background underneath
-   until the poster/video paints. */
+   until the poster/video paints. z-index:0 keeps the two players' own
+   stacking inside this box, under the logo and card. */
 .hero-video {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* Two players stacked: the one playing sits on top; the other loads the
+   next clip underneath, then they trade places once it starts. */
+.hero-video video {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    pointer-events: none;
+}
+
+.hero-video video.is-front {
+    z-index: 1;
 }
 
 /* Phones: the video fills the band between the logo and the Up next card,

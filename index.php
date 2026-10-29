@@ -65,15 +65,18 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
     <div class="site-content">
     <main>
         <section id="home" class="home-section home-section--hero">
-            <!-- Background video. Desktop: fills the hero behind the logo and card.
-                 Phones: the full 16:9 frame as its own strip right above the card
-                 (the script further down moves it there), so the card doesn't cover
-                 it and nothing is cropped off the sides. Only one file downloads;
-                 the poster shows until it plays, and stays for reduced motion /
-                 data saver / iPhone Low Power Mode. -->
-            <video class="hero-video" muted loop playsinline preload="none" aria-hidden="true"
-                   data-src-mobile="videos/hero_mobile.mp4" data-poster-mobile="videos/hero_mobile_poster.jpg"
-                   data-src-desktop="videos/hero_desktop.mp4" data-poster-desktop="videos/hero_desktop_poster.jpg"></video>
+            <!-- Background video: the game clips in videos/hero/, shuffled into a
+                 different order on every visit. Desktop: fills the hero behind the
+                 logo and card. Phones: the band between the logo and the card (the
+                 script further down sizes it), edge to edge. Two players take turns
+                 so the next clip is already loaded when the current one ends (no
+                 black flash between cuts), and only clips that actually play get
+                 downloaded. The first clip's still frame shows until it plays, and
+                 stays for reduced motion / data saver / iPhone Low Power Mode. -->
+            <div class="hero-video" aria-hidden="true" data-clips="15">
+                <video muted playsinline preload="none"></video>
+                <video muted playsinline preload="none"></video>
+            </div>
 
             <a href="https://www.instagram.com/salsaverde_fc/" target="_blank" class="ig-badge" title="Instagram" aria-label="Salsa Verde on Instagram">
                 <img src="images/Instagram_icon.png" alt="">
@@ -123,13 +126,61 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
                     window.addEventListener('load', layout);
                     if (logo) logo.addEventListener('load', layout);
 
-                    v.poster = phone.matches ? v.dataset.posterMobile : v.dataset.posterDesktop;
+                    // Shuffled once per visit, then looped in that same order, so
+                    // a clip never comes back until all the others have played.
+                    var count = +v.dataset.clips, kind = phone.matches ? 'm' : 'd', order = [], pos = -1;
+                    for (var i = 1; i <= count; i++) order.push(i);
+                    for (var j = count - 1; j > 0; j--) {
+                        var k = Math.floor(Math.random() * (j + 1)), t = order[j];
+                        order[j] = order[k]; order[k] = t;
+                    }
+                    function nextClip() {
+                        pos = (pos + 1) % count;
+                        return order[pos];
+                    }
+                    function clipPath(n) { return 'videos/hero/' + kind + (n < 10 ? '0' : '') + n; }
+                    function load(player) {
+                        player.src = clipPath(nextClip()) + '.mp4';
+                        player.preload = 'auto';
+                        player.load();
+                    }
+
+                    var players = v.querySelectorAll('video'), front = 0, started = false;
+                    var first = nextClip();
+                    players[0].poster = clipPath(first) + '.jpg';
+                    players[0].classList.add('is-front');
                     var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
                         || (navigator.connection && navigator.connection.saveData);
                     if (calm) return;
-                    v.src = phone.matches ? v.dataset.srcMobile : v.dataset.srcDesktop;
-                    v.preload = 'auto';
-                    var p = v.play();
+
+                    [0, 1].forEach(function (i) {
+                        var player = players[i];
+                        player.addEventListener('playing', function () {
+                            if (i === front) {
+                                // First clip is up: start loading the one after it.
+                                if (!started) { started = true; load(players[1 - i]); }
+                                return;
+                            }
+                            // The waiting player just started: put it in front and
+                            // load the following clip into the one that finished.
+                            player.classList.add('is-front');
+                            players[front].classList.remove('is-front');
+                            front = i;
+                            load(players[1 - i]);
+                        });
+                        player.addEventListener('ended', function () {
+                            if (i !== front) return;
+                            var p = players[1 - i].play();
+                            if (p && p.catch) p.catch(function () {});
+                        });
+                        // A clip that fails to load is skipped for the next one.
+                        player.addEventListener('error', function () {
+                            if (started && i !== front) load(player);
+                        });
+                    });
+                    players[0].src = clipPath(first) + '.mp4';
+                    players[0].preload = 'auto';
+                    var p = players[0].play();
                     if (p && p.catch) p.catch(function () {});
                 })();
             </script>
