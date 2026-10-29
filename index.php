@@ -73,7 +73,7 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
                  black flash between cuts), and only clips that actually play get
                  downloaded. The first clip's still frame shows until it plays, and
                  stays for reduced motion / data saver / iPhone Low Power Mode. -->
-            <div class="hero-video" aria-hidden="true" data-clips="15">
+            <div class="hero-video" aria-hidden="true" data-clips="18">
                 <video muted playsinline preload="none"></video>
                 <video muted playsinline preload="none"></video>
             </div>
