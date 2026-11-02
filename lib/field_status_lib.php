@@ -172,6 +172,31 @@ function field_status_dates_where(string $text, DateTimeImmutable $now, callable
 }
 
 /**
+ * Combines a fresh read with what earlier reads said. The page only talks
+ * about the next day or two, and it's shared with the Sunday men's league:
+ * on a Saturday it can go from "Fields closed 10/31" straight to "OPEN 11/1"
+ * without ever saying Saturday reopened. So a date stays closed (or open)
+ * until the page names that same date the other way; it isn't dropped just
+ * because the page stopped mentioning it. Past dates are pruned.
+ *
+ * @param list<string> $closedNow dates the current text says are closed
+ * @param list<string> $openNow dates the current text says are open
+ * @return array{0:list<string>,1:list<string>} [closed_dates, open_dates]
+ */
+function field_status_merge_dates(array $cache, array $closedNow, array $openNow, string $today): array {
+    $keep = static fn(array $dates, array $flipped): array => array_values(array_filter(
+        $dates,
+        static fn($d) => $d >= $today && !in_array($d, $flipped, true)
+    ));
+    $closed = array_values(array_unique(array_merge($keep($cache['closed_dates'], $openNow), $closedNow)));
+    $open = array_values(array_unique(array_merge($keep($cache['open_dates'], $closedNow), $openNow)));
+    sort($closed);
+    sort($open);
+
+    return [$closed, $open];
+}
+
+/**
  * Re-reads the status if a closure could matter right now (a game today or
  * tomorrow) and the cache is stale. Other days never hit the site at all.
  *
@@ -201,8 +226,12 @@ function field_status_refresh(array $datetimes): string {
     // an outage is retried every few minutes rather than on every page view.
     if ($fresh['text'] !== null) {
         $cache['text'] = $fresh['text'];
-        $cache['closed_dates'] = field_status_closed_dates($fresh['text'], $now);
-        $cache['open_dates'] = field_status_open_dates($fresh['text'], $now);
+        [$cache['closed_dates'], $cache['open_dates']] = field_status_merge_dates(
+            $cache,
+            field_status_closed_dates($fresh['text'], $now),
+            field_status_open_dates($fresh['text'], $now),
+            $now->format('Y-m-d')
+        );
         $cache['read_at'] = time();
     }
     $cache['error'] = $fresh['error'];

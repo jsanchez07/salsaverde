@@ -107,11 +107,13 @@ function rainout_notify_check(array $games): string {
         $closed = field_status_closes_game($cache, $dt, (string) ($game['field'] ?? ''));
         $open = !$closed && field_status_opens_game($cache, $dt, (string) ($game['field'] ?? ''));
         $last = $notified[$dt] ?? null;
-        // closed → "Rained out"; was closed, not anymore → "Back ON";
-        // first time the date is listed as open → "Fields open". Each once.
+        // closed → "Rained out"; was closed and the page now says that date
+        // is open → "Back ON" (the page moving on to Sunday's games doesn't
+        // count); first time the date is listed as open → "Fields open".
+        // Each once.
         if ($closed && $last !== 'closed') {
             $kind = 'Rained out';
-        } elseif (!$closed && $last === 'closed') {
+        } elseif ($open && $last === 'closed') {
             $kind = 'Back ON';
         } elseif ($open && $last === null) {
             $kind = 'Fields open';
@@ -129,7 +131,7 @@ function rainout_notify_check(array $games): string {
             ),
             'Back ON' => rainout_notify_send(
                 'Back ON: ' . $vs,
-                'Onion Creek no longer lists this date as closed. Status now: "' . $cache['text'] . '" Tap to check.',
+                'Onion Creek now lists this date as open. Status now: "' . $cache['text'] . '" Tap to check.',
                 ['white_check_mark']
             ),
             default => rainout_notify_send(
