@@ -8,7 +8,10 @@
        sizing, which pushes it ~40px wider than the viewport — that's what
        was clipping the Instagram badge's right edge off-screen. */
     box-sizing: border-box;
-    background-image: url('../images/hero_home_desktop.jpg');
+    /* Dark film over the photo so it isn't brighter than the video playing
+       on top of it (on phones the photo shows above and below the video). */
+    background-image: linear-gradient(var(--hero-photo-film), var(--hero-photo-film)), url('../images/hero_home_desktop.jpg');
+    --hero-photo-film: rgba(0, 0, 0, 0.1);
 }
 
 @media (max-width: 1024px) {
@@ -16,7 +19,7 @@
        (AI-extended from the same photo), so a plain cover works with no
        extra layering. */
     .home-section--hero {
-        background-image: url('../images/hero_home_mobile.png');
+        background-image: linear-gradient(var(--hero-photo-film), var(--hero-photo-film)), url('../images/hero_home_mobile.png');
     }
 }
 
