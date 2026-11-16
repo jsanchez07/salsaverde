@@ -204,7 +204,8 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
                     $isForfeit = !$isRainedOut && !empty($game['forfeit']);
                     $ts = strtotime((string) $game['datetime']);
                     $isNext = !$isRainedOut && !$isForfeit && $nextGameTimestamp !== null && $ts === $nextGameTimestamp;
-                    $isPast = !$isRainedOut && !$isForfeit && !$isNext && $ts < time();
+                    // A forfeit that's already happened is just a past game: same grayed-out look.
+                    $isPast = !$isRainedOut && !$isNext && $ts < time();
                     $isFieldsOpen = !$isRainedOut && !$isForfeit && !$isPast
                         && field_status_opens_game($fieldStatus, (string) $game['datetime'], (string) ($game['field'] ?? ''));
                     $logo = $teamLogos[strtolower((string) $game['opponent'])] ?? null;
@@ -212,7 +213,7 @@ $acsaScheduleUrl = 'https://www.acsasoccer.org/schedule/?season_id=' . urlencode
                     $weather = weather_for_game($weatherCache, (string) $game['datetime']);
                     $weatherText = weather_summary($weather);
                 ?>
-                <div class="schedule-game<?php echo $isNext ? ' schedule-game--next' : ''; ?><?php echo $isRainedOut ? ' schedule-game--rained-out' : ''; ?><?php echo $isForfeit ? ' schedule-game--forfeit' : ''; ?><?php echo $isPast ? ' schedule-game--past' : ''; ?>">
+                <div class="schedule-game<?php echo $isNext ? ' schedule-game--next' : ''; ?><?php echo $isRainedOut ? ' schedule-game--rained-out' : ''; ?><?php echo $isForfeit && !$isPast ? ' schedule-game--forfeit' : ''; ?><?php echo $isPast ? ' schedule-game--past' : ''; ?>">
                     <div class="schedule-game__date">
                         <span class="schedule-game__weekday"><?php echo htmlspecialchars(date('D', $ts)); ?></span>
                         <span class="schedule-game__day"><?php echo htmlspecialchars(date('j', $ts)); ?></span>
