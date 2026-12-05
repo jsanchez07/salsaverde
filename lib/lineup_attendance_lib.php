@@ -117,7 +117,12 @@ function lineup_attendance_games_by_week_key(mysqli $con): array {
         if ((string) $row['forfeit'] === '1') {
             continue;
         }
-        $weekKey = weekly_lineup_week_key((string) $row['date']);
+        // Lineups are saved under the DST-adjusted kickoff the site shows
+        // (e.g. 11:50), while results are usually entered with ACSA's posted
+        // time (12:00) — shift the result's time the same way so they match.
+        // A time already entered as the adjusted one is left as is.
+        $adjusted = schedule_apply_dst_time_adjustment([['datetime' => (string) $row['date']]])[0]['datetime'];
+        $weekKey = weekly_lineup_week_key($adjusted);
         if ($weekKey === null) {
             continue;
         }
