@@ -36,9 +36,11 @@ function lineup_insight_player_names(mysqli $con, array $playerIds): array {
  */
 function compute_attendance_streaks(mysqli $con, string $season = 'all'): array {
     $result = mysqli_query($con, 'SELECT week_key, player_id, status FROM lineup_appearances WHERE ' . lineup_attendance_week_condition($season) . ' ORDER BY week_key ASC');
+    $weekKeys = [];
     $byPlayer = [];
     while ($row = mysqli_fetch_assoc($result)) {
-        $byPlayer[$row['player_id']][] = $row['status'];
+        $weekKeys[$row['week_key']] = true;
+        $byPlayer[$row['player_id']][$row['week_key']] = $row['status'];
     }
     if ($byPlayer === []) {
         return [];
@@ -47,7 +49,15 @@ function compute_attendance_streaks(mysqli $con, string $season = 'all'): array 
     $names = lineup_insight_player_names($con, array_keys($byPlayer));
 
     $rows = [];
-    foreach ($byPlayer as $playerId => $statuses) {
+    foreach ($byPlayer as $playerId => $byWeek) {
+        // Every tracked week, in order. A week with no row for this player
+        // counts as missed: former players only get a row when they're added
+        // to a lineup (i.e. when they come), so skipping those weeks would
+        // let a streak survive games they didn't show up for.
+        $statuses = [];
+        foreach (array_keys($weekKeys) as $weekKey) {
+            $statuses[] = $byWeek[$weekKey] ?? 'missing';
+        }
         $longest = 0;
         $running = 0;
         foreach ($statuses as $status) {
