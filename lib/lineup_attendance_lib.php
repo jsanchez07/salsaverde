@@ -358,10 +358,26 @@ function lineup_insight_spotlight_row(string $itemsHtml): string {
  */
 function lineup_attendance_split_cells(array $split): string {
     if ($split['games'] === 0) {
-        return '<td>0</td><td>&mdash;</td><td>&mdash;</td>';
+        return '<td>0</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td>';
     }
 
-    return '<td>' . $split['games'] . '</td><td>' . lineup_attendance_record_str($split) . '</td><td>' . lineup_attendance_diff_str($split) . '</td>';
+    return '<td>' . $split['games'] . '</td><td>' . lineup_attendance_record_str($split) . '</td><td>' . lineup_attendance_diff_str($split)
+        . '</td><td>' . lineup_attendance_ppg_str($split) . '</td>';
+}
+
+/** e.g. "2.20" — points per game, for display. */
+function lineup_attendance_ppg_str(array $split): string {
+    return number_format((float) lineup_attendance_ppg($split), 2);
+}
+
+/** e.g. "+2.20" / "−1.00" — points per game present minus missed, or null if either side has no games. */
+function lineup_attendance_swing_str(array $present, array $missed): ?string {
+    if ($present['games'] === 0 || $missed['games'] === 0) {
+        return null;
+    }
+    $swing = lineup_attendance_ppg($present) - lineup_attendance_ppg($missed);
+
+    return ($swing > 0 ? '+' : ($swing < 0 ? '−' : '')) . number_format(abs($swing), 2);
 }
 
 function render_lineup_attendance_html(array $rows): string {
@@ -397,15 +413,17 @@ function render_lineup_attendance_html(array $rows): string {
             $missed = $row['unavailable'];
 
             return '<p class="insight-card__body">Team plays <strong>' . $direction . '</strong> with <strong>'
-                . htmlspecialchars($row['player_name']) . '</strong> on the field — <strong>' . lineup_attendance_record_str($present)
-                . '</strong> (diff ' . lineup_attendance_diff_str($present) . ') present, vs <strong>' . lineup_attendance_record_str($missed)
-                . '</strong> (diff ' . lineup_attendance_diff_str($missed) . ') missed.</p>';
+                . htmlspecialchars($row['player_name']) . '</strong> on the field: <strong>' . lineup_attendance_ppg_str($present)
+                . '</strong> points/game with them (' . lineup_attendance_record_str($present) . ', diff ' . lineup_attendance_diff_str($present)
+                . ') vs <strong>' . lineup_attendance_ppg_str($missed) . '</strong> without (' . lineup_attendance_record_str($missed)
+                . ', diff ' . lineup_attendance_diff_str($missed) . '), a <strong>' . lineup_attendance_swing_str($present, $missed)
+                . '</strong> swing.</p>';
         }
         $list = implode('; ', array_map(static function ($s) {
             $row = $s['row'];
 
-            return htmlspecialchars($row['player_name']) . ' (' . lineup_attendance_record_str($row['present'])
-                . ' present vs ' . lineup_attendance_record_str($row['unavailable']) . ' missed)';
+            return htmlspecialchars($row['player_name']) . ' (' . lineup_attendance_ppg_str($row['present']) . ' pts/game with, '
+                . lineup_attendance_ppg_str($row['unavailable']) . ' without, ' . lineup_attendance_swing_str($row['present'], $row['unavailable']) . ' swing)';
         }, $group));
 
         return '<div class="insight-card__body">Team plays <strong>' . $direction . '</strong> with these players on the field: '
@@ -432,6 +450,7 @@ function render_lineup_attendance_html(array $rows): string {
             . '<td>' . htmlspecialchars($row['player_name']) . '</td>'
             . lineup_attendance_split_cells($present)
             . lineup_attendance_split_cells($missed)
+            . '<td>' . (lineup_attendance_swing_str($present, $missed) ?? '&mdash;') . '</td>'
             . '</tr>';
     }
 
@@ -440,11 +459,12 @@ function render_lineup_attendance_html(array $rows): string {
         . $body
         . '<details class="attendance-impact-details">'
         . '<summary>See all players</summary>'
-        . '<div class="attendance-impact-table-wrap"><table class="attendance-impact-table">'
+        . '<div class="attendance-impact-table-wrap"><table class="attendance-impact-table attendance-impact-table--split">'
         . '<thead><tr>'
         . '<th>Player</th>'
-        . '<th>Present (GP)</th><th>Record</th><th>Diff</th>'
-        . '<th>Missed (GP)</th><th>Record</th><th>Diff</th>'
+        . '<th>Present (GP)</th><th>Record</th><th>Diff</th><th>Pts/G</th>'
+        . '<th>Missed (GP)</th><th>Record</th><th>Diff</th><th>Pts/G</th>'
+        . '<th>Swing</th>'
         . '</tr></thead><tbody>' . $tableRows . '</tbody></table></div>'
         . '</details>'
         . '</div>';
