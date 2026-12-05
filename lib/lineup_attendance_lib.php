@@ -413,11 +413,8 @@ function render_lineup_attendance_html(array $rows): string {
             $missed = $row['unavailable'];
 
             return '<p class="insight-card__body">Team plays <strong>' . $direction . '</strong> with <strong>'
-                . htmlspecialchars($row['player_name']) . '</strong> on the field: <strong>' . lineup_attendance_ppg_str($present)
-                . '</strong> points/game with them (' . lineup_attendance_record_str($present) . ', diff ' . lineup_attendance_diff_str($present)
-                . ') vs <strong>' . lineup_attendance_ppg_str($missed) . '</strong> without (' . lineup_attendance_record_str($missed)
-                . ', diff ' . lineup_attendance_diff_str($missed) . '), a <strong>' . lineup_attendance_swing_str($present, $missed)
-                . '</strong> swing.</p>';
+                . htmlspecialchars($row['player_name']) . '</strong>: ' . lineup_attendance_ppg_str($present) . ' pts/game with vs '
+                . lineup_attendance_ppg_str($missed) . ' without (<strong>' . lineup_attendance_swing_str($present, $missed) . '</strong>).</p>';
         }
         $list = implode('; ', array_map(static function ($s) {
             $row = $s['row'];
@@ -437,7 +434,6 @@ function render_lineup_attendance_html(array $rows): string {
         $body .= '<p class="insight-card__body">Not enough games yet to compare a swing — a player needs at least ' . LINEUP_ATTENDANCE_SWING_MIN_GAMES . ' games present and ' . LINEUP_ATTENDANCE_SWING_MIN_GAMES . ' missed. Check back after a few more weeks.</p>';
     }
 
-    $body .= '<p class="insight-card__hint">Small sample sizes early in the season — treat these as a trend, not a verdict.</p>';
 
     $tableRows = '';
     foreach ($rows as $row) {
