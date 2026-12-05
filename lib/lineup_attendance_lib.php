@@ -236,7 +236,7 @@ function lineup_attendance_ppg(array $split): ?float {
  * team actually does better without them — and those aren't the same fact.
  *
  * @param list<array> $rows from compute_lineup_attendance_impact()
- * @return array{leaders:list<array>,leader_games:int,swings:list<array{row:array,delta:float}>,swing_delta:?float}
+ * @return array{leaders:list<array>,leader_games:int,best:list<array{row:array,delta:float}>,worst:list<array{row:array,delta:float}>,has_candidates:bool}
  */
 function compute_lineup_attendance_highlights(array $rows): array {
     $leaderGames = 0;
@@ -247,7 +247,6 @@ function compute_lineup_attendance_highlights(array $rows): array {
         ? array_values(array_filter($rows, static fn($row) => $row['present']['games'] === $leaderGames))
         : [];
 
-    $swingDelta = null;
     $candidates = [];
     foreach ($rows as $row) {
         $present = $row['present'];
@@ -255,17 +254,25 @@ function compute_lineup_attendance_highlights(array $rows): array {
         if ($present['games'] === 0 || $missed['games'] === 0) {
             continue;
         }
-        $delta = lineup_attendance_ppg($present) - lineup_attendance_ppg($missed);
-        $candidates[] = ['row' => $row, 'delta' => $delta];
-        if ($swingDelta === null || abs($delta) > abs($swingDelta)) {
-            $swingDelta = $delta;
-        }
+        $candidates[] = ['row' => $row, 'delta' => lineup_attendance_ppg($present) - lineup_attendance_ppg($missed)];
     }
-    $swings = $swingDelta === null
-        ? []
-        : array_values(array_filter($candidates, static fn($c) => abs($c['delta']) === abs($swingDelta)));
 
-    return ['leaders' => $leaders, 'leader_games' => $leaderGames, 'swings' => $swings, 'swing_delta' => $swingDelta];
+    // The biggest swing each way — team does best with them on the field,
+    // and team does worst with them on the field — each with everyone tied
+    // for it. Kept separate so one big swing doesn't hide the other side.
+    $pick = static function (array $candidates, callable $keep, callable $better): array {
+        $side = array_values(array_filter($candidates, static fn($c) => $keep($c['delta'])));
+        if ($side === []) {
+            return [];
+        }
+        $top = array_reduce($side, static fn($best, $c) => $best === null || $better($c['delta'], $best) ? $c['delta'] : $best);
+
+        return array_values(array_filter($side, static fn($c) => abs($c['delta'] - $top) < 1e-9));
+    };
+    $best = $pick($candidates, static fn($d) => $d > 0, static fn($a, $b) => $a > $b);
+    $worst = $pick($candidates, static fn($d) => $d < 0, static fn($a, $b) => $a < $b);
+
+    return ['leaders' => $leaders, 'leader_games' => $leaderGames, 'best' => $best, 'worst' => $worst, 'has_candidates' => $candidates !== []];
 }
 
 /**
@@ -348,41 +355,34 @@ function render_lineup_attendance_html(array $rows): string {
         }
     }
 
-    if ($highlights['swings'] !== []) {
-        $swings = $highlights['swings'];
+    $swingHtml = static function (array $group, string $direction): string {
+        if ($group === []) {
+            return '';
+        }
+        if (count($group) === 1) {
+            $row = $group[0]['row'];
+            $present = $row['present'];
+            $missed = $row['unavailable'];
 
-        if (count($swings) === 1) {
-            $swing = $swings[0]['row'];
-            $present = $swing['present'];
-            $missed = $swing['unavailable'];
-            $direction = $swings[0]['delta'] >= 0 ? 'better' : 'worse';
-            $body .= '<p class="insight-card__body">Biggest swing: team plays <strong>' . $direction . '</strong> with <strong>'
-                . htmlspecialchars($swing['player_name']) . '</strong> on the field — <strong>' . lineup_attendance_record_str($present)
+            return '<p class="insight-card__body">Team plays <strong>' . $direction . '</strong> with <strong>'
+                . htmlspecialchars($row['player_name']) . '</strong> on the field — <strong>' . lineup_attendance_record_str($present)
                 . '</strong> (diff ' . lineup_attendance_diff_str($present) . ') present, vs <strong>' . lineup_attendance_record_str($missed)
                 . '</strong> (diff ' . lineup_attendance_diff_str($missed) . ') missed.</p>';
-        } else {
-            $positive = array_values(array_filter($swings, static fn($s) => $s['delta'] >= 0));
-            $negative = array_values(array_filter($swings, static fn($s) => $s['delta'] < 0));
-            $formatGroup = static function (array $group): string {
-                return implode('; ', array_map(static function ($s) {
-                    $row = $s['row'];
-
-                    return htmlspecialchars($row['player_name']) . ' (' . lineup_attendance_record_str($row['present'])
-                        . ' present vs ' . lineup_attendance_record_str($row['unavailable']) . ' missed)';
-                }, $group));
-            };
-
-            if ($positive !== []) {
-                $label = count($positive) === 1 ? '1 player' : count($positive) . ' players';
-                $body .= '<div class="insight-card__body">Team plays <strong>better</strong> with these players on the field: '
-                    . '<details class="attendance-inline-details"><summary>' . $label . '</summary>' . $formatGroup($positive) . '</details></div>';
-            }
-            if ($negative !== []) {
-                $label = count($negative) === 1 ? '1 player' : count($negative) . ' players';
-                $body .= '<div class="insight-card__body">Team plays <strong>worse</strong> with these players on the field: '
-                    . '<details class="attendance-inline-details"><summary>' . $label . '</summary>' . $formatGroup($negative) . '</details></div>';
-            }
         }
+        $list = implode('; ', array_map(static function ($s) {
+            $row = $s['row'];
+
+            return htmlspecialchars($row['player_name']) . ' (' . lineup_attendance_record_str($row['present'])
+                . ' present vs ' . lineup_attendance_record_str($row['unavailable']) . ' missed)';
+        }, $group));
+
+        return '<div class="insight-card__body">Team plays <strong>' . $direction . '</strong> with these players on the field: '
+            . '<details class="attendance-inline-details"><summary>' . count($group) . ' players</summary>' . $list . '</details></div>';
+    };
+
+    if ($highlights['has_candidates']) {
+        $body .= $swingHtml($highlights['best'], 'best');
+        $body .= $swingHtml($highlights['worst'], 'worst');
     } else {
         $body .= '<p class="insight-card__body">Not enough games yet where a player was both present and absent to compare a swing — check back after a few more weeks.</p>';
     }
