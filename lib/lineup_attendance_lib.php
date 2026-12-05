@@ -241,23 +241,29 @@ function lineup_attendance_ppg(array $split): ?float {
     return $split['games'] > 0 ? lineup_attendance_points($split) / $split['games'] : null;
 }
 
+/** Goal difference per game, or null with no games. */
+function lineup_attendance_gdpg(array $split): ?float {
+    return $split['games'] > 0 ? ($split['goals_for'] - $split['goals_against']) / $split['games'] : null;
+}
+
+// Games a player needs on each side (present and missed) before they can be
+// picked as the best or worst swing — with fewer, one result decides it.
+const LINEUP_ATTENDANCE_SWING_MIN_GAMES = 2;
+
 /**
- * Picks two headline facts out of the full per-player breakdown: who's shown
- * up the most, and whose presence/absence correlates with the biggest swing
- * in points-per-game. Both are returned as a list of everyone tied for the
- * top spot — with a squad this small, ties are the common case, not an edge
- * case, so silently picking one name would misrepresent the data. The swing
- * pick only considers players with at least one game in both buckets —
- * otherwise "swing" is just "the one game they were in," which isn't a
- * comparison.
+ * Picks the headline facts out of the full per-player breakdown: who's shown
+ * up the most, and the biggest swing each way — the team does best with them
+ * on the field, and does worst with them on the field. Each is a list of
+ * everyone tied for the spot: with a squad this small, ties are common, so
+ * silently picking one name would misrepresent the data.
  *
- * Swing entries keep their signed delta (not just the row) since players
- * tied for the same *magnitude* of swing can point in opposite directions —
- * one where the team does better with them on the field, another where the
- * team actually does better without them — and those aren't the same fact.
+ * The swing is points per game present minus points per game missed; a tie
+ * there is broken by the same comparison on goal difference per game (like a
+ * league table). Only players with at least LINEUP_ATTENDANCE_SWING_MIN_GAMES
+ * on both sides are considered.
  *
  * @param list<array> $rows from compute_lineup_attendance_impact()
- * @return array{leaders:list<array>,leader_games:int,best:list<array{row:array,delta:float}>,worst:list<array{row:array,delta:float}>,has_candidates:bool}
+ * @return array{leaders:list<array>,leader_games:int,best:list<array{row:array,delta:float,gd_delta:float}>,worst:list<array{row:array,delta:float,gd_delta:float}>,has_candidates:bool}
  */
 function compute_lineup_attendance_highlights(array $rows): array {
     $leaderGames = 0;
@@ -272,28 +278,33 @@ function compute_lineup_attendance_highlights(array $rows): array {
     foreach ($rows as $row) {
         $present = $row['present'];
         $missed = $row['unavailable'];
-        if ($present['games'] === 0 || $missed['games'] === 0) {
+        if ($present['games'] < LINEUP_ATTENDANCE_SWING_MIN_GAMES || $missed['games'] < LINEUP_ATTENDANCE_SWING_MIN_GAMES) {
             continue;
         }
-        $candidates[] = ['row' => $row, 'delta' => lineup_attendance_ppg($present) - lineup_attendance_ppg($missed)];
+        $candidates[] = [
+            'row' => $row,
+            'delta' => lineup_attendance_ppg($present) - lineup_attendance_ppg($missed),
+            'gd_delta' => lineup_attendance_gdpg($present) - lineup_attendance_gdpg($missed),
+        ];
     }
 
-    // The biggest swing each way — team does best with them on the field,
-    // and team does worst with them on the field — each with everyone tied
-    // for it. Kept separate so one big swing doesn't hide the other side.
-    $pick = static function (array $candidates, callable $keep, callable $better): array {
-        $side = array_values(array_filter($candidates, static fn($c) => $keep($c['delta'])));
+    // Kept as two separate picks so one big swing doesn't hide the other side.
+    // $sign 1 = best (largest swing), -1 = worst (most negative swing).
+    $same = static fn(float $a, float $b): bool => abs($a - $b) < 1e-9;
+    $pick = static function (int $sign) use ($candidates, $same): array {
+        $side = array_values(array_filter($candidates, static fn($c) => $sign * $c['delta'] > 0));
         if ($side === []) {
             return [];
         }
-        $top = array_reduce($side, static fn($best, $c) => $best === null || $better($c['delta'], $best) ? $c['delta'] : $best);
+        usort($side, static fn($a, $b) => $same($a['delta'], $b['delta'])
+            ? $sign * ($b['gd_delta'] <=> $a['gd_delta'])
+            : $sign * ($b['delta'] <=> $a['delta']));
+        $top = $side[0];
 
-        return array_values(array_filter($side, static fn($c) => abs($c['delta'] - $top) < 1e-9));
+        return array_values(array_filter($side, static fn($c) => $same($c['delta'], $top['delta']) && $same($c['gd_delta'], $top['gd_delta'])));
     };
-    $best = $pick($candidates, static fn($d) => $d > 0, static fn($a, $b) => $a > $b);
-    $worst = $pick($candidates, static fn($d) => $d < 0, static fn($a, $b) => $a < $b);
 
-    return ['leaders' => $leaders, 'leader_games' => $leaderGames, 'best' => $best, 'worst' => $worst, 'has_candidates' => $candidates !== []];
+    return ['leaders' => $leaders, 'leader_games' => $leaderGames, 'best' => $pick(1), 'worst' => $pick(-1), 'has_candidates' => $candidates !== []];
 }
 
 /**
@@ -405,7 +416,7 @@ function render_lineup_attendance_html(array $rows): string {
         $body .= $swingHtml($highlights['best'], 'best');
         $body .= $swingHtml($highlights['worst'], 'worst');
     } else {
-        $body .= '<p class="insight-card__body">Not enough games yet where a player was both present and absent to compare a swing — check back after a few more weeks.</p>';
+        $body .= '<p class="insight-card__body">Not enough games yet to compare a swing — a player needs at least ' . LINEUP_ATTENDANCE_SWING_MIN_GAMES . ' games present and ' . LINEUP_ATTENDANCE_SWING_MIN_GAMES . ' missed. Check back after a few more weeks.</p>';
     }
 
     $body .= '<p class="insight-card__hint">Small sample sizes early in the season — treat these as a trend, not a verdict.</p>';
