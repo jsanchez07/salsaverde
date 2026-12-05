@@ -151,29 +151,50 @@ function compute_lineup_attendance_impact(mysqli $con, string $season = 'all'): 
 
     $blank = static fn() => ['games' => 0, 'wins' => 0, 'draws' => 0, 'losses' => 0, 'goals_for' => 0, 'goals_against' => 0];
 
-    $stats = [];
-    $result = mysqli_query($con, 'SELECT week_key, player_id, status FROM lineup_appearances WHERE ' . lineup_attendance_week_condition($season));
+    $byPlayer = [];
+    $weekKeys = [];
+    $result = mysqli_query($con, 'SELECT week_key, player_id, status FROM lineup_appearances WHERE ' . lineup_attendance_week_condition($season) . ' ORDER BY week_key ASC');
     while ($row = mysqli_fetch_assoc($result)) {
-        $game = $gamesByWeekKey[$row['week_key']] ?? null;
-        if ($game === null) {
+        if (!isset($gamesByWeekKey[$row['week_key']])) {
             continue;
         }
+        $weekKeys[$row['week_key']] = true;
+        $byPlayer[$row['player_id']][$row['week_key']] = $row['status'];
+    }
 
-        $playerId = $row['player_id'];
-        if (!isset($stats[$playerId])) {
-            $stats[$playerId] = ['present' => $blank(), 'unavailable' => $blank()];
-        }
+    // A week with no row for a player counts as missed. Former players only
+    // get a row when they're added to a lineup (i.e. when they come), so
+    // otherwise every game they skipped would be invisible here — they're
+    // charged with every tracked week. Roster players get a row every week
+    // from when they joined, so for them missing rows only come before their
+    // first week; those are left out, so a newcomer isn't charged with games
+    // from before they were on the team.
+    $rosterIds = array_column(weekly_lineup_active_players($con), 'player_id');
 
-        $bucket = $row['status'] === 'present' ? 'present' : 'unavailable';
-        $stats[$playerId][$bucket]['games']++;
-        $stats[$playerId][$bucket]['goals_for'] += $game['our_score'];
-        $stats[$playerId][$bucket]['goals_against'] += $game['their_score'];
-        if ($game['result'] === '3') {
-            $stats[$playerId][$bucket]['wins']++;
-        } elseif ($game['result'] === '1') {
-            $stats[$playerId][$bucket]['draws']++;
-        } else {
-            $stats[$playerId][$bucket]['losses']++;
+    $stats = [];
+    foreach ($byPlayer as $playerId => $byWeek) {
+        $stats[$playerId] = ['present' => $blank(), 'unavailable' => $blank()];
+        $started = !in_array($playerId, $rosterIds, true);
+        foreach (array_keys($weekKeys) as $weekKey) {
+            $status = $byWeek[$weekKey] ?? null;
+            if ($status !== null) {
+                $started = true;
+            }
+            if (!$started) {
+                continue;
+            }
+            $game = $gamesByWeekKey[$weekKey];
+            $bucket = $status === 'present' ? 'present' : 'unavailable';
+            $stats[$playerId][$bucket]['games']++;
+            $stats[$playerId][$bucket]['goals_for'] += $game['our_score'];
+            $stats[$playerId][$bucket]['goals_against'] += $game['their_score'];
+            if ($game['result'] === '3') {
+                $stats[$playerId][$bucket]['wins']++;
+            } elseif ($game['result'] === '1') {
+                $stats[$playerId][$bucket]['draws']++;
+            } else {
+                $stats[$playerId][$bucket]['losses']++;
+            }
         }
     }
 
